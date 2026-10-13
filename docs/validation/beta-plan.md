@@ -34,6 +34,7 @@ Also track (no pass mark):
 - the share of people who say a post on NOW changed where they went
 - how often sharing from TikTok or Instagram is used, and how often the place was found
 - how often AI search is used, and whether results were real places
+- the share of posts that include a price per head (it is optional; if few people give one, the price line on pins stays empty)
 - moderation time per week, and the number of reports and held posts
 
 ## Decision at the end

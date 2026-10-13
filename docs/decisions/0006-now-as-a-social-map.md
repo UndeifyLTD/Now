@@ -3,7 +3,7 @@
 **Status:** Proposed by Tolu on 2026-10-13 (late evening, on Isaac's laptop, worked through with Junior). **Waiting for Isaac** to accept or challenge it point by point. Where it conflicts with 0002, 0003, 0004 or the test plan, this record is Tolu's position; nothing earlier is replaced until Isaac agrees.
 
 ## Decision in one paragraph
-NOW is a social app for places. People post about places they've been (photos, their own words, a price per head, worth it or not), follow each other by username, and open a map full of public pins showing where people actually go. Anyone can post about anywhere, in Lagos or not. The team seeds some places so the map isn't empty on day one, but users build the experience. What keeps NOW different from Corner and Instagram is the Nigerian layer: price per head in naira, Worth it / Mid / No, practical tags, a data-light design, and (when money comes) the trust rule: venues can pay to be seen, never to be rated well.
+NOW is a social app for places. People post about places they've been (photos, their own words, worth it or not, and optionally what they spent per head), follow each other by username, and open a map full of public pins showing where people actually go. Anyone can post about anywhere, in Lagos or not. The team seeds some places so the map isn't empty on day one, but users build the experience. What keeps NOW different from Corner and Instagram is the Nigerian layer: price per head in naira, Worth it / Mid / No, practical tags, a data-light design, and (when money comes) the trust rule: venues can pay to be seen, never to be rated well.
 
 ## Tolu's answers (2026-10-13)
 
@@ -26,13 +26,14 @@ NOW is a social app for places. People post about places they've been (photos, t
 | 15 | Money | Not now. Focus on users and interactions first; visibility sales later | 0002 §3 (vendor sales can start), test plan venue interviews |
 | 16 | Name | "NOW" will change | None (matches 0005) |
 | 17 | Company focus | NOW goes first; Lingora continues but is on hold for now | Company priority; Isaac is CEO |
+| 18 | Price per head | Optional on every post. A place shows a price range only once at least 3 people have given one; team-seeded posts always include it | 0003 (price asked on every "Did you go?") |
 
 ## How the app works
 
 ### Building blocks
 - **Profile:** a unique username (required, like TikTok), an optional display name (real name or not), photo, bio, home city, and a public or private account.
 - **Place:** a pin. It comes from the free Overture place data, or a user adds it when it's missing (businesses and public spots; users are advised never to pin homes).
-- **Post:** always about a place. 1–5 photos, optional text, **Worth it / Mid / No**, a price-per-head bucket, vibe tags (chill, turn up, date spot, amapiano…) and practical tags (dress code, parking, noise, group size).
+- **Post:** always about a place. 1–5 photos, optional text, **Worth it / Mid / No**, an optional price-per-head bucket (one tap, skippable), vibe tags (chill, turn up, date spot, amapiano…) and practical tags (dress code, parking, noise, group size).
 - **"Been here":** one tap, no post needed, so places get counted even when people don't post.
 - **Save ("want to go"):** private. The place shows the total ("80 people saved this"), never who saved it. One save per account; anti-gaming rules apply.
 - **Likes and comments** on posts.
@@ -62,7 +63,7 @@ The first time someone posts, the app asks them to choose their default.
 5. **Place page:** photo grid, summary (worth-it %, price, tags), posts (people you follow first, then newest or most liked), venue replies clearly labelled, Directions (opens Google Maps), Report.
 6. **Tap a post:** photos, words, likes, comments, the poster's profile and a Follow button.
 7. **Sign-up** (when the user tries to save, like, follow or post): phone number and a text-message code; confirm 18 or over; choose a username; then optional display name, photo, bio, "follow a few people" suggestions and interests.
-8. **Posting (+):** pick the place (nearby suggestions or search; "Add a new place" if missing) → 1–5 photos, compressed on the phone → Worth it / Mid / No → price bucket → tags → optional text → who sees it → when it shows (1 hour later by default, or "post now"). Posts show the **date, never the time**.
+8. **Posting (+):** pick the place (nearby suggestions or search; "Add a new place" if missing) → 1–5 photos, compressed on the phone → Worth it / Mid / No → price bucket (optional, "Skip" one tap away) → tags → optional text → who sees it → when it shows (1 hour later by default, or "post now"). Posts show the **date, never the time**.
 9. **Feed:** Following (newest first) and Near you (popular public posts nearby).
 10. **Profile:** username, photo, bio, followers, following, places been; Posts, Map and Saved (private) tabs; privacy settings.
 11. **Notifications:** new followers, likes, comments, "someone you follow posted near you". Each type can be switched off. Lock-screen text never shows private details.
