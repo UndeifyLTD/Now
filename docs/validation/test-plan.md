@@ -1,6 +1,6 @@
 # NOW test plan
 
-> **Tolu proposes replacing this test with a private beta of the app** (decision 0006, `beta-plan.md`, 2026-10-13). Until Isaac agrees, this plan stands.
+> **Superseded on 2026-10-14** by `beta-plan.md` (decision 0006, accepted by Isaac). Kept as history.
 
 **Status:** Pass marks locked by Isaac on 2026-10-13, then changed by Isaac the same day, before the test started, when he deferred groups, voting and link pasting from the MVP (decision 0003, "Isaac's changes"). Tolu may challenge them until the test starts; after that they are frozen, because changing them afterwards defeats the test. Start date: Isaac will set it on 2026-10-14. Junior recommends after the DPCO gate on 30 Nov.
 

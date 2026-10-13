@@ -1,6 +1,6 @@
 # NOW private beta plan (proposed)
 
-**Status:** Proposed by Tolu on 2026-10-13 as part of decision 0006, drafted by Junior. **Waiting for Isaac.** It would replace `test-plan.md` (the WhatsApp concierge test, whose pass marks Isaac locked). The pass marks below are Junior's draft; both founders lock them before day 1, and they are frozen once the beta starts.
+**Status:** Accepted on 2026-10-14 (proposed by Tolu with decision 0006, accepted by Isaac). Replaces `test-plan.md`. **The pass marks below are still Junior's draft;** both founders lock them before day 1 (open question T14), and they are frozen once the beta starts.
 
 ## Why a beta instead of the concierge test
 The concierge test checks Isaac's model: the team sends honest picks and we measure whether people go. In 0006 NOW is a social app, so its biggest risk is different: **will people post, follow each other and come back?** A WhatsApp test can't answer that. Its rule still holds: don't ask people whether they like the idea; measure what they do.

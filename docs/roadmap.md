@@ -1,21 +1,22 @@
 # NOW roadmap and progress tracker
 
-Status: **Draft v1, mapped by Junior on 2026-10-13.** The master plan for NOW, built in the same shape as Lingora's roadmap. It becomes the locked plan once Isaac or Tolu says "lock it".
+Status: **Draft v2, updated by Junior on 2026-10-14** after Isaac accepted decision 0006. The master plan for NOW, built in the same shape as Lingora's roadmap. It becomes the locked plan once Isaac or Tolu says "lock it".
 
 ## Start here (for any person or AI picking up this project)
 
 Read this section first. It says what is happening now and what to do next. If something is not written here or in a linked document, ask Isaac; don't guess.
 
-- **Phase:** research and design. No product code exists.
-- **Current focus (2026-10-13):** getting the concierge test ready. Decisions 0001–0003 wait for Tolu. The test's pass marks are locked; the start date is due from Isaac on 2026-10-14. Tolu's social discovery brief was reviewed and its privacy and research parts adopted (0002 section 6, the interview step in the test plan). Later the same day Isaac cut groups, voting and link pasting from the MVP (0003, "Isaac's changes"; a plain share link stays), changed the test's measures to share rate and visit rate, set the rating and venue rules (0004) and made "NOW" a working name (0005).
-- **Tolu's proposal (2026-10-13, late evening):** decision [0006](decisions/0006-now-as-a-social-map.md) makes NOW a social map: users post (with free text), follow by username, and see public pins; the team seeds one area first; the cheap share-in from TikTok and Instagram is in; AI search is in; Android and iOS; no money until users and interactions are proven; a private beta ([beta-plan.md](validation/beta-plan.md)) replaces the concierge test; Lingora on hold while NOW goes first. **Waiting for Isaac.** If accepted, the tech stack moves before the beta.
+- **Phase:** design, moving to the build of a private beta. No product code exists yet.
+- **What NOW is (since 2026-10-14):** a social map of places. Users post about places they've been (photos, their own words, Worth it / Mid / No, an optional price per head), follow each other by username, and open a map of public pins. The team seeds one area so the map isn't empty; users build the rest. Decision [0006](decisions/0006-now-as-a-social-map.md), proposed by Tolu and accepted by Isaac. The full walkthrough is in [product/user-walkthrough.md](product/user-walkthrough.md); following and friends in [product/following-and-friends.md](product/following-and-friends.md).
+- **Company priority (Isaac, 2026-10-14):** NOW goes first. Lingora is on hold until further notice, to resume once there is data on whether users need it (expected end of 2026 or early 2027).
+- **The test:** a 4-week private beta of the real app on Android and iOS ([validation/beta-plan.md](validation/beta-plan.md)), replacing the WhatsApp concierge test. Because the beta is a real app, **the tech stack comes first**.
 - **Next actions, in order:**
-  1. Isaac reviews Tolu's 0006 and the beta plan point by point with Tolu (the conflicts are listed in 0006). Owner: Isaac, Tolu.
-  2. Isaac sets the test start date, after answering the "before day 1" questions T1–T3 in [open questions](open-questions.md) (capacity, zone, seed budget). Owner: Isaac.
-  3. Junior drafts the participant notice (legal item 1), the Monday check-in script and the venue interview script (test plan). Owner: Junior.
-  4. Recruit the groups and seed the places (stage 3 below). Owner: Isaac, Tolu.
-- **Waiting on:** Tolu (0001–0005, pass-mark challenge), Isaac (start date, T1–T5, T8–T9, T11).
-- **Where things live:** decisions in [decisions/](decisions/); the test in [validation/test-plan.md](validation/test-plan.md); undecided questions in [open-questions.md](open-questions.md); legal items in the [legal action list](legal/legal-action-list.md); research in [research/](research/).
+  1. Tolu leads the tech stack choices: E1–E5, E9–E11 in [open questions](open-questions.md). Owner: Tolu, with Isaac.
+  2. Both founders lock the beta pass marks (Junior's draft in the beta plan) (T14). Owner: Isaac, Tolu.
+  3. Capacity, area and seed budget (T1–T3). Owner: Isaac, Tolu.
+  4. Junior drafts the participant notice (legal item 1), the community rules and the interview script. Owner: Junior.
+- **Waiting on:** Tolu (stack), both founders (pass marks, T1–T4), Isaac (T9, T11).
+- **Where things live:** decisions in [decisions/](decisions/); the beta in [validation/beta-plan.md](validation/beta-plan.md); product detail in [product/](product/); undecided questions in [open-questions.md](open-questions.md); legal items in the [legal action list](legal/legal-action-list.md); research in [research/](research/).
 
 ### Status key
 
@@ -34,41 +35,44 @@ Read this section first. It says what is happening now and what to do next. If s
 |---|---|---|---|---|---|
 | Concept research | ✅ | 2026-10-13 | Update when facts change | Junior | [research/2026-10-13-concept-research.md](research/2026-10-13-concept-research.md) |
 | ChatGPT report review | ✅ | 2026-10-13 | History only | Junior | Concept research, addendum |
-| Tolu's brief review | ✅ | 2026-10-13 | Tolu answers in 0003 | Junior | [research/2026-10-13-tolu-brief-review.md](research/2026-10-13-tolu-brief-review.md) |
-| Drop LIFE, focus on NOW (0001) | 🟡 | 2026-10-13 | Tolu accepts or challenges | Tolu | [decisions/0001](decisions/0001-drop-life-focus-on-now.md) |
-| Content, trust rule, zone, safety (0002) | 🟡 | 2026-10-13 | Tolu accepts or challenges, including section 6 | Tolu | [decisions/0002](decisions/0002-content-trust-rule-and-launch-zone.md) |
-| Home screen (0003) | 🟡 | 2026-10-13 | Tolu decides; Junior recommends D; Isaac's MVP cuts and two-step rating apply to any option | Tolu | [decisions/0003](decisions/0003-home-screen.md) |
-| Rating rules and venue complaints (0004) | 🟡 | 2026-10-13 | Tolu accepts or challenges; lawyer reviews before launch | Tolu | [decisions/0004](decisions/0004-rating-rules-and-venue-complaints.md) |
-| Working name and public copy (0005) | 🟡 | 2026-10-13 | Tolu accepts or challenges | Tolu | [decisions/0005](decisions/0005-working-name-and-public-copy.md) |
-| Test plan and pass marks | ✅ | 2026-10-13 | Locked by Isaac, measures changed by Isaac the same day (share rate, visit rate); Tolu may challenge until day 1 | Isaac | [validation/test-plan.md](validation/test-plan.md) |
-| Test start date | 🟡 | 2026-10-13 | Answer T1–T3, then set the date | Isaac | Stage 3 below |
+| Tolu's brief review | ✅ | 2026-10-13 | History only | Junior | [research/2026-10-13-tolu-brief-review.md](research/2026-10-13-tolu-brief-review.md) |
+| Drop LIFE, focus on NOW (0001) | 🟡 | 2026-10-13 | Tolu accepts or challenges (0006 assumes it) | Tolu | [decisions/0001](decisions/0001-drop-life-focus-on-now.md) |
+| Trust rule, area, safety (0002) | ✅ | 2026-10-14 | Accepted as amended by 0006 | Both | [decisions/0002](decisions/0002-content-trust-rule-and-launch-zone.md) |
+| Home screen (0003) | ✅ | 2026-10-14 | Decided by 0006: map home with a "This weekend near you" strip | Both | [decisions/0003](decisions/0003-home-screen.md) |
+| Rating rules and venue complaints (0004) | ✅ | 2026-10-14 | Accepted as amended by 0006 (free text allowed); lawyer reviews before launch | Both | [decisions/0004](decisions/0004-rating-rules-and-venue-complaints.md) |
+| Working name and public copy (0005) | 🟡 | 2026-10-13 | Tolu agreed the name will change; tagline part still his to accept | Tolu | [decisions/0005](decisions/0005-working-name-and-public-copy.md) |
+| NOW as a social map (0006) | ✅ | 2026-10-14 | Accepted by Isaac | Both | [decisions/0006](decisions/0006-now-as-a-social-map.md) |
+| User walkthrough | ✅ | 2026-10-14 | Confirm Junior's proposals marked in it | Both | [product/user-walkthrough.md](product/user-walkthrough.md) |
+| Following and friends | ✅ | 2026-10-14 | Confirm Junior's proposals marked in it | Both | [product/following-and-friends.md](product/following-and-friends.md) |
+| Concierge test plan | ⏸️ | 2026-10-14 | Superseded by the beta; history only | — | [validation/test-plan.md](validation/test-plan.md) |
+| Beta plan | ✅ | 2026-10-14 | Accepted; pass marks still to lock (T14) | Both | [validation/beta-plan.md](validation/beta-plan.md) |
+| Tech stack | 🟡 | 2026-10-14 | Now before the beta (E1–E5, E9–E11) | Tolu | Track D below |
+| Beta build | ⛔ | — | Blocked by the tech stack | Tolu | Track D below |
 | Place data (Overture extract) | ✅ | 2026-10-13 | Merge duplicates before seeding | Tolu | [data/](../data/) |
-| Open questions map | ✅ | 2026-10-13 | Answer and delete one by one | Everyone | [open-questions.md](open-questions.md) |
-| Legal action list (34 items) | 🔄 | 2026-10-13 | Do the V items before day 1 | Isaac | [legal/legal-action-list.md](legal/legal-action-list.md) |
-| Lawyer engaged | ⬜ | — | Book one before launch; items 3 and 6 first | Isaac | Legal list, section 2 |
-| Real name | ⬜ | — | "NOW" is the working name; shortlist and checks after the test says continue | Junior, Isaac | [decisions/0005](decisions/0005-working-name-and-public-copy.md) |
-| Phase 2 prototype | ⬜ | — | Owner and tool (T10) | Tolu | Stage 3 below |
-| Tech stack | ⛔ | — | Blocked by the test's "continue" result | Tolu, Isaac | Track D below |
-| Vendor pricing | ⬜ | — | 10 venue interviews during the test | Isaac | Stage 4 below |
+| Open questions map | ✅ | 2026-10-14 | Answer and delete one by one | Everyone | [open-questions.md](open-questions.md) |
+| Legal action list (34 items) | 🔄 | 2026-10-14 | Do the V items before the beta | Isaac | [legal/legal-action-list.md](legal/legal-action-list.md) |
+| Lawyer engaged | ⬜ | — | Book one before public launch; items 3, 6 and 34 first | Isaac | Legal list, section 2 |
+| Real name | ⬜ | — | "NOW" is the working name; shortlist before going public | Junior, Isaac | [decisions/0005](decisions/0005-working-name-and-public-copy.md) |
+| Money from venues | ⏸️ | 2026-10-14 | Not until users and interactions are proven (0006) | — | Stage 4 below |
 
 ### Stage overview
 
 | Stage | Status | Note |
 |---|---|---|
-| 1. Problem and customer | 🔄 | Problem and buyer clear; age floor open |
-| 2. Market research | 🔄 | Desk research done; hands-on competitor checks and venue interviews missing |
-| 3. Validation (concierge test) | 🟡 | Pass marks locked; start date and day-1 questions open. **The critical gap** |
-| 4. Business model and pricing | 🔄 | Trust rule set; prices and vendor offer open |
-| 5. Place data | 🔄 | Overture extract done; duplicates and weekly new openings open |
-| 6. Seeded content | ⬜ | Budget and verdict rules first (T3, T4) |
-| 7. Product strategy | 🟡 | 0001–0005 waiting for Tolu |
-| 8. MVP scope | ⬜ | After the test |
-| 9. Brand and UX | ⬜ | Name check; prototype for phase 2 |
-| 10–12. Engineering | ⛔ | After the test says continue |
-| 13. Legal and privacy | 🔄 | List drafted; V items before day 1 |
-| 14. Operations | ⬜ | |
-| 15. Go-to-market | ⬜ | Recruiting for the test comes first |
-| 16–17. Zone launch and next zones | ⬜ | |
+| 1. Problem and customer | ✅ | Problem, customer and adults-only set |
+| 2. Market research | 🔄 | Desk research done; hands-on competitor checks open |
+| 3. Validation (private beta) | 🟡 | Beta accepted; pass marks, area and budget open; needs the build. **The critical gap** |
+| 4. Business model and pricing | ⏸️ | Trust rule set; money deferred until users are proven |
+| 5. Place data | 🔄 | Overture extract done; duplicates open |
+| 6. Seeded content | ⬜ | Budget and the no-freebies rule first (T3, T4) |
+| 7. Product strategy | ✅ | 0006 accepted |
+| 8. MVP scope | 🔄 | Scope in 0006 and the walkthrough; release criteria after the beta |
+| 9. Brand and UX | ⬜ | Own visual identity; real name before going public |
+| 10–12. Engineering | 🟡 | Tech stack first, then the beta build |
+| 13. Legal and privacy | 🔄 | V items before the beta |
+| 14. Operations | ⬜ | Daily moderation from beta day 1 |
+| 15. Go-to-market | ⬜ | Recruiting beta groups comes first |
+| 16–17. Area launch and next areas | ⬜ | |
 
 ### How to keep this tracker true
 
@@ -80,8 +84,8 @@ Read this section first. It says what is happening now and what to do next. If s
 
 - **Tracks run in parallel; stages inside a track run in order.**
 - **Every stage ends in a gate** set before the work starts. If a gate is missed, stop or change the plan; don't move the gate.
-- **No production code before the test says "continue"** ([test plan](validation/test-plan.md), "Decision at the end"). The phase 2 prototype is a throwaway, built securely: no secrets in it, minimum data, deleted after the test.
-- **The trust rule is the product** (0002): vendors pay for visibility, never the verdict. Any plan that bends it goes back to both founders.
+- **The beta is a real app, built securely from day one:** no secrets in the app, permissions checked on the server, the access-control tests in 0002 section 6, minimum data. Public launch waits for the beta's "continue".
+- **The trust rule** (0002): when money starts, venues pay for visibility, never the verdict. Any plan that bends it goes back to both founders.
 - **Decisions** go in [decisions/](decisions/). **Undecided questions** go in [open-questions.md](open-questions.md). **Legal items** go in the [legal action list](legal/legal-action-list.md).
 
 ---
@@ -90,50 +94,38 @@ Read this section first. It says what is happening now and what to do next. If s
 
 ### Stage 1. Problem and customer
 
-- ✅ The problem: Lagos discovery runs on paid influencers who often don't disclose payment; nobody shows what real visitors paid and thought ([concept research](research/2026-10-13-concept-research.md) section 3, [0002](decisions/0002-content-trust-rule-and-launch-zone.md)).
-- ✅ The customer: Lagos Gen Z who go out with friends at least twice a month, starting in Lekki Phase 1 and VI ([0002](decisions/0002-content-trust-rule-and-launch-zone.md), [test plan](validation/test-plan.md)).
-- ✅ The moment they open it: the group chat asks "where we dey go?" ([0003](decisions/0003-home-screen.md)).
-- ⬜ Minimum age (open question T5 for the test, legal item 8 for the app). Owner: Isaac.
-
-**Gate:** problem, customer and age floor agreed by both founders.
+- ✅ The problem: Lagos discovery runs on paid influencers who often don't disclose payment; nobody shows what real visitors paid and thought ([concept research](research/2026-10-13-concept-research.md) section 3).
+- ✅ The customer: young adults (18+) who go out with friends, starting in one area (0006).
+- ✅ Adults only at launch (0006).
 
 ### Stage 2. Market research
 
-- ✅ Concept research: competitors, failures, Nigeria, data coverage ([research](research/2026-10-13-concept-research.md)).
-- ✅ ChatGPT report review and Niibow found (research addendum).
-- ✅ Tolu's brief reviewed; its "Kona" screenshots are Corner's ([review](research/2026-10-13-tolu-brief-review.md)).
-- ⬜ Hands-on check: install Niibow, Corner and On The Grid in Lagos; note what works here and what doesn't. Owner: Junior lists, Isaac or Tolu installs.
+- ✅ Concept research, ChatGPT report review (Niibow found), Tolu's brief review ("Kona" is Corner).
+- ⬜ Hands-on check: install Niibow, Corner and On The Grid in Lagos; note what works here. Owner: Junior lists, Isaac or Tolu installs.
 - ⬜ Verify Awari (5K+ downloads claimed, unverified). Owner: Junior.
-- ⬜ 10 venue-owner interviews: now part of the test, weeks 1–4 (stage 3). Owner: Isaac.
 
-**Gate:** one-page competitor sheet and venue interview notes.
+**Gate:** one-page competitor sheet.
 
-### Stage 3. Validation (the concierge test)
+### Stage 3. Validation (the private beta)
 
-The plan, measures and locked pass marks are in the [test plan](validation/test-plan.md). This stage lists what has to happen around it.
+The plan, measures and draft pass marks are in the [beta plan](validation/beta-plan.md).
 
 **Before day 1:**
-- ⬜ Capacity and owners (T1). Owner: Isaac, Tolu.
-- ⬜ Zone from the recruitable groups (T2). Owner: Isaac, Tolu.
-- ⬜ Seed budget and count (T3) and the team-verdict rule (T4). Owner: Isaac.
-- ⬜ Age rule (T5), participant notice and deletion date (legal items 1, 2, 5). Owner: Junior, Isaac.
-- ⬜ Test WhatsApp number (T8) and participant sheet (T9). Owner: Isaac.
-- ⬜ Monday check-in script and venue interview script (test plan). Owner: Junior.
-- ⬜ 20–30 behaviour interviews (test plan step 4). Owner: Isaac, Tolu.
-- ⬜ Recruit 8–12 groups; seed about 40 places. Owner: Isaac, Tolu.
-- ⬜ Start date set. Owner: Isaac (due 2026-10-14).
+- ⬜ Tech stack chosen and the beta built (Track D). Owner: Tolu.
+- ⬜ Capacity and owners (T1), area (T2), seed budget (T3), no-freebies rule (T4). Owner: Isaac, Tolu.
+- ⬜ Pass marks locked (T14). Owner: Isaac, Tolu.
+- ⬜ Participant notice and deletion date (legal items 1, 2); participant sheet (T9). Owner: Junior, Isaac.
+- ⬜ 20–30 behaviour interviews. Owner: Isaac, Tolu.
+- ⬜ Recruit 8–12 friend groups; seed about 40 places. Owner: Isaac, Tolu.
+- ⬜ Start date: set once the build date is known (T15). Owner: Isaac.
 
-**Weeks 1–2:** phase 1, run by hand on WhatsApp, one-to-one. **By the end of week 2:** the phase 2 prototype with the deck, save, a share link and "Did you go?" (T10). **Weeks 3–4:** everyone on the prototype; compared with weeks 1–2. **Weeks 1–4:** 10 venue interviews, each after that venue's verdict is published.
+**Gate:** the beta plan's decision rule: continue (4+ pass, including posting and repeat use), change (2–3 pass), or kill. Signed by both founders (T13).
 
-**Gate:** the test plan's decision rule: continue (4+ measures pass, including repeat use and visit rate), change (2–3 pass), or kill. Signed by both founders (T13).
+### Stage 4. Business model and pricing (deferred)
 
-### Stage 4. Business model and pricing
-
-- ✅ Trust rule: what vendors can and can't buy ([0002](decisions/0002-content-trust-rule-and-launch-zone.md)).
-- ⬜ Vendor offer and prices (B1), when sales start (B2), how vendors pay (B3). Owner: Isaac.
-- ⬜ Cost per active user once the stack is chosen: SMS codes, maps, hosting, images. Owner: Tolu.
-
-**Gate:** at least 3 of the 10 venues interviewed say they would pay at a stated price, knowing their verdict stays even when it's bad (test plan).
+- ✅ Trust rule: what venues can and can't buy ([0002](decisions/0002-content-trust-rule-and-launch-zone.md)).
+- ⏸️ Venue offer, prices, timing and payments (B1–B3): after the beta proves users and interactions (0006).
+- ⬜ Cost per active user once the stack is chosen: SMS codes, maps, hosting, images, AI search. Owner: Tolu.
 
 ---
 
@@ -141,17 +133,15 @@ The plan, measures and locked pass marks are in the [test plan](validation/test-
 
 ### Stage 5. Place data
 
-- ✅ Overture extract for VI, Oniru, Lekki Phase 1 and part of Ikoyi: 8,679 places, about 691 food and drink ([data/](../data/)).
+- ✅ Overture extract for VI, Oniru, Lekki Phase 1 and part of Ikoyi: 8,679 places, about 691 food and drink ([data/](../data/)). Other areas need their own extract once chosen.
 - ⬜ Merge duplicates (Shiro and Yellow Chilli appear twice). Owner: Tolu.
-- ⬜ Weekly new-openings source (O2): only 2 of 14 late-2025 openings are in Overture. Owner: Isaac.
 
 ### Stage 6. Seeded content
 
-- ⬜ Team-verdict rule (T4) and ambassador rules (P6). Owner: Isaac, Tolu.
-- ⬜ About 40 honest visits with photo, verdict, what we paid, vibe and practical tags (test plan step 3); outing spots included. Owner: Isaac, Tolu.
-- ⬜ Card labels per 0003's honesty rules ("NOW team · visited 3 Oct · 1 visit"). Owner: Tolu.
+- ⬜ No-freebies rule for team posts (T4). Owner: Isaac, Tolu.
+- ⬜ About 40 honest team posts in the beta area, labelled "NOW team", always with a price per head. Owner: Isaac, Tolu.
 
-**Gate:** the zone has enough seeded places for every group to get 3 picks a week for 4 weeks without repeats.
+**Gate:** the beta area has enough seeded places that the map isn't empty anywhere in it.
 
 ---
 
@@ -159,38 +149,34 @@ The plan, measures and locked pass marks are in the [test plan](validation/test-
 
 ### Stage 7. Product strategy
 
-- 🟡 0001, 0002 (including section 6) and 0003, waiting for Tolu.
-- 🟡 0004 (rating rules and venue complaints) and 0005 (working name and public copy), waiting for Tolu.
-- ✅ Rating in two steps; groups, voting and link pasting cut from the MVP ([0003](decisions/0003-home-screen.md), "Isaac's changes").
-- ⬜ Price buckets (P2), friends or followers (P3), events (P5). Owner: Tolu, Isaac.
+- ✅ NOW as a social map ([0006](decisions/0006-now-as-a-social-map.md)); 0002–0004 accepted as amended.
+- 🟡 0001 and the tagline part of 0005, waiting for Tolu.
 
-### Stage 8. MVP scope (after the test)
+### Stage 8. MVP scope
 
-- ⬜ Must-have feature list, not-building list and release criteria, as Lingora did in its stage 6. Owner: Isaac, Tolu.
-
-**Gate:** both founders lock the list.
+- ✅ Scope: 0006 and the [user walkthrough](product/user-walkthrough.md).
+- ⬜ Junior's proposals marked in the walkthrough and in [following and friends](product/following-and-friends.md), confirmed or changed. Owner: Isaac, Tolu.
+- ⬜ Release criteria for public launch, after the beta. Owner: Isaac, Tolu.
 
 ### Stage 9. Brand and UX
 
-- ✅ "NOW" is the working name for the test; the real name is chosen before going public ([0005](decisions/0005-working-name-and-public-copy.md)).
-- ⬜ Public copy drafted (Junior) and checked by the lawyer (legal item 6). Owner: Isaac.
-- ⬜ Tone: English, Pidgin, or both (P9). Owner: Isaac.
-- ⬜ Phase 2 prototype (T10). Owner: Tolu.
+- ✅ "NOW" is a working name; the real name is chosen before going public ([0005](decisions/0005-working-name-and-public-copy.md)).
 - ⬜ Our own visual identity; Corner's screenshots are reference only. Owner: Tolu.
+- ⬜ Public copy drafted (Junior) and checked by the lawyer (legal item 6). Owner: Isaac.
 
 ---
 
-## Track D: Engineering (after the test says continue)
+## Track D: Engineering (before the beta)
 
 ### Stages 10–12. Technical planning, build, testing and security
 
-- ⛔ Platform (P8), stack and hosting region (E1), maps (E2), SMS codes (E3), SIM-swap recovery (E4).
-- ⛔ Place pipeline (E5), public place pages and share previews (E6), moderation tools including photo checks (E7).
-- ⏸️ Groups, voting and link pasting: deferred from the MVP ([0003](decisions/0003-home-screen.md)).
-- ⛔ The six access-control tests and SSRF controls in [0002 section 6](decisions/0002-content-trust-rule-and-launch-zone.md), automated before launch.
-- ⛔ Security review before calling anything done.
+- 🟡 Stack and hosting (E1), maps (E2), SMS codes (E3), SIM-swap recovery (E4), place data (E5), share-in (E9), AI search (E10), store accounts (E11). Owner: Tolu.
+- ⛔ Beta build: map, pins, place pages, posts with free text, follow and friends, Saved, "Been here", share link, share-in, AI search, reports and the moderation queue. Blocked by the stack.
+- ⛔ The access-control tests in [0002 section 6](decisions/0002-content-trust-rule-and-launch-zone.md) and [following and friends](product/following-and-friends.md), automated before the beta.
+- ⛔ Security review before the beta goes to testers.
+- ⏸️ Groups, voting, chat and live location: deferred (0003, 0006).
 
-**Gate:** access-control tests pass; data map and DPIA complete (legal items 19, 20).
+**Gate:** access-control tests pass; security review done; data map ready (legal item 19).
 
 ---
 
@@ -198,9 +184,9 @@ The plan, measures and locked pass marks are in the [test plan](validation/test-
 
 ### Stage 13. Legal and privacy
 
-- ⬜ V items (1–5) before day 1. Owner: Junior, Isaac.
-- ⬜ Book a lawyer before launch; questions 3 and 6 first. Owner: Isaac.
-- ⬜ L items (6–34) before launch. Owner: as listed.
+- ⬜ V items (1–5) before the beta. Owner: Junior, Isaac.
+- ⬜ Book a lawyer before public launch; questions 3, 6 and 34 first. Owner: Isaac.
+- ⬜ L items (6–34) before public launch. Owner: as listed.
 
 The full list is in the [legal action list](legal/legal-action-list.md).
 
@@ -210,9 +196,7 @@ The full list is in the [legal action list](legal/legal-action-list.md).
 
 ### Stage 14. Operations
 
-- ⬜ Who handles reports, held ratings, photo checks and vendor replies, and how fast (O1). Owner: Isaac, Tolu.
-- ⬜ Venue complaint path running as set in [0004](decisions/0004-rating-rules-and-venue-complaints.md) R7. Owner: Isaac.
-- ⬜ Weekly round-up production (O2). Owner: Isaac.
+- ⬜ Daily moderation from beta day 1: held posts, reports, photo complaints, new places to check (O1). Owner: Isaac, Tolu.
 - ⬜ Support address on a domain we control (O3). Owner: Isaac.
 - ⬜ Breach runbook (legal item 21). Owner: Junior, Tolu.
 
@@ -222,20 +206,18 @@ The full list is in the [legal action list](legal/legal-action-list.md).
 
 ### Stage 15. Go-to-market
 
-- ⬜ Recruit the test groups from the founders' own networks (stage 3). Owner: Isaac, Tolu.
+- ⬜ Recruit the beta groups from the founders' own networks (stage 3). Owner: Isaac, Tolu.
 - ⬜ Social accounts once the real name is chosen (0005). Free and organic only; no paid ads for now. Owner: Isaac.
-- ⬜ Ambassadors (P6). Owner: Isaac.
-- ⬜ Vendor sales, once B1 and B2 are answered. Owner: Isaac.
 
 ---
 
-## Stages 16–17: Zone launch and next zones
+## Stages 16–17: Area launch and next areas
 
-### Stage 16. Launch in the first zone
+### Stage 16. Public launch in the first area
 
-- ⬜ Public launch in the zone chosen by the test, with seeded content, the weekly round-up and vendor sales running.
+- ⬜ Public launch with founder effort in the beta area; anyone anywhere can still post (0006).
 
-### Stage 17. Next zones
+### Stage 17. Next areas
 
-- ⬜ Move founder effort once the first zone runs without us pushing it: Yaba, Ikeja, Surulere next ([0002](decisions/0002-content-trust-rule-and-launch-zone.md)).
-- ⏸️ Churches and other weekly-habit places ("later, maybe", 0002).
+- ⬜ Move founder effort once the first area runs without us pushing it.
+- ⏸️ Venue sales (stage 4), events, chat and live location.

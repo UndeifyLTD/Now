@@ -1,6 +1,6 @@
 # 0003: Home screen
 
-**Status:** Open. Isaac asked Tolu to decide. Junior recommends option D.
+**Status:** Decided by 0006 on 2026-10-14: the map is home, with option D folded in as a "This weekend near you" strip. Of Isaac's changes below, 1 (no groups or voting; a plain share link) and 3 (rating in two steps) stand; 2 (link pasting deferred) is replaced by the cheap share-in; 4 (no free text) is reversed. Price per head is optional.
 
 ## The question
 What is the first thing someone sees when they open NOW? This is the screen that has to bring Lagos Gen Z back several times a week.

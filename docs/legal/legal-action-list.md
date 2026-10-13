@@ -2,13 +2,13 @@
 
 Status: **Living list, started 2026-10-13.** Every legal and regulatory item raised for NOW, in one place: the checklist to take to the lawyer and the accountant. Drafted by Junior from the concept research (section 5), decisions 0002 and 0003, the test plan and Lingora's legal list. Not legal advice; nothing here has been checked by a lawyer yet.
 
-**When:** **V** = before the concierge test (day 1) · **L** = before the app launches to the public · **F** = when a later feature arrives (live location, ticketing, new cities).
+**When:** **V** = before the private beta starts (day 1) · **L** = before the app launches to the public · **F** = when a later feature arrives (live location, ticketing, new cities).
 **Who:** Lawyer, Accountant, Isaac, Tolu, Junior (research and drafting).
 **Status:** Open, In progress, Done. Tick an item only with evidence (a document, a filing, a written answer).
 
 Company-wide items (CAC registration, tax ID, VAT under the Nigeria Tax Act 2025) are already tracked in Lingora's legal list, items 19–20. NOW reuses the answers.
 
-## 1. Before the concierge test (V)
+## 1. Before the private beta (V)
 
 | # | Item | Who | Status |
 |---|---|---|---|

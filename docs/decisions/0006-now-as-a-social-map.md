@@ -1,6 +1,6 @@
 # 0006: NOW as a social map
 
-**Status:** Proposed by Tolu on 2026-10-13 (late evening, on Isaac's laptop, worked through with Junior). **Waiting for Isaac** to accept or challenge it point by point. Where it conflicts with 0002, 0003, 0004 or the test plan, this record is Tolu's position; nothing earlier is replaced until Isaac agrees.
+**Status:** Accepted. Proposed by Tolu on 2026-10-13 (late evening, on Isaac's laptop, worked through with Junior); accepted by Isaac on 2026-10-14, including the company priority change. Where it conflicts with 0002, 0003, 0004 or the concierge test plan, this record wins. Detail: [user walkthrough](../product/user-walkthrough.md), [following and friends](../product/following-and-friends.md).
 
 ## Decision in one paragraph
 NOW is a social app for places. People post about places they've been (photos, their own words, worth it or not, and optionally what they spent per head), follow each other by username, and open a map full of public pins showing where people actually go. Anyone can post about anywhere, in Lagos or not. The team seeds some places so the map isn't empty on day one, but users build the experience. What keeps NOW different from Corner and Instagram is the Nigerian layer: price per head in naira, Worth it / Mid / No, practical tags, a data-light design, and (when money comes) the trust rule: venues can pay to be seen, never to be rated well.
@@ -25,7 +25,7 @@ NOW is a social app for places. People post about places they've been (photos, t
 | 14 | Places users add | Advise users not to pin houses; a new place shows only to the person who added it and their friends until the team checks it, then goes public (Tolu agreed to Junior's guard) | None |
 | 15 | Money | Not now. Focus on users and interactions first; visibility sales later | 0002 §3 (vendor sales can start), test plan venue interviews |
 | 16 | Name | "NOW" will change | None (matches 0005) |
-| 17 | Company focus | NOW goes first; Lingora continues but is on hold for now | Company priority; Isaac is CEO |
+| 17 | Company focus | NOW goes first; Lingora continues but is on hold for now. **Isaac, 2026-10-14:** Lingora on hold until further notice, because there is no data yet on whether users need it; resume once that data arrives (expected end of 2026 or early 2027) | Company priority (accepted by Isaac) |
 | 18 | Price per head | Optional on every post. A place shows a price range only once at least 3 people have given one; team-seeded posts always include it | 0003 (price asked on every "Did you go?") |
 
 ## How the app works
@@ -105,7 +105,9 @@ The full proposal is in `docs/validation/beta-plan.md`. It replaces the WhatsApp
 
 ## Open inside this decision
 1. **Beta pass marks:** drafted by Junior, to be locked by both founders before day 1.
-2. **Isaac's agreement** on every row marked as a conflict above, and on putting Lingora on hold.
+2. Junior's proposals in the walkthrough and in following and friends (open question P13).
+
+Isaac accepted every row above on 2026-10-14.
 
 Settled by Tolu on 2026-10-13 (Junior's suggestions, accepted):
 - **Default delay before a post shows:** 1 hour, with "post now" one tap away. Posts never show the time either way.

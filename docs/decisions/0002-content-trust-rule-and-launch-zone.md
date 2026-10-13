@@ -1,6 +1,8 @@
 # 0002: Content model, trust rule and launch zone
 
-**Status:** Proposed by Isaac on 2026-10-13, with Junior. Waiting for Tolu to accept or challenge it.
+**Status:** Accepted as amended by 0006 on 2026-10-14. Proposed by Isaac on 2026-10-13; Tolu's 0006 keeps the parts it doesn't change; Isaac accepted 0006.
+
+> **Amended by 0006.** Where they conflict, 0006 wins: users build the content and the team seeds one area (§1); no venue sales until users and interactions are proven (§3); posts appear 1 hour later by default and show the date, never the time, replacing the 24-hour delay on friends' visits (§5). The trust rule, one area first and the other safety rules stand.
 
 ## Isaac's vision (his words, summarised)
 Lagos has a lot of good spots that people don't know about. Vendors currently pay influencers, who often hype or lie. NOW becomes "the influencer that doesn't lie": real pictures and real experiences of places. Vendors pay NOW for exposure instead of paying influencers. Users have friends on the app and can see where their friends went, their photos and what they thought, as on Beli.

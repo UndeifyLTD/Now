@@ -1,6 +1,8 @@
 # 0004: Rating rules, venue complaints and legal safety
 
-**Status:** Proposed by Isaac on 2026-10-13, with Junior. Waiting for Tolu to accept or challenge it. A lawyer reviews these rules before public launch (legal items 3 and 32–34).
+**Status:** Accepted as amended by 0006 on 2026-10-14. Proposed by Isaac on 2026-10-13. A lawyer reviews these rules before public launch (legal items 3 and 32–34).
+
+> **Amended by 0006.** R2 is replaced: users write their own words, with the guardrails in 0006 (length limit, risky words held, reporting, community rules). R1 changes: usernames are public on posts; phone numbers and real identities are never shown to venues or anyone else, and are given out only on a Nigerian court order or a request our lawyer has checked. All other rules stand.
 
 ## Decision
 Venues open to the public are rated in public, and NOW protects the people who rate them. Users are invisible to venues, users write no free text in v1, the team writes carefully and keeps evidence, and venues get a fair complaint path but no opt-out.
