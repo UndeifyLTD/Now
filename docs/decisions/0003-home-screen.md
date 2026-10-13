@@ -132,3 +132,5 @@ Top to bottom:
 
 ## For Tolu
 Choose D, change it, or pick another option. Write the answer and the reason here, then set the status to Accepted.
+
+**Your social discovery brief (2026-10-13):** it puts the map and a follow feed on the home screen (options A and B above) and keeps group voting inside the app. Say whether that is your answer here. If it is, say which parts beat D and why, especially how a group votes without everyone installing the app first. Junior's review is in `docs/research/2026-10-13-tolu-brief-review.md`. Note: the "Kona" screenshots in the brief are Corner's.

@@ -8,7 +8,16 @@ This plan combines our concierge test (research report, section 7) with the meth
 1. **Pick the zone by who we can actually recruit** (decision 0002). Lekki/VI is the default. Isaac and Tolu each list the friend groups they can bring in.
 2. **Recruit 8–12 real friend groups** of 4–8 people (about 30–60 people). They should be people who go out at least twice a month.
 3. **Seed about 40 places in the zone** with honest NOW-team visits: photo, verdict, what we paid, vibe and practical tags. Include outing spots, not only food and drink.
-4. **Pass marks:** locked below. Tolu's last chance to challenge them is before day 1.
+4. **Interview 20–30 people** from the groups being recruited (added 2026-10-13 from Tolu's brief, doc 07; this step doesn't change the pass marks).
+   - Ask about real recent behaviour, never "would you use this?". For example:
+     - "Tell me about the last time your group decided where to go."
+     - "Where did the idea come from? Show me how you saved or shared it."
+     - "How many apps or chats did you use? What caused delay?"
+     - "Did the group actually go? If not, why?"
+     - "What has to be true before you trust a recommendation?"
+   - Ask them to show their phone (saved Reels, WhatsApp threads, Maps lists) rather than describe it.
+   - Notes stay in the private sheet with no names, never in the repo or the vault.
+5. **Pass marks:** locked below. Tolu's last chance to challenge them is before day 1.
 
 ## Phase 1: concierge test, weeks 1–2, no code
 We run NOW by hand through ordinary WhatsApp. No Business API bot.

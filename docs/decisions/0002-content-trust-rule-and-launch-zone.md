@@ -52,6 +52,44 @@ Lagos has a lot of good spots that people don't know about. Vendors currently pa
 - Only aggregate counts are shown.
 - We assume campus users may be under 18.
 
+### 6. Privacy and access-control requirements (proposed 2026-10-13)
+Adopted by Isaac from Junior's review of Tolu's brief (`docs/research/2026-10-13-tolu-brief-review.md`). Proposed; Tolu may challenge.
+
+**Three kinds of location data, kept apart:**
+- **Place activity:** saved, been there, recommended. "Been there" is what the user says, never proof they were physically there.
+- **Plans:** future outings with a group.
+- **Live location:** not built (section 5).
+
+**Visibility:**
+- Every saved place, verdict, photo and plan has its own audience: public, friends, selected people, plan members, or only me.
+- Defaults are conservative and explained. A public profile does not make saved places or plans public.
+- Following or being friends never reveals private saves or plans.
+- Blocking overrides every other visibility rule.
+
+**Plans and invite links:**
+- Private plans are visible only to members and invitees.
+- Invite links and "Send to the group" vote links can be revoked and expire. A vote link shows only the shortlist, never members' profiles or saved places.
+- Someone who leaves or is removed from a plan stops seeing its new content.
+
+**Notifications:**
+- Lock-screen text never shows a private plan's place, time or members.
+
+**Enforced on the server:**
+- Permissions are checked on the server or database, never only in the app.
+- Before launch, automated tests prove at least that:
+  - a friend can't read private saves
+  - a non-member can't read a private plan, its votes or comments
+  - a blocked user can't reach protected content
+  - a removed member loses access
+  - an imported link can't bypass visibility
+  - a private profile doesn't leak through search or public endpoints
+
+**Link import ("Paste a Reel", decision 0003):**
+- The server fetches only allowed domains (Instagram, TikTok to start) over HTTPS, and never internal or private network addresses, including after redirects (SSRF protection).
+- Limits on redirects, response size, time and file type.
+- Keep only the source link and the metadata we need. Never download or republish creators' media.
+- If the place can't be matched with confidence, the user picks it; we never create a guessed place.
+
 ## Parked
 **AI cloning.** Isaac raised it: anyone can now clone an app in a weekend.
 - Consequence: open-sourcing the code on day one hands competitors the blueprint.

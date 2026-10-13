@@ -4,3 +4,5 @@ venv/
 *.pyc
 .env
 .env.*
+__MACOSX/
+.DS_Store

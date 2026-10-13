@@ -10,6 +10,7 @@ NOW is a place-discovery app for Gen Z in Lagos: "the influencer that doesn't li
 3. `docs/decisions/0003-home-screen.md`: **open, for Tolu to decide.** Options A–D and the Lagos Gen Z brainstorm. Junior recommends D, the "Tonight / This weekend" deck.
 4. `docs/validation/test-plan.md`: the 2-week concierge test, then WhatsApp vs prototype, with six measures and pass marks to lock before starting.
 5. `docs/research/2026-10-13-concept-research.md`: the full background check. It covers competitors, demand, Nigeria, failed products, open source, security and law, scoring, validation tests, and what we didn't verify.
+6. `docs/research/2026-10-13-tolu-brief-review.md`: Junior's review of Tolu's social discovery brief (filed in `docs/research/external/2026-10-13-tolu-social-discovery-brief/`): what we adopt, what conflicts with 0002 and 0003, and why its "Kona" screenshots are Corner's.
 
 ## Data
 `data/overture-lekki-vi-places-2026-09-23.1.csv` lists 8,679 places in VI, Oniru, Lekki Phase 1 and part of Ikoyi, about 691 of them food and drink. It comes from Overture Maps. Licence and attribution are in `data/NOTICE.md`.
@@ -17,7 +18,7 @@ NOW is a place-discovery app for Gen Z in Lagos: "the influencer that doesn't li
 - **Rebuild it:** `pip install duckdb`, then `python scripts/overture_places.py`.
 
 ## Open items
-- **Tolu:** accept or challenge 0001 and 0002, and decide 0003.
+- **Tolu:** accept or challenge 0001 and 0002 (including the new section 6), and decide 0003, saying whether your social discovery brief is your answer.
 - **Isaac:** set the start date for the 2-week concierge test in Lekki/VI (research report, section 7). Junior recommends after the DPCO gate on 30 Nov.
 - **Before any code:**
   - Choose the tech stack.
