@@ -1,5 +1,7 @@
 # NOW test plan
 
+> **Tolu proposes replacing this test with a private beta of the app** (decision 0006, `beta-plan.md`, 2026-10-13). Until Isaac agrees, this plan stands.
+
 **Status:** Pass marks locked by Isaac on 2026-10-13, then changed by Isaac the same day, before the test started, when he deferred groups, voting and link pasting from the MVP (decision 0003, "Isaac's changes"). Tolu may challenge them until the test starts; after that they are frozen, because changing them afterwards defeats the test. Start date: Isaac will set it on 2026-10-14. Junior recommends after the DPCO gate on 30 Nov.
 
 This plan combines our concierge test (research report, section 7) with the method from the ChatGPT market analysis (`docs/research/external/`). Its rule: **don't ask people whether they like the idea; measure whether they change what they do.**

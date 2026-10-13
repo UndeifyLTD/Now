@@ -1,0 +1,119 @@
+# 0006: NOW as a social map
+
+**Status:** Proposed by Tolu on 2026-10-13 (late evening, on Isaac's laptop, worked through with Junior). **Waiting for Isaac** to accept or challenge it point by point. Where it conflicts with 0002, 0003, 0004 or the test plan, this record is Tolu's position; nothing earlier is replaced until Isaac agrees.
+
+## Decision in one paragraph
+NOW is a social app for places. People post about places they've been (photos, their own words, a price per head, worth it or not), follow each other by username, and open a map full of public pins showing where people actually go. Anyone can post about anywhere, in Lagos or not. The team seeds some places so the map isn't empty on day one, but users build the experience. What keeps NOW different from Corner and Instagram is the Nigerian layer: price per head in naira, Worth it / Mid / No, practical tags, a data-light design, and (when money comes) the trust rule: venues can pay to be seen, never to be rated well.
+
+## Tolu's answers (2026-10-13)
+
+| # | Question | Tolu's answer | Conflicts with |
+|---|---|---|---|
+| 1 | Home screen | Merge: the map is home, with a "This weekend near you" strip on top (Isaac's deck idea folded in) | 0003 (option D as the whole home) |
+| 2 | Who makes the content | The team seeds places so the map isn't empty; users build the experience | 0002 §1 (Tolu sees these as the same) |
+| 3 | Free-text reviews | Yes, with the guardrails below | 0004 R2, 0003 change 4 |
+| 4 | Sharing from TikTok and Instagram | Yes, the cheap version (below) | 0003 change 2 (deferred) |
+| 5 | Live location | Not in the first release | None (Tolu wanted an on/off setting later) |
+| 6 | Where founders put effort | One area first; anyone can still post anywhere | None (matches 0002 §3) |
+| 7 | The test | A private beta of the app replaces the WhatsApp concierge test | Test plan (locked by Isaac) |
+| 8 | Price buckets | Keep: under ₦10k, ₦10–20k, ₦20–35k, ₦35k+ | None |
+| 9 | Faces in photos | Not hidden; people post with themselves and others in the photo, as on any social app | None |
+| 10 | App language | English | None |
+| 11 | Platforms | Android and iOS | Open question P8 (web first was an option) |
+| 12 | AI search | Yes, in the first release | None |
+| 13 | Delay before a post shows | 1 hour by default, "post now" one tap away (Tolu agreed to Junior's suggestion) | 0002 §5 (friends' visits 24 hours late) |
+| 14 | Places users add | Advise users not to pin houses; a new place shows only to the person who added it and their friends until the team checks it, then goes public (Tolu agreed to Junior's guard) | None |
+| 15 | Money | Not now. Focus on users and interactions first; visibility sales later | 0002 §3 (vendor sales can start), test plan venue interviews |
+| 16 | Name | "NOW" will change | None (matches 0005) |
+| 17 | Company focus | NOW goes first; Lingora continues but is on hold for now | Company priority; Isaac is CEO |
+
+## How the app works
+
+### Building blocks
+- **Profile:** a unique username (required, like TikTok), an optional display name (real name or not), photo, bio, home city, and a public or private account.
+- **Place:** a pin. It comes from the free Overture place data, or a user adds it when it's missing (businesses and public spots; users are advised never to pin homes).
+- **Post:** always about a place. 1–5 photos, optional text, **Worth it / Mid / No**, a price-per-head bucket, vibe tags (chill, turn up, date spot, amapiano…) and practical tags (dress code, parking, noise, group size).
+- **"Been here":** one tap, no post needed, so places get counted even when people don't post.
+- **Save ("want to go"):** private. The place shows the total ("80 people saved this"), never who saved it. One save per account; anti-gaming rules apply.
+- **Likes and comments** on posts.
+
+### Following and friends
+- Following is one-way, like TikTok and Instagram.
+- **Friends** are two people who follow each other.
+- **Suggestions:** "Followed by @tobi and 3 others you follow". Following the same person does not make two people friends.
+- **Private account:** people request to follow; only approved followers see posts and the map.
+- Find people by username, "people posting near you", places in common, phone contacts (only if the user chooses; numbers matched in a protected form, never stored raw), or an invite link or QR code.
+- Unfollow, remove a follower, block, mute and report are always available.
+- Profiles show followers and following. No public rank or streak.
+
+### Who sees a post
+1. **Public:** everyone, including people without an account.
+2. **Friends:** people who follow you and whom you follow back.
+3. **Selected friends:** names you tap.
+4. **Only me:** a private diary of places on your own map; can be made public later.
+
+The first time someone posts, the app asks them to choose their default.
+
+### A new user's first open
+1. **No sign-up wall.** Anyone can browse the public map. An account is needed to post, save, like or follow.
+2. **"See spots near you?"** The app explains why, then asks for location. Saying no means picking an area by hand. Location only centres the map and is never shown to anyone.
+3. **The map.** Public pins, with the most popular (worth-it rate, posts, saves over the last 90 days) first when zoomed out. Places with no posts and no photo get no pin but are searchable. Each pin: a category icon and a line such as "₦15–25k · 8 of 10 worth it". Category chips (All, Eat, Drinks, Cafés, Go out, Outdoors, Free or cheap), an **Everyone / People I follow** switch, the **"This weekend near you"** strip, and a list view for light data use. Bottom bar: Map · Search · + · Feed · Profile.
+4. **Tap a pin:** name, area, best photo, "56 people have been · 23 posts · 18 say worth it · 80 saved", the usual price per head, top tags, "3 people you follow went". Buttons: Save · Share · Open.
+5. **Place page:** photo grid, summary (worth-it %, price, tags), posts (people you follow first, then newest or most liked), venue replies clearly labelled, Directions (opens Google Maps), Report.
+6. **Tap a post:** photos, words, likes, comments, the poster's profile and a Follow button.
+7. **Sign-up** (when the user tries to save, like, follow or post): phone number and a text-message code; confirm 18 or over; choose a username; then optional display name, photo, bio, "follow a few people" suggestions and interests.
+8. **Posting (+):** pick the place (nearby suggestions or search; "Add a new place" if missing) → 1–5 photos, compressed on the phone → Worth it / Mid / No → price bucket → tags → optional text → who sees it → when it shows (1 hour later by default, or "post now"). Posts show the **date, never the time**.
+9. **Feed:** Following (newest first) and Near you (popular public posts nearby).
+10. **Profile:** username, photo, bio, followers, following, places been; Posts, Map and Saved (private) tabs; privacy settings.
+11. **Notifications:** new followers, likes, comments, "someone you follow posted near you". Each type can be switched off. Lock-screen text never shows private details.
+12. **Search:** places, areas, usernames, and plain-English AI search ("cheap rooftop for 6 in Lekki"). **The AI only finds and summarises real posts on NOW; it never invents a place, opening hours or a price.**
+
+### Sharing from TikTok and Instagram (the cheap version)
+1. The user taps Share in TikTok or Instagram and chooses NOW.
+2. For TikTok, our server asks only TikTok's official lookup service (so it only ever talks to tiktok.com) and reads the caption for place names. For Instagram it fetches nothing; Instagram links have given no thumbnail or author since Nov 2025.
+3. "Which place is this?" shows any suggestions, or a search box. The user picks the place or adds it. We never guess.
+4. It is saved privately to Saved, with the link attached to reopen the video. No video is downloaded or reposted.
+
+### Free-text guardrails
+- A length limit on posts and comments.
+- Posts with risky words ("scam", "poison", "fraud", named staff) are held and checked before they show.
+- Everything can be reported, including "I'm in this photo and didn't agree" (the photo is then removed).
+- Community rules every user agrees to (no sexual content, harassment, hate or threats).
+- Venues see usernames, never phone numbers or real identities. We give those out only on a Nigerian court order or a request our lawyer has checked (0004 R1).
+- The venue complaint path in 0004 R7 still applies.
+
+### The venue side (later, when money starts)
+A venue claims its page, replies once per post, and reports factual errors or fake posts. It can pay for a clearly labelled Promoted pin or card that still shows its real rating. It can never remove posts or buy ratings (0002 trust rule).
+
+## Kept from earlier decisions
+- The trust rule (0002), for when visibility sales start.
+- Price per head, Worth it / Mid / No, practical tags, outing spots and the "Free or cheap" chip (0002, 0003).
+- Anti-gaming: phone sign-in, one rating per place per 30 days, new accounts count half, price as buckets, bursts held for review, no receipts from users (0003).
+- Honesty labels on team-seeded places ("NOW team · visited [date]") and no percentages until 3 people have rated (0003).
+- No live location in the first release, no home pins, date never time, 18+ at launch (0002, 0006).
+- Groups, voting and chat out of the first release; a plain Share link stays (0003, Isaac's changes).
+- One area first for founder effort (0002 §3).
+- "NOW" is a working name; the tagline stays internal (0005).
+
+## Deferred or ruled out
+- **Deferred:** live location (later, if built: off by default, friends you pick, automatic expiry, a visible indicator, never public, never to venues, adults only), chat and direct messages, groups and voting, events, tickets and bookings, money from venues.
+- **Ruled out:** public ranks and streaks, autoplay video, a WhatsApp Business API bot, receipts from users.
+
+## The test: a private beta (proposed)
+The full proposal is in `docs/validation/beta-plan.md`. It replaces the WhatsApp concierge test only if Isaac agrees, because he locked that test's pass marks.
+
+## Open inside this decision
+1. **Beta pass marks:** drafted by Junior, to be locked by both founders before day 1.
+2. **Isaac's agreement** on every row marked as a conflict above, and on putting Lingora on hold.
+
+Settled by Tolu on 2026-10-13 (Junior's suggestions, accepted):
+- **Default delay before a post shows:** 1 hour, with "post now" one tap away. Posts never show the time either way.
+- **Places users add:** a new place shows only to the person who added it and their friends until the team checks it, then goes public. A house pinned in public is how a stalker finds someone.
+- **Order of work:** the beta is a real app on Android and iOS, so the tech stack (open questions E1–E5) is chosen before the beta, not at the end.
+
+## Cost and risk
+- **Corner risk:** a social map without the Nigerian layer is Corner with a Nigerian skin. Corner is funded and reached about 250K users in 4 years.
+- **Cold start:** fewer than 5% of users post in most apps. The beta measures this first.
+- **Moderation:** public posts, free text, comments and photos mean daily review work for two founders.
+- **"Monetise later":** the concept research warned that "free now, money later" killed Zenly. The paid path is already defined (the trust rule and Promoted pins); only its timing moves.
+- **Building for Android and iOS** costs more than one platform. Store accounts: Google Play has a one-time fee and Apple charges yearly (check current prices at sign-up); an organisation account needs a D-U-N-S number (Lingora legal item 22 covers the same step).

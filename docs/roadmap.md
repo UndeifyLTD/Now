@@ -8,8 +8,9 @@ Read this section first. It says what is happening now and what to do next. If s
 
 - **Phase:** research and design. No product code exists.
 - **Current focus (2026-10-13):** getting the concierge test ready. Decisions 0001–0003 wait for Tolu. The test's pass marks are locked; the start date is due from Isaac on 2026-10-14. Tolu's social discovery brief was reviewed and its privacy and research parts adopted (0002 section 6, the interview step in the test plan). Later the same day Isaac cut groups, voting and link pasting from the MVP (0003, "Isaac's changes"; a plain share link stays), changed the test's measures to share rate and visit rate, set the rating and venue rules (0004) and made "NOW" a working name (0005).
+- **Tolu's proposal (2026-10-13, late evening):** decision [0006](decisions/0006-now-as-a-social-map.md) makes NOW a social map: users post (with free text), follow by username, and see public pins; the team seeds one area first; the cheap share-in from TikTok and Instagram is in; AI search is in; Android and iOS; no money until users and interactions are proven; a private beta ([beta-plan.md](validation/beta-plan.md)) replaces the concierge test; Lingora on hold while NOW goes first. **Waiting for Isaac.** If accepted, the tech stack moves before the beta.
 - **Next actions, in order:**
-  1. Tolu answers 0003 (home screen, and whether his brief is his answer) and accepts or challenges 0001, 0002, 0004, 0005 and the changed pass marks. Owner: Tolu.
+  1. Isaac reviews Tolu's 0006 and the beta plan point by point with Tolu (the conflicts are listed in 0006). Owner: Isaac, Tolu.
   2. Isaac sets the test start date, after answering the "before day 1" questions T1–T3 in [open questions](open-questions.md) (capacity, zone, seed budget). Owner: Isaac.
   3. Junior drafts the participant notice (legal item 1), the Monday check-in script and the venue interview script (test plan). Owner: Junior.
   4. Recruit the groups and seed the places (stage 3 below). Owner: Isaac, Tolu.

@@ -13,9 +13,11 @@ NOW is a place-discovery app for Gen Z in Lagos: "the influencer that doesn't li
 3. `docs/decisions/0003-home-screen.md`: **open, for Tolu to decide.** Options A–D and the Lagos Gen Z brainstorm. Junior recommends D, the "Tonight / This weekend" deck.
 4. `docs/decisions/0004-rating-rules-and-venue-complaints.md`: how ratings stay public while raters stay safe; venue complaints with no opt-out. Proposed, waiting for Tolu.
 5. `docs/decisions/0005-working-name-and-public-copy.md`: "NOW" is a working name; the public line. Proposed, waiting for Tolu.
-6. `docs/validation/test-plan.md`: the 2-week concierge test, then 2 weeks on a prototype, with six measures, pass marks and 10 venue interviews.
-7. `docs/research/2026-10-13-concept-research.md`: the full background check. It covers competitors, demand, Nigeria, failed products, open source, security and law, scoring, validation tests, and what we didn't verify.
-8. `docs/research/2026-10-13-tolu-brief-review.md`: Junior's review of Tolu's social discovery brief (filed in `docs/research/external/2026-10-13-tolu-social-discovery-brief/`): what we adopt, what conflicts with 0002 and 0003, and why its "Kona" screenshots are Corner's.
+6. `docs/decisions/0006-now-as-a-social-map.md`: **Tolu's proposal**: NOW as a social map (posts, follows, public pins), with the first-open walkthrough. Waiting for Isaac.
+7. `docs/validation/beta-plan.md`: the private beta Tolu proposes instead of the concierge test.
+8. `docs/validation/test-plan.md`: the 2-week concierge test, then 2 weeks on a prototype, with six measures, pass marks and 10 venue interviews.
+9. `docs/research/2026-10-13-concept-research.md`: the full background check. It covers competitors, demand, Nigeria, failed products, open source, security and law, scoring, validation tests, and what we didn't verify.
+10. `docs/research/2026-10-13-tolu-brief-review.md`: Junior's review of Tolu's social discovery brief (filed in `docs/research/external/2026-10-13-tolu-social-discovery-brief/`): what we adopt, what conflicts with 0002 and 0003, and why its "Kona" screenshots are Corner's.
 
 ## Data
 `data/overture-lekki-vi-places-2026-09-23.1.csv` lists 8,679 places in VI, Oniru, Lekki Phase 1 and part of Ikoyi, about 691 of them food and drink. It comes from Overture Maps. Licence and attribution are in `data/NOTICE.md`.

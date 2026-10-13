@@ -6,6 +6,9 @@ Already queued elsewhere and not repeated here: Tolu's answers on 0001–0005, h
 
 Answered on 2026-10-13 and removed: T6 and T7 (no groups or voting in the MVP, 0003), T12 (venue interviews are in the test plan), P1 (rating in two steps, 0003), P11 (link pasting deferred, 0003), B4 and B5 (0005).
 
+## Tolu's answers (2026-10-13), waiting for Isaac
+Decision 0006 records Tolu's answers to: T5 (adults only), P2 (keep the buckets), P3 (follow, friends = both follow each other), P4 (contacts only if the user chooses), P5 (no events), P8 (Android and iOS), P9 (English), P10 (faces not hidden), P11-style share-in (cheap version in), B1–B3 (no money for now), B6 (NOW first, Lingora on hold), and the beta replacing the concierge test. Each stays here until Isaac agrees, then it is deleted. Also settled by Tolu in 0006: a 1-hour default delay before a post shows, new places visible only to the adder and their friends until checked, and the tech stack chosen before the beta (E1–E5 move up). Still open from 0006: the beta pass marks.
+
 ## 1. Before the concierge test starts (day 1)
 
 - **T1. Who runs the test, and what comes off the list to make room?** The test is manual: about 40 seed visits, a Tuesday round-up, Thursday picks for 30–60 people, Monday "Did you go?" follow-ups, 20–30 interviews and 10 venue interviews. It runs alongside the DPCO calls (to the 30 Nov gate), Lingora and the open ShiftOS findings. The concept research recommended no NOW work before 30 Nov unless something else is dropped. Estimate the weekly hours, then name the owner of each task. Owner: Isaac, Tolu. Blocks: the start date.
