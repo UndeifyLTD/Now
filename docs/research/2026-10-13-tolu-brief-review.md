@@ -52,3 +52,6 @@ The brief calls its design reference "Kona". The screenshots are Corner's App St
 
 ## For Tolu
 In 0003, say whether the brief is your answer to the home-screen question. If it is, say which parts and why they beat option D. Challenge 0002 section 6 or the interview step if you disagree.
+
+## Update (later on 2026-10-13)
+Isaac deferred groups, voting and link pasting from the MVP (0003, "Isaac's changes"), so conflict 2 above is now settled for the MVP: a plain share link replaces the vote page. The rating and venue rules are in 0004.

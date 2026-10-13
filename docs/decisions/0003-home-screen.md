@@ -75,10 +75,10 @@ Top to bottom:
    - Vibe tags, e.g. amapiano DJ, rooftop, date-y.
    - One quiet honest line, e.g. "₦15–25k/head · 8 of 10 say worth it".
    - A "Tolu went" badge when a friend has been.
-   - A **Send to the group** button. It makes a WhatsApp card with photo, price per head and worth-it rate, linking to a vote page that needs no app install. The vote result comes back into NOW.
+   - A **Send to the group** button. It makes a WhatsApp card with photo, price per head and worth-it rate, linking to a vote page that needs no app install. The vote result comes back into NOW. *Changed by Isaac 2026-10-13: a plain **Share** link to a public place page; no vote page in the MVP. See "Isaac's changes" below.*
    - **Practical details on the place page and in the "more" view** (adopted 2026-10-13 from the ChatGPT report review): dress code, transport and parking (a rough Bolt cost from Lekki and from the mainland), noise level, and which groups it suits (date, squad, big group). These are cheap tags that answer real Lagos worries. The card itself stays vibe-first.
 
-   **Paste a Reel into the shortlist** (adopted 2026-10-13):
+   **Paste a Reel into the shortlist** (adopted 2026-10-13; *deferred from the MVP by Isaac later on 2026-10-13*):
    - Paste an Instagram or TikTok link, or share it into NOW, and it becomes a place card in the group shortlist, ready to send.
    - When the place can't be matched with confidence, the user picks it from search. We never guess.
    - This is a useful feature, not our edge: On The Grid, Go There and others already import links.
@@ -94,7 +94,7 @@ Top to bottom:
 **Why D:**
 - It gives NOW a job: deciding where to go.
 - It works on day one with zero friends, because our seeded content fills it.
-- **"Send to the group" is the growth engine.** Every plan puts NOW in front of 5–20 people in a WhatsApp group. It travels as an ordinary link, not through a WhatsApp Business API bot, which Meta's 2026 policy would ban for an AI-first product.
+- **"Send to the group" is the growth engine.** Every plan puts NOW in front of 5–20 people in a WhatsApp group. It travels as an ordinary link, not through a WhatsApp Business API bot, which Meta's 2026 policy would ban for an AI-first product. *(In the MVP this is the plain Share link: the card still lands in the group chat, without the vote.)*
 
 **The reason a Lagos 22-year-old opens it on a Thursday night:** the group chat is about to ask "where we dey go?", and NOW lets them send a spot that looks the vibe and comes with honest proof. That makes them the plug, not the one who dragged everyone somewhere overhyped.
 
@@ -130,7 +130,21 @@ Top to bottom:
 - Phone sign-in codes are sent by SMS, which costs money per message in Nigeria. Compare Nigerian SMS providers before choosing.
 - SIM-swap attacks hijack phone-number accounts. Plan account recovery with that in mind.
 
+## Isaac's changes (2026-10-13)
+These apply to whichever option Tolu chooses. Agreed by Isaac after a challenge round with Junior; Tolu may challenge them.
+
+1. **No groups or voting in the MVP.** No groups inside NOW, no vote page, no vote results coming back. Too much complexity for an MVP.
+   - **Kept: a plain Share button.** It sends a link to a public place page that shows a preview card (photo, price per head, worth-it rate) when pasted into WhatsApp. It costs little to build and keeps the card travelling into group chats, which is how NOW grows without ads.
+   - The share link and place page carry nothing about the person who shared it.
+   - The test plan's measures changed to match: share rate and visit rate replace group conversion and plan completion.
+2. **Link pasting deferred from the MVP.** Importing links is common, not our edge; Instagram links give us almost nothing (no thumbnail or author since Nov 2025); and it is the riskiest server feature (SSRF). The rules in 0002 section 6 stay on file for when it is built.
+3. **Rating in two steps.**
+   - **Tap 1 (always):** Worth it / Mid / No, plus a price bucket. This feeds the public line ("8 of 10 say worth it").
+   - **Tap 2 (optional, skippable):** "Better or worse than [another place you called worth it]?" The answers build your private ranked list in "Your city life", which unlocks after 10 visits.
+   - The test asks the comparison question on Mondays to find out whether people want ranking before we build it.
+4. **No free text from users in v1** (decision 0004, R2). "Did you go?" stays taps, preset tags, a price bucket and photos.
+
 ## For Tolu
 Choose D, change it, or pick another option. Write the answer and the reason here, then set the status to Accepted.
 
-**Your social discovery brief (2026-10-13):** it puts the map and a follow feed on the home screen (options A and B above) and keeps group voting inside the app. Say whether that is your answer here. If it is, say which parts beat D and why, especially how a group votes without everyone installing the app first. Junior's review is in `docs/research/2026-10-13-tolu-brief-review.md`. Note: the "Kona" screenshots in the brief are Corner's.
+**Your social discovery brief (2026-10-13):** it puts the map and a follow feed on the home screen (options A and B above) and keeps group voting inside the app. Isaac has since deferred groups and voting from the MVP ("Isaac's changes" above). Say whether the map or a follow feed is still your answer for the home screen. If it is, say which parts beat D and why. Junior's review is in `docs/research/2026-10-13-tolu-brief-review.md`. Note: the "Kona" screenshots in the brief are Corner's.

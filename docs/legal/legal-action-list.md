@@ -1,0 +1,68 @@
+# Legal action list
+
+Status: **Living list, started 2026-10-13.** Every legal and regulatory item raised for NOW, in one place: the checklist to take to the lawyer and the accountant. Drafted by Junior from the concept research (section 5), decisions 0002 and 0003, the test plan and Lingora's legal list. Not legal advice; nothing here has been checked by a lawyer yet.
+
+**When:** **V** = before the concierge test (day 1) · **L** = before the app launches to the public · **F** = when a later feature arrives (live location, ticketing, new cities).
+**Who:** Lawyer, Accountant, Isaac, Tolu, Junior (research and drafting).
+**Status:** Open, In progress, Done. Tick an item only with evidence (a document, a filing, a written answer).
+
+Company-wide items (CAC registration, tax ID, VAT under the Nigeria Tax Act 2025) are already tracked in Lingora's legal list, items 19–20. NOW reuses the answers.
+
+## 1. Before the concierge test (V)
+
+| # | Item | Who | Status |
+|---|---|---|---|
+| 1 | **Participant notice.** A short plain-language notice each participant agrees to before joining: what we collect (name, phone number, visits, verdicts, price bucket, interview notes), why, who sees it (the two founders only), where it is kept, and that we contact them on WhatsApp. NDPA lawful basis: consent. | Junior draft, Isaac | Open |
+| 2 | **Test data deletion date.** A fixed date after the test when the participant sheet, interview notes and exported chats are deleted; verdicts kept only without names. | Isaac | Open |
+| 3 | **Defamation and honest verdicts.** The team's picks and round-ups name venues and say "mid" or "not worth it", even inside WhatsApp groups. What wording keeps us on the safe side of Nigerian defamation law (truth, fair comment)? The writing, evidence and complaint rules are now in decision 0004 (R3, R4, R7); the lawyer reviews them. Risk is real: the Chioma Okoli case (2023, Cybercrimes Act charge over a Facebook product review; trial ongoing). No "Hype check" (killed in 0003). | Lawyer | Open |
+| 4 | **Photos in venues.** Can the team photograph inside a venue without asking? Keep strangers' faces out of seed photos, or blur them. | Isaac | Open |
+| 5 | **Under-18s.** Confirm the test is adults only (open question T5). Anyone under 18 is a child under the NDPA, and processing their data needs a parent's consent (s.31). | Isaac | Open |
+
+## 2. Questions for the lawyer (before launch, L)
+
+| # | Question | Status |
+|---|---|---|
+| 6 | **Advertising claims.** (0005 keeps the tagline internal; the draft public line is "Venues can pay to be seen. They can't pay to be liked.") Is "the influencer that doesn't lie" usable in public ads and store listings, or does it count as disparaging or comparative advertising under the ARCON code or the FCCPA? What evidence substantiates "honest", "real visitors" or "no fake reviews"? | Open |
+| 7 | **Data protection impact assessment (DPIA).** Confirm one is required (we assume friends' visits and place activity count as systematic monitoring; NDPA s.28) and review Junior's draft. | Open |
+| 8 | **Minimum age for the app.** 18+ only, or 13+ with parental consent for 13–17 (NDPA s.31)? Campus users may be under 18 (0002). Sets the age gate. | Open |
+| 9 | **Phone contacts.** If friends are found from contacts (open question P4), what is the lawful basis for processing non-users' numbers, and is hashing on the phone enough? | Open |
+| 10 | **People in user photos.** Visitor photos will show strangers. What do we owe them: blurring, takedown on request, a rule in the terms? | Open |
+| 11 | **User content terms.** Who owns users' photos and verdicts, the licence we need to show them, our right to remove them, copyright takedowns, and the vendor right-of-reply terms (0002). | Open |
+| 12 | **Hosting and transfers.** If we host outside Nigeria, which transfer basis applies (NDPA s.41–43, GAID 2025)? | Open |
+| 13 | **ARCON and in-app promotion.** Does a Promoted card or featured slot in the app need ARCON pre-exposure approval? If so, is it the advertiser's duty or ours? | Open |
+| 14 | **Consumer protection (FCCPA).** Labelling paid promotion, our duties on fake or bought ratings, and rules for vendor offers shown in the app. | Open |
+| 15 | **NDPC registration.** Which tier applies and when (guidance: over 200 data subjects in six months), and whether we need a data protection officer. | Open |
+| 32 | **NITDA code of practice for online platforms** (in force since 2022): does it apply to NOW, what are the final takedown deadlines after an authorised agency's notice (one tracker says 48 hours, the 2022 draft said 24), and what else it requires of a small platform (complaint mechanism, disclosure of users' identity)? Feeds 0004 R9. | Open |
+| 33 | **Police and agency requests for a user's identity.** Our policy (0004 R1): only a Nigerian court order or a request the lawyer has checked, and we tell the user unless the law forbids it. Is that lawful, and what do we do when police arrive without an order? | Open |
+| 34 | **Are we the publisher of user ratings?** Users give anonymous taps and photos; the public sees totals (0004 R1, R2). Does that make NOW liable for each rating, and what protection does a platform have in Nigeria for what its users post? | Open |
+
+## 3. Documents to write (L)
+
+| # | Item | Who | Status |
+|---|---|---|---|
+| 16 | Privacy notice: plain language, including retention periods (NDPA s.27) and the location safety rules (0002 section 5). | Junior draft, lawyer review | Open |
+| 17 | Terms of service, including the user content rules (item 11) and community rules for verdicts. | Junior draft, lawyer review | Open |
+| 18 | Vendor terms: payment buys visibility, never the verdict (0002); one reply per verdict; "visitor insights" only as aggregate counts that can't identify a person; VAT on invoices (with the accountant). | Junior draft, lawyer, accountant | Open |
+| 19 | Data map: every field, why we keep it, who receives it, where it is stored. Drives the Google Play data-safety form and Apple's privacy labels. | Junior, Tolu | Open |
+| 20 | DPIA (item 7). | Junior draft, lawyer review | Open |
+| 21 | Breach runbook: NDPC within 72 hours, ngCERT under the Cybercrimes Act, affected users. | Junior, Tolu | Open |
+| 22 | Rights requests procedure: access, correction, deletion, account deletion inside the app (required by Apple and Google). | Junior, Tolu | Open |
+
+## 4. Vendor and platform items (L)
+
+| # | Item | Who | Status |
+|---|---|---|---|
+| 23 | Overture Maps licences (CDLA-Permissive-2.0 for Meta-sourced records, Apache 2.0 for Foursquare-sourced): attribution shown in the app; licence re-checked on each data release. Attribution text exists in `data/NOTICE.md`. | Tolu | In progress |
+| 24 | Data processing agreements, processing locations and deletion terms for every vendor: hosting, SMS codes, maps, analytics, crash reporting, image storage. | Tolu | Open |
+| 25 | App store rules for user-generated content: reporting, blocking and moderation must exist before launch (Google Play UGC policy, Apple guideline 1.2). | Tolu | Open |
+| 26 | Instagram and TikTok terms for handling pasted links: store only the link and allowed metadata, never download or republish media (0002 section 6). **F: deferred with link pasting (0003, 2026-10-13).** | Tolu | Open |
+| 27 | WhatsApp: links only, no AI-first bot on the WhatsApp Business API (banned by Meta since 15 Jan 2026, no Nigeria exemption). | Tolu | Open |
+| 28 | Name search and trademark for the real name; "NOW" is a working name for the test (decision 0005). | Isaac | Open |
+
+## 5. Later features (F)
+
+| # | Item | Status |
+|---|---|---|
+| 29 | Any live or near-live location feature: a new DPIA and lawyer review first. 0002 rules it out today. | Open |
+| 30 | Ticketing or bookings: consumer law, refunds, payments, and whether we become the seller. | Open |
+| 31 | New cities: check state-level rules and redo the zone safety review. | Open |

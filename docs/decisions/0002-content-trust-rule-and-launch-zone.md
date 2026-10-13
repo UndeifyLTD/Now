@@ -66,9 +66,10 @@ Adopted by Isaac from Junior's review of Tolu's brief (`docs/research/2026-10-13
 - Following or being friends never reveals private saves or plans.
 - Blocking overrides every other visibility rule.
 
-**Plans and invite links:**
+**Plans and invite links** (plans are deferred with groups, 0003 "Isaac's changes"; the plan rules apply when they are built, the invite-link rule applies to friend invites now):
 - Private plans are visible only to members and invitees.
-- Invite links and "Send to the group" vote links can be revoked and expire. A vote link shows only the shortlist, never members' profiles or saved places.
+- Invite links can be revoked and expire. (Vote links are deferred with groups, 0003 "Isaac's changes"; if built, they follow the same rule and show only the shortlist.)
+- A shared place link opens a public place page that carries nothing about the person who shared it.
 - Someone who leaves or is removed from a plan stops seeing its new content.
 
 **Notifications:**
@@ -83,8 +84,10 @@ Adopted by Isaac from Junior's review of Tolu's brief (`docs/research/2026-10-13
   - a removed member loses access
   - an imported link can't bypass visibility
   - a private profile doesn't leak through search or public endpoints
+  - a venue account can't see who rated it, through the app, insights or any endpoint (decision 0004, R1)
+  - the plan and imported-link tests apply once those features are built
 
-**Link import ("Paste a Reel", decision 0003):**
+**Link import ("Paste a Reel", decision 0003; deferred from the MVP 2026-10-13, these rules apply when it is built):**
 - The server fetches only allowed domains (Instagram, TikTok to start) over HTTPS, and never internal or private network addresses, including after redirects (SSRF protection).
 - Limits on redirects, response size, time and file type.
 - Keep only the source link and the metadata we need. Never download or republish creators' media.
