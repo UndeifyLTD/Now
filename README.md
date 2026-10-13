@@ -8,7 +8,8 @@ NOW is a place-discovery app for Gen Z in Lagos: "the influencer that doesn't li
 1. `docs/decisions/0001-drop-life-focus-on-now.md`: why NOW and not LIFE. Proposed, waiting for Tolu.
 2. `docs/decisions/0002-content-trust-rule-and-launch-zone.md`: how content is made, the trust rule, Lekki/VI first, and safety defaults. Proposed, waiting for Tolu.
 3. `docs/decisions/0003-home-screen.md`: **open, for Tolu to decide.** Options A–D and the Lagos Gen Z brainstorm. Junior recommends D, the "Tonight / This weekend" deck.
-4. `docs/research/2026-10-13-concept-research.md`: the full background check. It covers competitors, demand, Nigeria, failed products, open source, security and law, scoring, validation tests, and what we didn't verify.
+4. `docs/validation/test-plan.md`: the 2-week concierge test, then WhatsApp vs prototype, with six measures and pass marks to lock before starting.
+5. `docs/research/2026-10-13-concept-research.md`: the full background check. It covers competitors, demand, Nigeria, failed products, open source, security and law, scoring, validation tests, and what we didn't verify.
 
 ## Data
 `data/overture-lekki-vi-places-2026-09-23.1.csv` lists 8,679 places in VI, Oniru, Lekki Phase 1 and part of Ikoyi, about 691 of them food and drink. It comes from Overture Maps. Licence and attribution are in `data/NOTICE.md`.

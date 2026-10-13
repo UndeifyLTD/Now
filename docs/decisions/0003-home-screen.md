@@ -45,6 +45,17 @@ The agent then revised the design.
 ### C. Your own ranked list (Beli's home)
 **Rejected as the home screen.** It is empty until someone has ranked about 30 places. It moves to the profile tab and unlocks after 10–15 rankings.
 
+The profile tab becomes **"Your city life"** (adopted 2026-10-13 from the ChatGPT report review). It holds:
+- a private map of places you've been
+- your ranked list
+- your photos
+- outings with friends
+
+Badges are allowed, with three limits:
+- they are private, or visible to friends only
+- they are earned after a visit, never by a live check-in
+- there are no public leaderboards
+
 ### D. "Tonight / This weekend" deck (recommended)
 The home screen helps you decide where to go and send it to your group. It changes by day:
 - **Monday to Wednesday:** "Tonight". Low-key, after-work and cheap-and-good spots that are open now, plus "Plan ahead" for birthdays and dates, which get planned midweek.
@@ -65,6 +76,12 @@ Top to bottom:
    - One quiet honest line, e.g. "₦15–25k/head · 8 of 10 say worth it".
    - A "Tolu went" badge when a friend has been.
    - A **Send to the group** button. It makes a WhatsApp card with photo, price per head and worth-it rate, linking to a vote page that needs no app install. The vote result comes back into NOW.
+   - **Practical details on the place page and in the "more" view** (adopted 2026-10-13 from the ChatGPT report review): dress code, transport and parking (a rough Bolt cost from Lekki and from the mainland), noise level, and which groups it suits (date, squad, big group). These are cheap tags that answer real Lagos worries. The card itself stays vibe-first.
+
+   **Paste a Reel into the shortlist** (adopted 2026-10-13):
+   - Paste an Instagram or TikTok link, or share it into NOW, and it becomes a place card in the group shortlist, ready to send.
+   - When the place can't be matched with confidence, the user picks it from search. We never guess.
+   - This is a useful feature, not our edge: On The Grid, Go There and others already import links.
 
    One clearly labelled Promoted card sits in the deck. It shows its real verdict even when that verdict is bad. This is the trust rule made visible.
 4. **New this week (Lekki/VI)**
@@ -98,6 +115,11 @@ Top to bottom:
 - Saving or sending a spot before visiting adds weight, but is not required.
 - No receipt uploads in v1. Receipts carry names, card digits and phone numbers, which is a liability under the Nigeria Data Protection Act. Revisit if fraud actually shows up.
 - The thresholds (3 spots, 14 days, 5 ratings in 24 hours) are guesses to tune on live data.
+
+### Not adopted from the ChatGPT report (2026-10-13)
+- **Points and leaderboards as the core of the app.** Foursquare-style streaks kept only a small loyal group, and points reward fake check-ins.
+- **A home feed that autoplays video.** Users pay ₦430–640 per GB of data.
+- **Check-ins as the way we verify visits.** They break the safety rule against "I'm here now" posts.
 
 ### Killed for v1: "Hype check"
 - A section comparing hyped spots against NOW's real score.

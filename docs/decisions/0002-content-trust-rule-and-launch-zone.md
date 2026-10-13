@@ -34,9 +34,15 @@ Lagos has a lot of good spots that people don't know about. Vendors currently pa
   - Vendors there already pay influencers ₦84K–₦2.5M per post.
   - People there go out weekly.
 - **Isaac's original idea was all of Lagos at once.** This decision keeps Lagos-wide access, but concentrates effort in one zone so we don't end up with an empty app everywhere.
+- **Choose the first zone by who we can recruit, not only by where the money is** (adopted 2026-10-13 from the ChatGPT report review).
+  - Lekki/VI is the default.
+  - Before the test starts, Isaac and Tolu list the real friend groups they can recruit. If most are in Yaba or around UNILAG, or on the mainland, the first test runs there and Lekki/VI follows.
+  - Vendor sales can still start in Lekki/VI.
 
 ### 4. What we cover in version 1
 - **In:** food, drink, lounges, cafés and hangouts.
+- **Also in: outing spots** (widened 2026-10-13 from the ChatGPT report review). Game lounges, beaches, art spaces, football pitches, pop-ups and other little-known hangouts. This fits Isaac's "spots people don't know about" better than food and drink alone.
+- A "Free or cheap this Saturday" chip sits alongside the vibe chips.
 - **Later, maybe:** other places that need exposure, such as churches. Their habit is different: people pick one and go weekly rather than keep discovering new ones.
 
 ### 5. Safety defaults (non-negotiable)

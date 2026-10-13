@@ -258,3 +258,45 @@ These numbers are not added up on purpose. Several are hypotheses, and the 2-wee
 - Instagram Map backlash: https://www.dailylobo.com/article/2025/08/new-instagram-map-feature-draws-backlash-from-attorneys-general-legislators-and-users
 - NDPA overview: https://www.dlapiperdataprotection.com/?c=NG&t=law
 
+
+## Addendum (2026-10-13): review of the ChatGPT market analysis
+
+Isaac ran a separate background check with ChatGPT. The report is in `docs/research/external/`.
+
+**What it agrees with:**
+- Test before building, starting in one Lagos area.
+- Honest price per person and vibe filters.
+- Group voting through a web link that works without installing the app.
+- Labelled sponsorship.
+- No continuous location tracking.
+
+**What it lacks:**
+- No trust rule ("pay for visibility, never the verdict").
+- No anti-gaming design.
+- No Nigerian constraints: data cost, safety, the NDPA, or Meta's WhatsApp AI-bot ban.
+- Its competitor views come from public descriptions, not hands-on testing.
+- It treats gamification (points, check-ins, leaderboards) as core, which we rejected.
+
+**What we adopted:**
+- Its test method: WhatsApp vs prototype, plus six measures (see `docs/validation/test-plan.md`).
+- Practical tags on places: dress code, transport and parking, noise, group fit.
+- Outing spots added to the first version, plus a "Free or cheap this Saturday" chip.
+- A "Your city life" profile.
+- Pasting a Reel into the group shortlist.
+- Choosing the first zone by who we can recruit.
+
+The changes are recorded in decisions 0002 and 0003.
+
+**Competitors it named, checked by Junior on 2026-10-13:**
+- **Niibow** (https://niibow.com/): a Lagos restaurant finder by mood. It covers VI, Lekki, Yaba and Magodo, has 15 moods and four price bands (under ₦10k, ₦10–50k, ₦50–100k, ₦100k+), and has iOS and Android apps.
+  - It claims 1,000+ venues, 2,500+ diners and 30 partner restaurants. These are its own numbers and unverified.
+  - Its website shows no social features, reviews, sharing or group plans.
+  - **This is the closest local competitor.** Vibe and price filters are not our edge. Friends, honest visitor verdicts and deciding as a group are.
+- **BaliPick:** an app for Bali, Indonesia. Google Play shows 50+ downloads, last updated 21 Sep 2026.
+  - The report calls it the "closest product inspiration". That is probably a mix-up with Beli, the US restaurant-ranking app Isaac was describing.
+  - There is no evidence its game design works.
+- **On The Grid** (https://www.onthegrid.app/): a global app with no cities listed.
+  - It imports from Google Maps, Beli, TikTok, Instagram and YouTube, shows people interested in the same venues, and writes AI summaries of venues.
+  - Importing links is a common feature, not our edge.
+- **Sabi Naija** (https://www.sabinaija.com/): a private preview behind an access code ("Nigerian heritage discovery"), with a focus group in June 2026. Not an active competitor.
+- **Awari:** the report says 5K+ Google Play downloads. Not verified.
