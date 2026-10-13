@@ -1,0 +1,112 @@
+# 0003: Home screen
+
+**Status:** Open. Isaac asked Tolu to decide. Junior recommends option D.
+
+## The question
+What is the first thing someone sees when they open NOW? This is the screen that has to bring Lagos Gen Z back several times a week.
+
+## How we got here
+On 2026-10-13 a brainstorming agent did one pass, and Junior challenged it on five points:
+1. Does it feel cool?
+2. What is there to do on Monday to Wednesday?
+3. Can ratings be gamed?
+4. What is the legal risk?
+5. Is it honest on day one?
+
+The agent then revised the design.
+
+**Not verified:** we found no 2026 survey of how Lagos Gen Z share spots on WhatsApp. The behaviour below is reasoned from the sources cited, not measured.
+
+## What we learned about Lagos Gen Z
+- **They don't open a place app to browse.** They open it when the group chat asks "where we dey go?"
+  - Whoever suggests the spot stakes their reputation on it.
+  - If the spot turns out mid or overpriced, the group drags that person.
+- **Budget is the filter nobody says out loud.**
+  - About 40% of Gen Z report no monthly income ([BusinessDay/PiggyVest 2026](https://businessday.ng/?p=1145595)).
+  - Detty December is described as a struggle to keep up ([Radio Nigeria](https://radionigerialagos.gov.ng/?p=35596)).
+  - The fear is looking broke, both by choosing somewhere unaffordable and by being seen choosing cheap.
+- **They pick on vibe first.** Music, crowd and aesthetic decide it. Honesty is how they confirm the choice. Showing off is about the place and the vibe, never live location ([Leadership, about May 2026](https://leadership.ng/weekend-vibes-trends-taking-over-young-nigerians/)).
+- **The trust gap is public.** People complain about small portions, long waits and undisclosed paid features ([BusinessDay, 25 Jul 2026](https://businessday.ng/?p=1166497)).
+- **The money is real.** Walk-in nightlife and casual dining were about ₦110bn of Detty December 2025 spending ([Cowrywise](https://cowrywise.com/detty-december-2025), one industry report).
+- **NOW's edge:** influencers never show what people actually paid per head, or whether it was worth it.
+
+## Options
+
+### A. Map (the original brief)
+**Rejected as the home screen.**
+- Map-first social apps have failed repeatedly: Gowalla's 2023 relaunch, Facebook Places, Foursquare's consumer app.
+- Instagram Map has published no usage numbers a year after launch.
+- Map tiles are heavy on data, and a map invites "who's here now" thinking.
+- **Keep the map one tap away,** as a tool.
+
+### B. A "This week" feed
+**Rejected as written.** A feed with no job to do loses to TikTok.
+
+### C. Your own ranked list (Beli's home)
+**Rejected as the home screen.** It is empty until someone has ranked about 30 places. It moves to the profile tab and unlocks after 10–15 rankings.
+
+### D. "Tonight / This weekend" deck (recommended)
+The home screen helps you decide where to go and send it to your group. It changes by day:
+- **Monday to Wednesday:** "Tonight". Low-key, after-work and cheap-and-good spots that are open now, plus "Plan ahead" for birthdays and dates, which get planned midweek.
+- **Thursday to Sunday:** "This weekend".
+
+Top to bottom:
+1. **Header**
+   - "Tonight" or "This weekend".
+   - One row of vibe chips: Chill, Turn up, Date, Birthday, Cheap & good.
+   - One budget chip. It is private: never shown on profiles or share cards.
+   - A map icon.
+2. **"Did you go?"**
+   - Shown only after you saved or sent a spot, mostly on Monday and Tuesday.
+   - One tap for Worth it / Mid / No, then a price range.
+   - This is how content gets made without asking anyone to "write a review".
+3. **The deck.** Five to eight swipeable full-screen visitor photos: stills only, low resolution, no autoplay. Each card shows:
+   - Vibe tags, e.g. amapiano DJ, rooftop, date-y.
+   - One quiet honest line, e.g. "₦15–25k/head · 8 of 10 say worth it".
+   - A "Tolu went" badge when a friend has been.
+   - A **Send to the group** button. It makes a WhatsApp card with photo, price per head and worth-it rate, linking to a vote page that needs no app install. The vote result comes back into NOW.
+
+   One clearly labelled Promoted card sits in the deck. It shows its real verdict even when that verdict is bad. This is the trust rule made visible.
+4. **New this week (Lekki/VI)**
+   - The team's honest round-up of new openings, released every Tuesday.
+   - It covers the new spots the free data misses: only 2 of 14 late-2025 openings appear in Overture.
+5. **Your people**
+   - Friends' verdicts, at least 24 hours late and without the time of day.
+   - With zero friends, it shows NOW tastemakers (the team and ambassadors) and "Invite your group chat".
+
+**Why D:**
+- It gives NOW a job: deciding where to go.
+- It works on day one with zero friends, because our seeded content fills it.
+- **"Send to the group" is the growth engine.** Every plan puts NOW in front of 5–20 people in a WhatsApp group. It travels as an ordinary link, not through a WhatsApp Business API bot, which Meta's 2026 policy would ban for an AI-first product.
+
+**The reason a Lagos 22-year-old opens it on a Thursday night:** the group chat is about to ask "where we dey go?", and NOW lets them send a spot that looks the vibe and comes with honest proof. That makes them the plug, not the one who dragged everyone somewhere overhyped.
+
+## Rules that come with D
+
+### Honesty on day one (nothing is faked)
+- **Spot visited only by the NOW team:** the card shows our photo, our verdict and what we paid, labelled "NOW team · visited 3 Oct · 1 visit".
+- **1–2 visitors:** "2 visitors so far", with their photos and words. No percentage and no median price until at least 3 people have rated.
+- **New opening with no verdicts:** "New · no verdicts yet · be the first". A menu price is shown only if it is sourced, labelled "menu says".
+- **Spots that only come from Overture and have no photo** never appear on the home screen. They live in search and the map.
+
+### Anti-gaming (cheapest version that works on day one)
+- Sign-in uses a phone-number code (OTP). Accounts tied to a vendor's claimed number can't rate that spot.
+- One rating per account, per spot, per 30 days.
+- A new account's ratings count half until it has rated 3+ different spots and is 14+ days old.
+- Price is tapped as a bucket (under ₦10k, ₦10–20k, ₦20–35k, ₦35k+), never typed. The median bucket is shown, so one fake "₦3k" does nothing.
+- More than 5 ratings on one spot within 24 hours from young accounts are held for review.
+- Saving or sending a spot before visiting adds weight, but is not required.
+- No receipt uploads in v1. Receipts carry names, card digits and phone numbers, which is a liability under the Nigeria Data Protection Act. Revisit if fraud actually shows up.
+- The thresholds (3 spots, 14 days, 5 ratings in 24 hours) are guesses to tune on live data.
+
+### Killed for v1: "Hype check"
+- A section comparing hyped spots against NOW's real score.
+- It is an editorial accusation: it invites defamation claims and burns the vendors we sell to.
+- Possible replacement later: a positive "Underrated" tag (high worth-it rate, few visits), once there is enough data.
+
+## Open costs to price before building
+- Phone sign-in codes are sent by SMS, which costs money per message in Nigeria. Compare Nigerian SMS providers before choosing.
+- SIM-swap attacks hijack phone-number accounts. Plan account recovery with that in mind.
+
+## For Tolu
+Choose D, change it, or pick another option. Write the answer and the reason here, then set the status to Accepted.
