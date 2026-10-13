@@ -1,6 +1,6 @@
 # NOW test plan
 
-**Status:** Draft, 2026-10-13. Isaac and Tolu lock the pass marks **before** the test starts. Changing them afterwards defeats the test. The start date is Isaac's call. Junior recommends after the DPCO gate on 30 Nov.
+**Status:** Pass marks locked by Isaac on 2026-10-13. Tolu may challenge them until the test starts; after that they are frozen, because changing them afterwards defeats the test. Start date: Isaac will set it on 2026-10-14. Junior recommends after the DPCO gate on 30 Nov.
 
 This plan combines our concierge test (research report, section 7) with the method from the ChatGPT market analysis (`docs/research/external/`). Its rule: **don't ask people whether they like the idea; measure whether they change what they do.**
 
@@ -8,7 +8,7 @@ This plan combines our concierge test (research report, section 7) with the meth
 1. **Pick the zone by who we can actually recruit** (decision 0002). Lekki/VI is the default. Isaac and Tolu each list the friend groups they can bring in.
 2. **Recruit 8–12 real friend groups** of 4–8 people (about 30–60 people). They should be people who go out at least twice a month.
 3. **Seed about 40 places in the zone** with honest NOW-team visits: photo, verdict, what we paid, vibe and practical tags. Include outing spots, not only food and drink.
-4. **Write down the pass marks below and lock them.**
+4. **Pass marks:** locked below. Tolu's last chance to challenge them is before day 1.
 
 ## Phase 1: concierge test, weeks 1–2, no code
 We run NOW by hand through ordinary WhatsApp. No Business API bot.
@@ -29,10 +29,9 @@ This needs a clickable prototype or a minimal app.
   - whether the outing happened
   - whether people want to plan the next one with NOW
 
-## The six measures and proposed pass marks
-These marks are guesses. Lock them before starting.
+## The six measures and pass marks (locked 2026-10-13)
 
-| Measure | Question | Proposed pass mark |
+| Measure | Question | Pass mark |
 |---|---|---|
 | Activation | Does a new user find and save or send a useful place in their first session? | 60% or more of new users |
 | Group conversion | Do people create shared plans and invite friends? | 30% or more of active users send to a group within 2 weeks |
