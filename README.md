@@ -17,9 +17,10 @@ NOW is a social map of places, starting in Lagos. People post about places they'
 7. `docs/decisions/0003-home-screen.md`: the home-screen options and anti-gaming rules. Decided by 0006.
 8. `docs/decisions/0005-working-name-and-public-copy.md`: "NOW" is a working name; the public line.
 9. `docs/decisions/0001-drop-life-focus-on-now.md`: why NOW and not LIFE.
-10. `docs/research/2026-10-13-concept-research.md`: the full background check.
-11. `docs/research/2026-10-13-tolu-brief-review.md`: Junior's review of Tolu's brief (filed in `docs/research/external/`); its "Kona" screenshots are Corner's.
-12. `docs/validation/test-plan.md`: the WhatsApp concierge test, superseded by the beta. History only.
+10. `docs/decisions/0007-low-cost-seeding.md`: filling the map for little money. Proposed by Isaac, waiting for Tolu.
+11. `docs/research/2026-10-13-concept-research.md`: the full background check.
+12. `docs/research/2026-10-13-tolu-brief-review.md`: Junior's review of Tolu's brief (filed in `docs/research/external/`); its "Kona" screenshots are Corner's.
+13. `docs/validation/test-plan.md`: the WhatsApp concierge test, superseded by the beta. History only.
 
 ## Data
 `data/overture-lekki-vi-places-2026-09-23.1.csv` lists 8,679 places in VI, Oniru, Lekki Phase 1 and part of Ikoyi, about 691 of them food and drink. It comes from Overture Maps. Licence and attribution are in `data/NOTICE.md`.

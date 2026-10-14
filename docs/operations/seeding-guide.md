@@ -5,14 +5,15 @@
 How the NOW team visits places, takes photos and writes the posts that fill the map before the beta, so nobody opens an empty app.
 
 ## 1. What to seed
-- About **40 places** in the beta area (count and budget: T3).
+- **Low-cost plan (decision 0007, proposed by Isaac, waiting for Tolu):** founders' normal outings, posts about past visits from the last 3 months (shown as "visited [month]"), 5–10 founding posters (friends who post past visits under their own usernames and are left out of the beta measures), one-drink visits, free or cheap outing spots, and one small area packed densely.
+- Target: about 40–80 posts in the beta area.
 - A real mix: restaurants, bars and lounges, cafés, **and** outing spots (beaches, game lounges, art spaces, football pitches, pop-ups), with some **free or cheap** ones.
 - New openings as well as known places. The free place data misses most new spots (2 of 14 in our check).
 - **Honest verdicts, including Mid and No.** A map where everything is "Worth it" is the influencer problem again.
 
 ## 2. Visiting
 1. **Go as a normal customer.** Don't say you're from NOW, so you get normal service.
-2. **Pay full price yourself. Never accept free food, drinks, discounts or payment** from a place you'll post about (proposed rule, T4). If something is given anyway, say so on the post or don't post about that place.
+2. **Pay for what you have yourself** (a full meal, or just a drink on a one-drink visit). **Never accept free food, drinks, discounts or payment** from a place you'll post about (proposed rule, T4). If something is given anyway, say so on the post or don't post about that place.
 3. **Keep your receipt and photos privately** as evidence (decision 0004 R4). Never upload the receipt.
 4. **Don't seed a place you or a family member has a stake in.** If you know the owner personally, let the other founder do that one.
 

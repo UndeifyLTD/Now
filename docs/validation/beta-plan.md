@@ -8,7 +8,7 @@ The concierge test checks Isaac's model: the team sends honest picks and we meas
 ## Before starting
 1. **Pick the area** by who we can recruit (one area first, 0006).
 2. **Build the beta app** for Android and iOS: map, pins, place pages, posts with free text, follow, Saved, "Been here", share into NOW (cheap version), AI search, reports and the moderation queue. Distributed privately (Google Play internal testing, Apple TestFlight). Built securely even though it is early: no secrets in the app, permissions checked on the server, the 0002 §6 tests that apply.
-3. **Seed about 40 places** in the area with honest team posts, labelled "NOW team".
+3. **Seed the area** with honest posts: about 40–80 from the founders and 5–10 founding posters, using the low-cost plan in decision 0007 (proposed, waiting for Tolu). Founding posters are left out of every measure.
 4. **Recruit 8–12 real friend groups** of 4–8 adults (about 30–60 people) who go out at least twice a month.
 5. **Interview 20–30 of them** about how they really picked their last outing (questions in `test-plan.md`, "Before starting" step 4).
 6. **Participant notice** and data deletion date (legal items 1 and 2).

@@ -119,7 +119,7 @@ The plan, measures and draft pass marks are in the [beta plan](validation/beta-p
 - ⬜ Pass marks locked (T14). Owner: Isaac, Tolu.
 - ⬜ Participant notice and deletion date (legal items 1, 2); participant sheet (T9). Owner: Junior, Isaac.
 - ⬜ 20–30 behaviour interviews. Owner: Isaac, Tolu.
-- ⬜ Recruit 8–12 friend groups; seed about 40 places. Owner: Isaac, Tolu.
+- ⬜ Recruit 8–12 friend groups; seed the area with the low-cost plan (decision 0007, proposed, waiting for Tolu): about 40–80 posts. Owner: Isaac, Tolu.
 - ⬜ Start date: set once the build date is known (T15). Owner: Isaac.
 
 **Gate:** the beta plan's decision rule: continue (4+ pass, including posting and repeat use), change (2–3 pass), or kill. Signed by both founders (T13).
@@ -142,7 +142,7 @@ The plan, measures and draft pass marks are in the [beta plan](validation/beta-p
 ### Stage 6. Seeded content
 
 - ⬜ No-freebies rule for team posts (T4). Owner: Isaac, Tolu.
-- ⬜ About 40 honest team posts in the beta area, labelled "NOW team", always with a price per head. Owner: Isaac, Tolu.
+- ⬜ About 40–80 honest posts from the founders and 5–10 founding posters, using the low-cost plan ([0007](decisions/0007-low-cost-seeding.md)); team posts labelled "NOW team". Owner: Isaac, Tolu.
 
 **Gate:** the beta area has enough seeded places that the map isn't empty anywhere in it.
 

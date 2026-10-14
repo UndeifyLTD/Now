@@ -146,6 +146,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-POST-12 | Count a new account's ratings at half weight until it is 14 days old and has rated 3 different places. | Must | Beta | D0003 anti-gaming | Accepted |
 | FR-POST-13 | Hold for review more than 5 ratings on one place within 24 hours from accounts under 14 days old. | Must | Beta | D0003 anti-gaming | Accepted |
 | FR-POST-14 | Accept no receipt uploads. | Won't | — | D0003 | Accepted |
+| FR-POST-15 | Allow posts about past visits from the last 3 months, showing "visited [month]" instead of the posting date. | Must | Beta | D0007 | Proposed |
 
 ### 3.7 Audiences and lists (FR-AUD)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -218,6 +219,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 |---|---|---|---|---|---|
 | FR-TEAM-01 | Let team accounts post seeded content with the "NOW team" label. | Must | Beta | D0006 | Accepted |
 | FR-TEAM-02 | Record the events needed for the beta's six measures (activation, posting, following, saves, repeat use, referral). | Must | Beta | BP | Accepted |
+| FR-TEAM-03 | Mark founding posters' and team accounts so they are left out of every beta measure. | Must | Beta | D0007 | Proposed |
 
 ### 3.16 Venues (later) (FR-VEN)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -356,6 +358,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 - **Proposed targets** in section 4: Tolu confirms or changes them once the stack is chosen.
 
 ## 7. Change log
+- 2026-10-14, Junior for Isaac: added FR-POST-15 (past visits) and FR-TEAM-03 (founding posters excluded from measures) from decision 0007 (proposed). Now 110 functional and 58 non-functional requirements.
 - 2026-10-14, Junior for Isaac: added NFR-SEC-14 to 19 from the threat model. Now 108 functional and 58 non-functional requirements.
 - 2026-10-14, Junior for Isaac: review pass. Added FR-PROF-09 to 11, FR-PLC-10, FR-FEED-05, FR-NOT-04, FR-MOD-07, NFR-REL-04 and 05, NFR-SEC-11 to 13, NFR-PRIV-08 (photo location metadata); clarified FR-POST-07, FR-POST-13, FR-SRCH-02, FR-SET-03, NFR-SEC-03, NFR-PRIV-05. Now 108 functional and 52 non-functional requirements.
 - 2026-10-14, Junior for Isaac: v1, 101 functional requirements in 16 groups, 46 non-functional requirements in 11 groups, 10 out-of-scope items.

@@ -10,13 +10,14 @@ The queue of NOW questions not yet decided, mapped on 2026-10-13 and updated on 
 
 - **T1. Who does what, and how many hours a week?** Building the beta (Tolu), seeding about 40 places, 20–30 interviews, recruiting, and daily moderation once it runs. Lingora is on hold, which frees time; the DPCO calls (to the 30 Nov gate) and the open ShiftOS findings still run. Owner: Isaac, Tolu. Blocks: the start date.
 - **T2. Which area first?** Decided by where the friend groups you can actually recruit go out (0002 §3). Lekki/VI is the default; we already have its place data. Owner: Isaac, Tolu. Blocks: seeding, recruiting.
-- **T3. Who pays for the seed visits, and how many?** 40 visits at ₦15–25k per head is roughly ₦600k–1M for one person per visit, plus transport (a Junior estimate). Options: fewer places, counting the founders' normal outings, free or cheap outing spots, a set budget. Owner: Isaac. Blocks: seeding.
+- **T3. Seed budget.** Isaac proposed decision [0007](decisions/0007-low-cost-seeding.md) on 2026-10-14: option C plus past visits, founding posters, one-drink visits, free spots and a smaller area (about 40–80 posts for roughly ₦30–80k). **Waiting for Tolu.** Owner: Tolu.
 - **T4. The no-freebies rule for team posts.** The team never accepts free food, drinks or payment from a place it posts about. Junior recommends this as a written rule, because a free meal makes us the influencer problem. Owner: Isaac, Tolu. Blocks: seeding.
 - **T9. Where does the participant sheet live, and who can open it?** Founders only, two-factor sign-in, a fixed deletion date (legal item 2). Owner: Isaac. Blocks: recruiting.
 - **T11. Do beta testers get anything for taking part?** Paying people distorts posting and referral. Junior recommends a small thank-you only after the beta ends. Owner: Isaac. Blocks: recruiting.
 - **T13. Who decides continue, change or kill at the end, and when?** Name the meeting date; both founders sign the result. Owner: Isaac, Tolu.
 - **T14. Lock the beta pass marks.** Junior's draft is in the [beta plan](validation/beta-plan.md). Frozen once the beta starts. Owner: Isaac, Tolu. Blocks: day 1.
 - **T15. The start date.** Set once Tolu can give a build-ready date. Owner: Isaac.
+- **T16. Founding posters and new-account weighting.** Ratings from accounts under 14 days old count half (FR-POST-12). Exempt invited founding posters during the pre-beta week, or accept the half weight? Owner: Tolu.
 
 ## 2. Product
 

@@ -49,5 +49,5 @@ Also tracked, no pass mark: the share of testers who say in the week-4 survey th
 
 ## 4. Reporting
 - A weekly beta summary for both founders: the six measures, the extra tracking, and moderation load.
-- Founders' own accounts and team accounts are excluded from every measure.
+- Founders' own accounts, team accounts and founding posters (decision 0007) are excluded from every measure.
 - Results are compared between testers who are the founders' close friends and the rest (risk R-31).
