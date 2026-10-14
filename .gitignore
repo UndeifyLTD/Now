@@ -6,3 +6,4 @@ venv/
 .env.*
 __MACOSX/
 .DS_Store
+.claude/settings.local.json

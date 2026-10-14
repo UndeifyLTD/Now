@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/skills/now-trace-check/check.py\" --hook",
+            "timeout": 30,
+            "statusMessage": "Checking NOW doc references"
+          }
+        ]
+      }
+    ]
+  }
+}
