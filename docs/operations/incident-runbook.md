@@ -9,7 +9,7 @@ What to do, in order, when something goes wrong. **Contain first, then investiga
 | Severity | Examples |
 |---|---|
 | **SEV-1** | Members' private data exposed (friends-only posts, identities, photos with location); an account-takeover wave; a member's physical safety at risk because of NOW; illegal images; a leaked key with access to member data |
-| **SEV-2** | App or API down for more than an hour; a cost spike (for example SMS pumping); a leaked key with no access to member data; a legal demand letter |
+| **SEV-2** | App or API down for more than an hour; a cost spike (for example email-code floods or SMS pumping); a leaked key with no access to member data; a legal demand letter |
 | **SEV-3** | A feature broken for some members; a moderation backlog past its targets |
 
 ## 2. Roles
@@ -71,7 +71,7 @@ What to do, in order, when something goes wrong. **Contain first, then investiga
 **Illegal images**
 Follow section 6 of the [moderation playbook](moderation-playbook.md).
 
-**A cost spike (SMS pumping, AI abuse)**
+**A cost spike (email-code floods, SMS pumping, AI abuse)**
 1. Cap or pause the service.
 2. Block the source.
 3. Check the provider's fraud tools.

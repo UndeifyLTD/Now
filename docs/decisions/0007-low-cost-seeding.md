@@ -1,12 +1,12 @@
 # 0007: Low-cost seeding
 
-**Status:** Proposed by Isaac on 2026-10-14, with Junior. **Waiting for Tolu** to accept or challenge it. Answers open question T3 (seed budget) once accepted.
+**Status:** Accepted. Proposed by Isaac on 2026-10-14, with Junior; accepted by Tolu on 2026-10-14, with the T16 answer below. Answers open question T3 (seed budget).
 
 ## Decision
 Fill the beta map with honest posts for little money, by combining:
 1. **Option C:** the founders post places they visit in their normal social life, choosing new places where they can.
 2. **Past visits:** posts about visits from the last 3 months are allowed. They show "visited [month]" instead of the posting date. Nobody pays again for a visit that already happened.
-3. **Founding posters:** 5–10 friends of the founders each post 3–5 past visits before the beta opens. They are **left out of every beta measure**, like team accounts, so the testers' own posting stays a clean measure.
+3. **Founding posters:** 5–10 friends of the founders join **at least 14 days before the beta opens** and each post 3–5 past visits. They are **left out of every beta measure**, like team accounts, so the testers' own posting stays a clean measure.
 4. **One-drink visits:** visit a place for a drink or coffee (about ₦3–5k), post photos and the vibe; price per head is optional.
 5. **Free or cheap outing spots:** beaches, parks, galleries, markets, football pitches, street food.
 6. **A smaller area, packed densely:** for example Lekki Phase 1 only, so 20–40 posts feel full instead of thin.
@@ -29,8 +29,10 @@ Paying for 40 full visits was estimated at ₦600k–1M (open question T3). Mone
 - Founding posters agree to the community rules and the participant notice, post under their own usernames (not the "NOW team" label), and are excluded from the beta measures ([analytics plan](../engineering/analytics-plan.md) §4).
 - Nobody is paid to post (open question T11 still applies to testers).
 
+## New-account weighting (T16, decided by Tolu 2026-10-14)
+- Ratings from accounts under 14 days old count half (FR-POST-12). Founding posters join at least 14 days before the beta opens, so they pass that period before day 1 and their ratings count in full, with **no exemption in the code**. Rejected: exempting invited accounts, because a switch that bypasses anti-gaming is what a fake-rating ring or an insider would abuse. Fallback if recruiting runs late: accept the half weight.
+
 ## Open
-- **New-account weighting:** ratings from accounts under 14 days old count half (FR-POST-12), which would halve founding posters' ratings. Either exempt invited accounts during the pre-beta week, or accept it (open question T16, Tolu).
 - The exact area (open question T2).
 
 ## Cost and risk
@@ -39,3 +41,4 @@ Paying for 40 full visits was estimated at ₦600k–1M (open question T3). Mone
 
 ## Revisit when
 - Fewer than 30 seeded posts exist two weeks before the beta.
+- Founding posters can't be recruited 14 days before the beta.

@@ -7,7 +7,7 @@
 
 ## 2. First open, no account
 1. **Welcome screen.** One screen: "See where people actually go: real photos, real prices, honest verdicts." Two buttons: **Explore** and **Sign up / Log in**. **(Junior's proposal: one screen, no slideshow. Open: Tolu decides.)**
-2. **Location.** The app explains first ("We use your location only to show spots near you. Nobody else ever sees it.") and then the phone asks. If the user says no, they pick an area by hand (Lekki, VI, Yaba, Ikeja, Abuja…). Location is never required.
+2. **Location.** The app explains first ("We use your location only to show spots near you. No other member ever sees it." The map service sees the area being viewed, as with any map; see the data map.) and then the phone asks. If the user says no, they pick an area by hand (Lekki, VI, Yaba, Ikeja, Abuja…). Location is never required.
 3. **The map (home).**
    - Public pins around the user. Zoomed out, only the most popular show (worth-it rate, posts and saves over the last 90 days); zooming in shows more. Nearby pins group into a bubble ("12 spots") until you zoom in.
    - Each pin: a category icon and one line, for example "₦15–25k · 8 of 10 worth it". The price only shows once at least 3 people have given one.
@@ -31,7 +31,7 @@
 ## 3. Signing up
 The app asks the user to sign up the moment they try to save, like, comment, follow, post or use AI search. After signing up, the action they tried completes.
 
-1. **Sign-in method: open until Tolu decides (open question E13).** Isaac proposes Google, Apple or email (a one-time code, no passwords), with phone optional. Until then the working assumption is a phone number and a text-message code.
+1. **Sign-in method (decided by Tolu, 2026-10-14):** Google, Apple or email (a one-time code, no passwords), phone optional (0006 row 20).
 2. **Date of birth.** Under 18 can't continue (adults only at launch). **(Accepted by Isaac 2026-10-14: ask for the date of birth, keep only "18 or over", don't store the date.)**
 3. **Username** (required, unique; letters, numbers, dot and underscore). **(Accepted by Isaac 2026-10-14: can be changed, at most once every 30 days, so people can't hop names to dodge reports.)**
 4. Optional: **display name** (real name or not), **photo**, **bio**, **home city**.

@@ -1,6 +1,6 @@
 # 0001: Drop LIFE, focus on NOW
 
-**Status:** Proposed by Isaac on 2026-10-13. Waiting for Tolu to accept or challenge it.
+**Status:** Accepted. Proposed by Isaac on 2026-10-13; accepted by Tolu on 2026-10-14.
 
 ## Decision
 We stop work on LIFE (a personal memory layer). We focus on NOW (place discovery for Lagos Gen Z).
@@ -30,5 +30,5 @@ NOW is the only one of the two with a defensible moat and a proven local path to
 - **Safety.** Location data invites stalking or kidnap fears. See decision 0002.
 
 ## Revisit when
-- The first real-user test misses its week-4 bar (see the research report, section 7), or
+- The private beta misses its pass marks (T14, [beta plan](../validation/beta-plan.md)), or
 - Google lifts Nigeria's exclusion from Gemini Personal Intelligence. That would close LIFE's gap for good.

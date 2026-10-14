@@ -5,19 +5,19 @@ The queue of NOW questions not yet decided, mapped on 2026-10-13 and updated on 
 **Answered and removed:**
 - 2026-10-13: T6, T7 (no groups or voting, 0003), T12 (venue interviews; then money deferred, 0006), P1 (rating in two steps, 0003), P11 (share-in, cheap version, 0006), B4, B5 (0005).
 - 2026-10-14 (0006 accepted): T5 (adults only), T8 (no WhatsApp concierge test any more), T10 (the beta build replaces the prototype), P2 (keep the buckets), P3 (follow; friends = both follow each other), P4 (contacts only if the user chooses), P5 (no events), P8 (Android and iOS), P9 (English), P10 (faces not hidden), B6 (NOW first, Lingora on hold). B1–B3 moved to "Later".
+- 2026-10-14 (Tolu): T3 (0007 accepted), T16 (founding posters join 14 days before the beta, so no exemption from new-account half weight; 0007), E13 (Google, Apple or email one-time code, phone optional; 0006 row 20).
 
 ## 1. Before the beta starts
 
 - **T1. Who does what, and how many hours a week?** Building the beta (Tolu), seeding about 40 places, 20–30 interviews, recruiting, and daily moderation once it runs. Lingora is on hold, which frees time; the DPCO calls (to the 30 Nov gate) and the open ShiftOS findings still run. Owner: Isaac, Tolu. Blocks: the start date.
 - **T2. Which area first?** Decided by where the friend groups you can actually recruit go out (0002 §3). Lekki/VI is the default; we already have its place data. Owner: Isaac, Tolu. Blocks: seeding, recruiting.
-- **T3. Seed budget.** Isaac proposed decision [0007](decisions/0007-low-cost-seeding.md) on 2026-10-14: option C plus past visits, founding posters, one-drink visits, free spots and a smaller area (about 40–80 posts for roughly ₦30–80k). **Waiting for Tolu.** Owner: Tolu.
 - **T4. The no-freebies rule for team posts.** The team never accepts free food, drinks or payment from a place it posts about. Junior recommends this as a written rule, because a free meal makes us the influencer problem. Owner: Isaac, Tolu. Blocks: seeding.
 - **T9. Where does the participant sheet live, and who can open it?** Founders only, two-factor sign-in, a fixed deletion date (legal item 2). Owner: Isaac. Blocks: recruiting.
 - **T11. Do beta testers get anything for taking part?** Paying people distorts posting and referral. Junior recommends a small thank-you only after the beta ends. Owner: Isaac. Blocks: recruiting.
 - **T13. Who decides continue, change or kill at the end, and when?** Name the meeting date; both founders sign the result. Owner: Isaac, Tolu.
 - **T14. Lock the beta pass marks.** Junior's draft is in the [beta plan](validation/beta-plan.md). Frozen once the beta starts. Owner: Isaac, Tolu. Blocks: day 1.
 - **T15. The start date.** Set once Tolu can give a build-ready date. Owner: Isaac.
-- **T16. Founding posters and new-account weighting.** Ratings from accounts under 14 days old count half (FR-POST-12). Exempt invited founding posters during the pre-beta week, or accept the half weight? Owner: Tolu.
+- **T17. Founding posters and friend groups vs the fake-rating checks.** (1) When an account turns 14 days old, do its earlier half-weight ratings count in full? 0007's T16 answer assumes yes; FR-POST-12 doesn't say. (2) Recruited friend groups and founding posters look like a coordinated burst (new accounts, created close together, same network, one area; FR-POST-17). Moderators check this first (moderation playbook), but should the rule itself treat known tester groups differently, without a code exemption? Owner: Tolu. Blocks: the rating code.
 
 ## 2. Product
 
@@ -28,17 +28,16 @@ The queue of NOW questions not yet decided, mapped on 2026-10-13 and updated on 
 
 ## 3. Platform and engineering (before the beta)
 
-- **E1. Tech stack and hosting region.** One codebase for Android and iOS, or two? Hosting outside Nigeria is a cross-border transfer under the NDPA (legal item 12). Owner: Tolu.
-- **E2. Map provider and cost.** The map is now the home screen (0006), so map loads happen on every open. Compare Google Maps Platform, Mapbox and self-hosted open tiles on cost per user and data use. Owner: Tolu.
-- **E3. SMS sign-in provider and cost per code.** Compare Nigerian SMS providers. Also: a WhatsApp code as a cheaper channel? Depends on E13. Owner: Tolu.
-- **E13. Sign-in method.** Isaac proposes Google, Apple or email (a one-time code, no passwords), with phone optional: free, no SIM-swap risk, and Apple requires a private option such as Sign in with Apple when Google sign-in is offered on iPhone. Trade-off: weaker brake on fake accounts (the 0003 anti-gaming rules carry it). Open until Tolu decides. Owner: Tolu.
-- **E4. Account recovery that survives a SIM swap.** Owner: Tolu.
-- **E5. Place data pipeline.** Import Overture for the chosen area, merge duplicates, attribute per `data/NOTICE.md`, re-check the licence each release, and handle places users add (private until checked, 0006). Owner: Tolu.
-- **E6. Public place pages and share previews.** What the page and the WhatsApp preview show, caching, and that nothing about the sharer or any poster's private details leaks. Owner: Tolu.
+- **E1. Tech stack and hosting region.** Proposed answer in [0008](decisions/0008-tech-stack.md) (Tolu, waiting for Isaac): Expo + Supabase in London, provisional until legal item 12. One codebase for Android and iOS, or two? Hosting outside Nigeria is a cross-border transfer under the NDPA (legal item 12). Owner: Tolu.
+- **E2. Map provider and cost.** Proposed answer in [0008](decisions/0008-tech-stack.md): MapLibre + OpenFreeMap; Mapbox as the paid fallback; no self-hosted backup yet. The map is now the home screen (0006), so map loads happen on every open. Compare Google Maps Platform, Mapbox and self-hosted open tiles on cost per user and data use. Owner: Tolu.
+- **E3. SMS sign-in provider and cost per code.** After the beta: [0008](decisions/0008-tech-stack.md) ships the beta with no SMS. Compare Nigerian SMS providers. Also: a WhatsApp code as a cheaper channel? Phone is optional since E13 was decided (2026-10-14), so this is only needed for members who add a phone; lower priority. Owner: Tolu.
+- **E4. Account recovery that survives a SIM swap.** After the beta (no SMS in the beta, [0008](decisions/0008-tech-stack.md)). Applies to members who add a phone (phone is optional since E13). Owner: Tolu.
+- **E5. Place data pipeline.** Proposed answer in [0008](decisions/0008-tech-stack.md): the Overture script into PostGIS, duplicates merged by name similarity and distance. Import Overture for the chosen area, merge duplicates, attribute per `data/NOTICE.md`, re-check the licence each release, and handle places users add (private until checked, 0006). Owner: Tolu.
+- **E6. Public place pages and share previews.** Proposed host in [0008](decisions/0008-tech-stack.md): Cloudflare Pages; the leak check stays open. What the page and the WhatsApp preview show, caching, and that nothing about the sharer or any poster's private details leaks. Owner: Tolu.
 - **E7. Moderation tooling.** The queue for held posts (risky words), reports, photo complaints, new places to check and suspicious ratings. Owner: Tolu.
 - **E8. Open source.** Parked (0002). Revisit before public release. Owner: Isaac, Tolu.
-- **E9. Share-in from TikTok and Instagram.** Receiving shares on Android and iOS, TikTok's official lookup only, never fetching the user's link directly (0006). Owner: Tolu.
-- **E10. AI search provider and cost.** Billed in dollars per question. Searches only real posts on NOW; never invents a place, hours or a price (0006). Junior proposes AI search needs an account, to control cost and abuse. Owner: Tolu.
+- **E9. Share-in from TikTok and Instagram.** Proposed in [0008](decisions/0008-tech-stack.md); decided only after the Android and iOS spike (condition 9). Receiving shares on Android and iOS, TikTok's official lookup only, never fetching the user's link directly (0006). Owner: Tolu.
+- **E10. AI search provider and cost.** Proposed in [0008](decisions/0008-tech-stack.md): Claude Haiku 5.5, public posts only in the beta, off until the NFR-AI-01 test set passes. Billed in dollars per question. Searches only real posts on NOW; never invents a place, hours or a price (0006). Junior proposes AI search needs an account, to control cost and abuse. Owner: Tolu.
 - **E11. App store accounts.** Google Play and Apple developer accounts as an organisation (needs a D-U-N-S number), and private test distribution (Play internal testing, TestFlight). Owner: Isaac. Blocks: the beta.
 - **E12. Pin ranking.** How "most popular" is worked out (worth-it rate, posts, saves, last 90 days) and protected from gaming. Owner: Tolu.
 

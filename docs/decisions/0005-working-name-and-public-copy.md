@@ -1,6 +1,6 @@
 # 0005: Working name and public copy
 
-**Status:** Proposed by Isaac on 2026-10-13, with Junior. Waiting for Tolu to accept or challenge it.
+**Status:** Accepted. Proposed by Isaac on 2026-10-13, with Junior; accepted by Tolu on 2026-10-14 (the working-name part earlier, the tagline and public-copy part on 2026-10-14).
 
 ## Decision
 1. **"NOW" is a working name** for the private test only. The real name is chosen before anything goes public: social accounts, store listings, vendor sales.

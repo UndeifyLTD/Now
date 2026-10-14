@@ -1,11 +1,11 @@
 # NOW seeding guide
 
-**Owner:** Isaac. **Status:** Draft v1 by Junior, 2026-10-14. The no-freebies rule is **proposed until both founders answer open question T4**; the area, budget and count wait for T2 and T3. **Change control:** Isaac, Tolu or Junior only, via an approved pull request ([document register](../document-register.md)).
+**Owner:** Isaac. **Status:** Draft v1 by Junior, 2026-10-14. The no-freebies rule is **proposed until both founders answer open question T4**; the area waits for T2; the budget and count are set by decision 0007. **Change control:** Isaac, Tolu or Junior only, via an approved pull request ([document register](../document-register.md)).
 
 How the NOW team visits places, takes photos and writes the posts that fill the map before the beta, so nobody opens an empty app.
 
 ## 1. What to seed
-- **Low-cost plan (decision 0007, proposed by Isaac, waiting for Tolu):** founders' normal outings, posts about past visits from the last 3 months (shown as "visited [month]"), 5–10 founding posters (friends who post past visits under their own usernames and are left out of the beta measures), one-drink visits, free or cheap outing spots, and one small area packed densely.
+- **Low-cost plan (decision 0007, accepted 2026-10-14):** founders' normal outings, posts about past visits from the last 3 months (shown as "visited [month]"), 5–10 founding posters (friends who join at least 14 days before the beta and post past visits under their own usernames and are left out of the beta measures), one-drink visits, free or cheap outing spots, and one small area packed densely.
 - Target: about 40–80 posts in the beta area.
 - A real mix: restaurants, bars and lounges, cafés, **and** outing spots (beaches, game lounges, art spaces, football pitches, pop-ups), with some **free or cheap** ones.
 - New openings as well as known places. The free place data misses most new spots (2 of 14 in our check).
