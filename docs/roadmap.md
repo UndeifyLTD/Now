@@ -12,7 +12,7 @@ Read this section first. It says what is happening now and what to do next. If s
 - **The test:** a 4-week private beta of the real app on Android and iOS ([validation/beta-plan.md](validation/beta-plan.md)), replacing the WhatsApp concierge test. Because the beta is a real app, **the tech stack comes first**.
 - **Next actions, in order:**
   1. Tolu leads the tech stack choices: E1–E5, E9–E11 in [open questions](open-questions.md). Owner: Tolu, with Isaac.
-  2. Both founders lock the beta pass marks (Junior's draft in the beta plan) (T14). Owner: Isaac, Tolu.
+  2. Both founders lock the beta pass marks (Junior's draft in the beta plan) (T14); Tolu decides sign-in (E13) and the welcome screen (P13). Owner: Isaac, Tolu.
   3. Capacity, area and seed budget (T1–T3). Owner: Isaac, Tolu.
   4. Junior drafts the participant notice (legal item 1), the community rules and the interview script. Owner: Junior.
 - **Waiting on:** Tolu (stack), both founders (pass marks, T1–T4), Isaac (T9, T11).
@@ -42,8 +42,8 @@ Read this section first. It says what is happening now and what to do next. If s
 | Rating rules and venue complaints (0004) | ✅ | 2026-10-14 | Accepted as amended by 0006 (free text allowed); lawyer reviews before launch | Both | [decisions/0004](decisions/0004-rating-rules-and-venue-complaints.md) |
 | Working name and public copy (0005) | 🟡 | 2026-10-13 | Tolu agreed the name will change; tagline part still his to accept | Tolu | [decisions/0005](decisions/0005-working-name-and-public-copy.md) |
 | NOW as a social map (0006) | ✅ | 2026-10-14 | Accepted by Isaac | Both | [decisions/0006](decisions/0006-now-as-a-social-map.md) |
-| User walkthrough | ✅ | 2026-10-14 | Confirm Junior's proposals marked in it | Both | [product/user-walkthrough.md](product/user-walkthrough.md) |
-| Following and friends | ✅ | 2026-10-14 | Confirm Junior's proposals marked in it | Both | [product/following-and-friends.md](product/following-and-friends.md) |
+| User walkthrough | ✅ | 2026-10-14 | Junior's proposals accepted by Isaac; welcome screen is Tolu's call (P13) | Both | [product/user-walkthrough.md](product/user-walkthrough.md) |
+| Following and friends | ✅ | 2026-10-14 | Accepted by Isaac, with saved audience lists | Both | [product/following-and-friends.md](product/following-and-friends.md) |
 | Concierge test plan | ⏸️ | 2026-10-14 | Superseded by the beta; history only | — | [validation/test-plan.md](validation/test-plan.md) |
 | Beta plan | ✅ | 2026-10-14 | Accepted; pass marks still to lock (T14) | Both | [validation/beta-plan.md](validation/beta-plan.md) |
 | Tech stack | 🟡 | 2026-10-14 | Now before the beta (E1–E5, E9–E11) | Tolu | Track D below |
@@ -155,7 +155,7 @@ The plan, measures and draft pass marks are in the [beta plan](validation/beta-p
 ### Stage 8. MVP scope
 
 - ✅ Scope: 0006 and the [user walkthrough](product/user-walkthrough.md).
-- ⬜ Junior's proposals marked in the walkthrough and in [following and friends](product/following-and-friends.md), confirmed or changed. Owner: Isaac, Tolu.
+- ✅ Junior's proposals in the walkthrough and in [following and friends](product/following-and-friends.md) accepted by Isaac on 2026-10-14; the welcome screen is Tolu's call (P13).
 - ⬜ Release criteria for public launch, after the beta. Owner: Isaac, Tolu.
 
 ### Stage 9. Brand and UX

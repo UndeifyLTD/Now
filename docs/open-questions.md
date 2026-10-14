@@ -22,7 +22,7 @@ The queue of NOW questions not yet decided, mapped on 2026-10-13 and updated on 
 
 - **P6. Team and tastemaker posts.** Beyond the "NOW team" label: will there be ambassadors or tastemakers, are they paid, and what are their rules under the trust rule? Owner: Isaac.
 - **P12. Do we use Lingora's review loop for NOW decisions** (at least three independent edge-case passes before a decision is locked)? Owner: Isaac.
-- **P13. Junior's proposals in the walkthrough and in following and friends.** Each is marked "Junior's proposal" in [product/user-walkthrough.md](product/user-walkthrough.md) and [product/following-and-friends.md](product/following-and-friends.md). Confirm or change them. Accepted by Isaac on 2026-10-14: comment controls, the four visibility rules, saved lists (his addition). Owner: Isaac, Tolu. Blocks: the beta build.
+- **P13. The welcome screen.** Junior proposes one screen, no slideshow ("See where people actually go", Explore or Sign up). Isaac accepted Junior's other proposals on 2026-10-14 and left this one to Tolu. Owner: Tolu.
 - **P14. Can people follow venues?** Venues don't have accounts until money starts (0006). Decide whether a venue gets a followable profile later. Owner: Isaac, Tolu.
 
 ## 3. Platform and engineering (before the beta)

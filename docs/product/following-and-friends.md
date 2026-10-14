@@ -1,6 +1,6 @@
 # Following and friends
 
-**Status:** Written by Junior on 2026-10-14 from decision 0006 (accepted) and Tolu's clarification on 2026-10-13. Rules marked **(Junior's proposal)** need both founders to confirm (open question P13). The rest of the app is in [user-walkthrough.md](user-walkthrough.md).
+**Status:** Written by Junior on 2026-10-14 from decision 0006 (accepted) and Tolu's clarification on 2026-10-13. All of Junior's proposals here were accepted by Isaac on 2026-10-14. The rest of the app is in [user-walkthrough.md](user-walkthrough.md).
 
 ## 1. The words
 - **Follow:** one-way. You follow someone to see their posts. They don't have to follow you back. Like TikTok and Instagram.
@@ -58,12 +58,12 @@ No public rank, no streak, and no "who viewed your profile".
 
 ## 5. What following and friendship give you
 - **Following someone:** their posts in your Following feed; their pins when the map switch is on "People I follow"; "people you follow went" on place cards.
-- **Being friends adds:** their Friends posts; they can add you to their saved lists or pick you for a post; "@ada (friend) went" shown first on place cards. **(Junior's proposal: friends listed before other people you follow.)**
+- **Being friends adds:** their Friends posts; they can add you to their saved lists or pick you for a post; "@ada (friend) went" shown first on place cards. (Accepted by Isaac 2026-10-14.)
 
 ## 6. Controls
 - **Unfollow:** you stop seeing their posts; if you were friends, the friendship ends, you drop off their lists, and you lose Friends and list posts at once.
 - **Remove a follower:** they stop following you without being told; if you were friends, the friendship ends.
-- **Private account:** switch any time. Existing followers stay; new ones must request. **(Junior's proposal: switching to private does not remove existing followers.)**
+- **Private account:** switch any time. Existing followers stay; new ones must request. (Accepted by Isaac 2026-10-14.)
 - **Block:** neither can find, follow, see or comment on the other; existing follows in both directions are removed; their comments on your posts disappear. The blocked person isn't told.
 - **Mute:** you stop seeing their posts without unfollowing; they aren't told.
 - **Report:** any profile, post, comment or photo.
@@ -75,7 +75,7 @@ No public rank, no streak, and no "who viewed your profile".
 - An invite link or QR code from the profile.
 
 ## 8. Anti-abuse and safety
-- **Follow limits:** a cap on how fast someone follows (per day) and on follow-unfollow churn, never on the total number followed. They stop spam bots mass-following for attention, follow-for-follow games that fake follower counts, harassment by repeated follow-unfollow, and scripts copying posts. Set high enough that real people never notice. **(Junior's proposal; numbers set during the build.)**
+- **Follow limits:** a cap on how fast someone follows (per day) and on follow-unfollow churn, never on the total number followed. They stop spam bots mass-following for attention, follow-for-follow games that fake follower counts, harassment by repeated follow-unfollow, and scripts copying posts. Set high enough that real people never notice. (Accepted by Isaac 2026-10-14; numbers set during the build.)
 - Sign-in method is open until Tolu decides (open question E13). If phone numbers are not required, the anti-gaming rules in 0003 carry the load against fake accounts, and a phone check before ratings count publicly can be added if fakes appear.
 - Following never reveals where anyone is right now. No live location; posts show the date, never the time, and appear 1 hour later by default.
 - Venues never see phone numbers or real identities; usernames are public.
@@ -91,10 +91,7 @@ No public rank, no streak, and no "who viewed your profile".
 - A blocked user can't see, find, follow or comment, through any endpoint.
 - Saved places and "Been here" taps are never visible to anyone else.
 
-## Junior's proposals in this document (to confirm, P13)
+## Junior's proposals in this document (accepted)
 Accepted by Isaac on 2026-10-14: lists and picks hold friends only (with the list rules above); a private account's posts never become public pins; anonymous totals from 3 contributors; "people you follow went" counts only visible posts.
 
-Still open:
-5. Friends listed before other people you follow on place cards.
-6. Switching to private keeps existing followers.
-7. Daily follow limits and churn limits.
+Also accepted by Isaac on 2026-10-14: friends listed first on place cards; switching to private keeps existing followers; follow speed and churn limits.

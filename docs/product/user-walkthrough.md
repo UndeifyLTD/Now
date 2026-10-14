@@ -1,18 +1,18 @@
 # NOW user walkthrough
 
-**Status:** Written by Junior on 2026-10-14 from decision 0006 (accepted). Everything here follows 0006 unless it is marked **(Junior's proposal)**; those need both founders to confirm (open question P13). Following and friends are explained in full in [following-and-friends.md](following-and-friends.md).
+**Status:** Written by Junior on 2026-10-14 from decision 0006 (accepted). Everything here follows 0006. Junior's proposals were accepted by Isaac on 2026-10-14, except the welcome screen, which Tolu decides (open question P13). Following and friends are explained in full in [following-and-friends.md](following-and-friends.md).
 
 ## 1. Getting the app
 - The user finds NOW (working name) on Google Play or the App Store and installs it. The app is kept small and light on data.
 
 ## 2. First open, no account
-1. **Welcome screen.** One screen: "See where people actually go: real photos, real prices, honest verdicts." Two buttons: **Explore** and **Sign up / Log in**. **(Junior's proposal: one screen, no slideshow.)**
+1. **Welcome screen.** One screen: "See where people actually go: real photos, real prices, honest verdicts." Two buttons: **Explore** and **Sign up / Log in**. **(Junior's proposal: one screen, no slideshow. Open: Tolu decides.)**
 2. **Location.** The app explains first ("We use your location only to show spots near you. Nobody else ever sees it.") and then the phone asks. If the user says no, they pick an area by hand (Lekki, VI, Yaba, Ikeja, Abuja…). Location is never required.
 3. **The map (home).**
    - Public pins around the user. Zoomed out, only the most popular show (worth-it rate, posts and saves over the last 90 days); zooming in shows more. Nearby pins group into a bubble ("12 spots") until you zoom in.
    - Each pin: a category icon and one line, for example "₦15–25k · 8 of 10 worth it". The price only shows once at least 3 people have given one.
    - Places with no posts and no photo get no pin, but can be found in search.
-   - **Top of the screen:** the "This weekend near you" strip (the best recent public posts nearby, swipeable). On Monday to Wednesday it reads "Tonight near you". **(Junior's proposal: the day switch, taken from 0003.)**
+   - **Top of the screen:** the "This weekend near you" strip (the best recent public posts nearby, swipeable). On Monday to Wednesday it reads "Tonight near you". **(Accepted by Isaac 2026-10-14: the day switch, taken from 0003.)**
    - **Chips:** All, Eat, Drinks, Cafés, Go out, Outdoors, Free or cheap.
    - **Switch:** Everyone / People I follow (needs an account).
    - **List view** button, for light data use.
@@ -26,16 +26,16 @@
    - A team-seeded place shows "NOW team · visited [date]".
 6. **Tap a post.** Photos, the words, Worth it / Mid / No, the price (if given), tags, likes and comments, the date (never the time) and the poster's username.
 7. **Tap a username: their profile.** Username, display name, photo, bio, home city, followers and following, places been. A public account shows their Posts and Map; a private account shows "This account is private" and a Follow button that sends a request.
-8. **Search.** Places, areas and usernames work without an account. AI search ("cheap rooftop for 6 in Lekki this Saturday") needs an account. **(Junior's proposal: AI search behind sign-up, because each question costs us dollars and invites abuse.)**
+8. **Search.** Places, areas and usernames work without an account. AI search ("cheap rooftop for 6 in Lekki this Saturday") needs an account. **(Accepted by Isaac 2026-10-14: AI search behind sign-up, because each question costs us dollars and invites abuse.)**
 
 ## 3. Signing up
 The app asks the user to sign up the moment they try to save, like, comment, follow, post or use AI search. After signing up, the action they tried completes.
 
 1. **Sign-in method: open until Tolu decides (open question E13).** Isaac proposes Google, Apple or email (a one-time code, no passwords), with phone optional. Until then the working assumption is a phone number and a text-message code.
-2. **Date of birth.** Under 18 can't continue (adults only at launch). **(Junior's proposal: ask for the date of birth, keep only "18 or over", don't store the date.)**
-3. **Username** (required, unique; letters, numbers, dot and underscore). **(Junior's proposal: can be changed, at most once every 30 days, so people can't hop names to dodge reports.)**
+2. **Date of birth.** Under 18 can't continue (adults only at launch). **(Accepted by Isaac 2026-10-14: ask for the date of birth, keep only "18 or over", don't store the date.)**
+3. **Username** (required, unique; letters, numbers, dot and underscore). **(Accepted by Isaac 2026-10-14: can be changed, at most once every 30 days, so people can't hop names to dodge reports.)**
 4. Optional: **display name** (real name or not), **photo**, **bio**, **home city**.
-5. **Account type.** Public (anyone can follow you and see your public posts) or private (people must request to follow). **(Junior's proposal: public by default, explained in one line; switchable any time.)**
+5. **Account type.** Public (anyone can follow you and see your public posts) or private (people must request to follow). **(Accepted by Isaac 2026-10-14: public by default, explained in one line; switchable any time.)**
 6. **"Follow a few people to get started."** Popular posters near you and, if you allow it, people from your contacts. Can be skipped.
 7. **Interests** (optional): eat, drinks, cafés, go out, outdoors, free or cheap.
 
@@ -45,10 +45,10 @@ The profile is created in steps 3–5 and edited any time from the Profile tab.
 
 ### Saving
 - **Save** on a pin or place page puts it in the user's **Saved** list. Only they see it. The place's total goes up ("81 saved"); nobody sees who saved.
-- **"Did you go?"** A few days after saving, the app asks once: "Did you go to [place]?" Yes → "Been here" plus an optional one-tap Worth it / Mid / No. **(Junior's proposal, carried over from 0003's "Did you go?")**
+- **"Did you go?"** A few days after saving, the app asks once: "Did you go to [place]?" Yes → "Been here" plus an optional one-tap Worth it / Mid / No. **(Accepted by Isaac 2026-10-14, carried over from 0003's "Did you go?")**
 
 ### "Been here"
-- One tap on the place page. Counts towards "56 people have been". **Private to the user; it never shows on their profile unless they post.** **(Junior's proposal.)**
+- One tap on the place page. Counts towards "56 people have been". **Private to the user; it never shows on their profile unless they post.** **(Accepted by Isaac 2026-10-14.)**
 
 ### Posting (the + button)
 1. **Pick the place:** nearby suggestions (if location is on) or search. If it's missing, **Add a new place**: name, category, drop a pin. A new place shows only to the person who added it and their friends until the team checks it. Users are told never to pin homes.
@@ -83,7 +83,7 @@ The profile is created in steps 3–5 and edited any time from the Profile tab.
 - **Account:** public or private; default post audience; saved lists (create, rename, add or remove friends); contacts on or off; location on or off; notifications by type.
 - **People:** blocked and muted accounts; remove a follower; follow requests.
 - **Report:** any post, comment, photo ("I'm in this photo and didn't agree"), profile or place.
-- **Your data:** download your data; delete your account (inside the app, required by Apple, Google and the NDPA). **(Junior's proposal: a 30-day grace period before deletion is final, so a hijacked account can't be wiped instantly.)**
+- **Your data:** download your data; delete your account (inside the app, required by Apple, Google and the NDPA). **(Accepted by Isaac 2026-10-14: a 30-day grace period before deletion is final, so a hijacked account can't be wiped instantly.)**
 - **Security:** log out of all devices; account recovery that survives a SIM swap (open question E4).
 
 ## 6. What a venue sees (later, when money starts)
@@ -92,14 +92,7 @@ The profile is created in steps 3–5 and edited any time from the Profile tab.
 ## 7. Not in the first release
 - Live location, chat and direct messages, groups and voting, events, tickets and bookings, money from venues, public ranks and streaks.
 
-## Junior's proposals in this document (to confirm, P13)
-1. One welcome screen, no slideshow.
-2. "Tonight near you" on Monday to Wednesday, "This weekend near you" Thursday to Sunday.
-3. AI search needs an account.
-4. Date of birth asked, only "18 or over" kept.
-5. Username changes at most once every 30 days.
-6. Accounts public by default, switchable.
-7. "Did you go?" prompt a few days after saving.
-8. "Been here" taps private, counted only in totals.
-9. Posters can delete comments on their posts and turn comments off. **Accepted by Isaac 2026-10-14.**
-10. A 30-day grace period on account deletion.
+## Junior's proposals in this document
+Accepted by Isaac on 2026-10-14: the "Tonight / This weekend" day switch; AI search needs an account; date of birth with only "18 or over" kept; username changes at most once every 30 days; accounts public by default; the "Did you go?" prompt; "Been here" taps private; comment controls; a 30-day grace period on account deletion.
+
+Still open, for Tolu to decide: one welcome screen, no slideshow.
