@@ -50,8 +50,8 @@ Read this section first. It says what is happening now and what to do next. If s
 | Beta build | ⛔ | — | Blocked by the tech stack | Tolu | Track D below |
 | Place data (Overture extract) | ✅ | 2026-10-13 | Merge duplicates before seeding | Tolu | [data/](../data/) |
 | Open questions map | ✅ | 2026-10-14 | Answer and delete one by one | Everyone | [open-questions.md](open-questions.md) |
-| Requirements (SRS) | ✅ | 2026-10-14 | 101 functional, 46 non-functional; Tolu confirms the Proposed targets with the stack | Tolu, Isaac | [requirements/srs.md](requirements/srs.md) |
-| Risk register | ✅ | 2026-10-14 | 28 risks, 5 High; review weekly | Isaac | [requirements/risk-register.md](requirements/risk-register.md) |
+| Requirements (SRS) | ✅ | 2026-10-14 | 108 functional, 52 non-functional; Tolu confirms the Proposed items with the stack | Tolu, Isaac | [requirements/srs.md](requirements/srs.md) |
+| Risk register | ✅ | 2026-10-14 | 33 risks, 7 High; review weekly | Isaac | [requirements/risk-register.md](requirements/risk-register.md) |
 | Legal action list (34 items) | 🔄 | 2026-10-14 | Do the V items before the beta | Isaac | [legal/legal-action-list.md](legal/legal-action-list.md) |
 | Lawyer engaged | ⬜ | — | Book one before public launch; items 3, 6 and 34 first | Isaac | Legal list, section 2 |
 | Real name | ⬜ | — | "NOW" is the working name; shortlist before going public | Junior, Isaac | [decisions/0005](decisions/0005-working-name-and-public-copy.md) |

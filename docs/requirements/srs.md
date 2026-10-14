@@ -21,7 +21,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | **Status** | **Accepted** (agreed by the founders), **Proposed** (Junior's suggestion, needs a founder's OK), **Open** (waiting on a named open question), **Built**, **Verified** (tested and passing), **Deferred**, **Dropped**. |
 
 ### 1.4 How to add or change a requirement
-1. Add a row at the end of the right table with the next free ID in that group (for example FR-POST-16).
+1. Add a row at the end of the right table with the next free ID in that group (for example FR-POST-15).
 2. Write it as "The app/system shall…": one testable thing per row.
 3. Set Priority, Release and Source, and Status **Proposed** until a founder agrees.
 4. If a decision changes a requirement, edit the row, keep the ID, and add a line to the change log (section 7) in the same commit.
@@ -52,6 +52,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 ### 2.4 Assumptions and dependencies
 - The tech stack, map provider, sign-in method and AI provider are not chosen yet (OQ E1–E3, E10, E13).
 - The team seeds about 40 places in one area before the beta (BP).
+- The two founders moderate daily during the beta (OQ O1).
 
 ## 3. Functional requirements
 
@@ -80,6 +81,9 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-PROF-06 | Give the owner Posts, Map and Saved tabs; Saved is visible only to the owner. | Must | Beta | WT §4 | Accepted |
 | FR-PROF-07 | Show no public rank, streak or "who viewed your profile". | Must | Beta | D0006, FF §4 | Accepted |
 | FR-PROF-08 | Provide an invite link and QR code on the profile. | Should | Beta | FF §7 | Accepted |
+| FR-PROF-09 | Let members pick optional interests at sign-up (eat, drinks, cafés, go out, outdoors, free or cheap). | Should | Beta | WT §3 | Accepted |
+| FR-PROF-10 | Block usernames that impersonate the NOW team or use reserved words (for example "now", "nowteam", "admin", "support"). | Must | Beta | Junior | Proposed |
+| FR-PROF-11 | Show a "NOW team" badge on team accounts. | Should | Beta | D0006 | Proposed |
 
 ### 3.3 Following and friends (FR-SOC)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -123,6 +127,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-PLC-07 | Let members add a missing place (name, category, pin), visible only to them and their friends until the team approves it; tell them never to pin homes. | Must | Beta | D0006 row 14 | Accepted |
 | FR-PLC-08 | Show how many people saved a place, never who. | Must | Beta | D0006 | Accepted |
 | FR-PLC-09 | Summarise practical tags on the place page (dress code, parking, noise, group size). | Should | Beta | D0002, D0003 | Accepted |
+| FR-PLC-10 | Build every photo, line and count shown on pins, preview cards, place pages, the "This weekend" strip, Near you, search results and share pages only from posts the viewer is allowed to see; guest views and share pages use public posts from public accounts only. | Must | Beta | FF §3 | Proposed |
 
 ### 3.6 Posts and ratings (FR-POST)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -133,13 +138,13 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-POST-04 | Offer vibe tags and practical tags. | Should | Beta | WT §4 | Accepted |
 | FR-POST-05 | Allow optional text with a length limit. | Must | Beta | D0006 row 3 | Accepted |
 | FR-POST-06 | Hold posts and comments containing risky words ("scam", "poison", "fraud", named staff) for review, telling the poster "Your post is being checked." | Must | Beta | D0006 | Accepted |
-| FR-POST-07 | Publish posts 1 hour later by default, with a "Post now" option. | Must | Beta | D0006 row 13 | Accepted |
+| FR-POST-07 | Publish posts 1 hour later by default, with a "Post now" option; until published, a post appears nowhere (pins, feeds, totals, notifications, search). | Must | Beta | D0006 row 13 | Accepted |
 | FR-POST-08 | Show a post's date, never its time. | Must | Beta | D0006 | Accepted |
 | FR-POST-09 | Let the poster edit text and tags, change the audience, or delete the post. | Must | Beta | WT §4 | Accepted |
 | FR-POST-10 | Offer an optional "better or worse than [another place you called worth it]?" step that builds the member's private ranked list. | Could | Beta | D0003 change 3 | Accepted |
 | FR-POST-11 | Allow one rating per account per place every 30 days. | Must | Beta | D0003 anti-gaming | Accepted |
 | FR-POST-12 | Count a new account's ratings at half weight until it is 14 days old and has rated 3 different places. | Must | Beta | D0003 anti-gaming | Accepted |
-| FR-POST-13 | Hold for review more than 5 ratings on one place within 24 hours from young accounts. | Must | Beta | D0003 anti-gaming | Accepted |
+| FR-POST-13 | Hold for review more than 5 ratings on one place within 24 hours from accounts under 14 days old. | Must | Beta | D0003 anti-gaming | Accepted |
 | FR-POST-14 | Accept no receipt uploads. | Won't | — | D0003 | Accepted |
 
 ### 3.7 Audiences and lists (FR-AUD)
@@ -168,6 +173,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-FEED-02 | Show a Near you tab: popular public posts nearby. | Must | Beta | WT §4 | Accepted |
 | FR-FEED-03 | Let anyone who can see a post like it and comment, with the same guardrails as posts. | Must | Beta | WT §4 | Accepted |
 | FR-FEED-04 | Let a poster delete comments on their posts and turn comments off. | Should | Beta | WT §4 | Accepted |
+| FR-FEED-05 | Let a commenter edit or delete their own comments. | Should | Beta | Junior | Proposed |
 
 ### 3.10 Sharing (FR-SHR)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -179,7 +185,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | ID | The app/system shall… | Priority | Release | Source | Status |
 |---|---|---|---|---|---|
 | FR-SRCH-01 | Search places, areas and usernames, for guests and members. | Must | Beta | WT §2 | Accepted |
-| FR-SRCH-02 | Offer plain-English AI search to members only, answering only from real NOW posts, and saying so when nothing matches. | Must | Beta | D0006 row 12, OQ E10 | Accepted |
+| FR-SRCH-02 | Offer plain-English AI search to members only, answering only from real NOW posts the asking member is allowed to see, and saying so when nothing matches. | Must | Beta | D0006 row 12, OQ E10, FF §3 | Accepted |
 
 ### 3.12 Notifications (FR-NOT)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -187,6 +193,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-NOT-01 | Notify: new follower, follow request, follow-back (friends), likes, comments, someone you follow posted near you, "Did you go?". | Must | Beta | WT §4 | Accepted |
 | FR-NOT-02 | Let members switch each notification type off. | Must | Beta | WT §4 | Accepted |
 | FR-NOT-03 | Never show private details in lock-screen text. | Must | Beta | D0002 §6 | Accepted |
+| FR-NOT-04 | Send "someone you follow posted near you" only to people allowed to see that post, and only once it is published. | Must | Beta | FF §3, D0006 row 13 | Proposed |
 
 ### 3.13 Safety and moderation (FR-MOD)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -197,13 +204,14 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-MOD-04 | Let the team ban accounts (for example for demanding freebies in exchange for ratings). | Must | Beta | D0004 R8 | Accepted |
 | FR-MOD-05 | Log every government or legal notice and the action taken. | Should | Launch | D0004 R9, LG32 | Accepted |
 | FR-MOD-06 | Let the team approve or reject member-added places. | Must | Beta | D0006 row 14 | Accepted |
+| FR-MOD-07 | Let anyone report a member as under 18; the team removes the account on evidence. | Must | Beta | D0006, LG8 | Proposed |
 
 ### 3.14 Settings and data (FR-SET)
 | ID | The app/system shall… | Priority | Release | Source | Status |
 |---|---|---|---|---|---|
 | FR-SET-01 | Provide settings for account type, default audience, saved lists, contacts, location, notifications, blocked and muted accounts, follow requests. | Must | Beta | WT §5 | Accepted |
 | FR-SET-02 | Let members download their data. | Should | Beta | WT §5, LG22 | Accepted |
-| FR-SET-03 | Let members delete their account in the app, final after a 30-day grace period. | Must | Beta | WT §5, LG22 | Accepted |
+| FR-SET-03 | Let members delete their account in the app: hidden at once, deleted for good after 30 days unless the member signs back in to restore it. | Must | Beta | WT §5, LG22 | Accepted |
 
 ### 3.15 Team and measurement (FR-TEAM)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -240,13 +248,15 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-REL-01 | A post made on a weak connection is queued and retried without creating duplicates. | Must | Beta | Junior | Proposed |
 | NFR-REL-02 | Daily backups, with a restore tested before public launch. | Must | Launch | Junior | Proposed |
 | NFR-REL-03 | Monthly availability of 99.5% or better after public launch (best effort during the beta). | Should | Launch | Junior | Proposed |
+| NFR-REL-04 | Errors, crashes and downtime are monitored, with an alert to the founders. | Must | Beta | Junior | Proposed |
+| NFR-REL-05 | Saved places and recently viewed places stay readable offline. | Could | Launch | Junior | Proposed |
 
 ### 4.3 Security (NFR-SEC)
 | ID | Requirement | Priority | Release | Source | Status |
 |---|---|---|---|---|---|
 | NFR-SEC-01 | Every permission is enforced on the server or database, never only in the app. | Must | Beta | D0002 §6 | Accepted |
 | NFR-SEC-02 | Automated access-control tests (0002 §6 and following-and-friends §9) pass before the beta and before every release. | Must | Beta | D0002 §6, FF §9 | Accepted |
-| NFR-SEC-03 | No secrets in the app bundle or the repo; a secret-scan hook is installed on every clone. | Must | Beta | Roadmap, vault SR-007 | Accepted |
+| NFR-SEC-03 | No secrets in the app bundle or the repo; a secret-scan hook is installed on every clone (installed on Isaac's clone 2026-10-14). | Must | Beta | Roadmap | Accepted |
 | NFR-SEC-04 | All traffic over HTTPS; personal data encrypted at rest. | Must | Beta | Junior | Proposed |
 | NFR-SEC-05 | The server never fetches a member-supplied URL; only allowlisted official endpoints (SSRF protection). | Must | Beta | D0002 §6, D0006 | Accepted |
 | NFR-SEC-06 | Rate limits on sign-in codes, posts, comments, follows and AI search. | Must | Beta | FF §8, Junior | Proposed |
@@ -254,6 +264,9 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-SEC-08 | Dependencies are scanned; known critical vulnerabilities are fixed before a release. | Should | Beta | Junior | Proposed |
 | NFR-SEC-09 | Security-relevant actions (sign-ins, admin actions, staff data access) are logged, without post content or personal details in the logs. | Should | Beta | Junior | Proposed |
 | NFR-SEC-10 | A security review is done before the beta and before public launch. | Must | Beta | Roadmap | Accepted |
+| NFR-SEC-11 | Uploaded images are checked for type and size and re-encoded on the server before anyone sees them. | Must | Beta | Junior | Proposed |
+| NFR-SEC-12 | Sign-in never reveals whether an email or phone number already has an account. | Should | Beta | Junior | Proposed |
+| NFR-SEC-13 | Session tokens are short-lived and stored in the phone's secure storage (Android Keystore, iOS Keychain). | Must | Beta | Junior | Proposed |
 
 ### 4.4 Privacy (NFR-PRIV)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -262,9 +275,10 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-PRIV-02 | Location is used only to centre the map and is never stored with a member's identity or shown to anyone. | Must | Beta | WT §2 | Accepted |
 | NFR-PRIV-03 | Saved places and "Been here" taps are never visible to anyone but their owner. | Must | Beta | FF §4 | Accepted |
 | NFR-PRIV-04 | Phone and real identity are disclosed only on a Nigerian court order or a lawyer-checked request; the member is told unless the law forbids it. | Must | Beta | D0004 R1 | Accepted |
-| NFR-PRIV-05 | Privacy notice live before the beta; DPIA done before public launch. | Must | Beta | LG1, LG7, LG16 | Accepted |
+| NFR-PRIV-05 | Participant notice agreed by every tester before the beta; full privacy notice and DPIA done before public launch. | Must | Beta | LG1, LG7, LG16 | Accepted |
 | NFR-PRIV-06 | Hosting location and transfer basis documented. | Must | Launch | LG12 | Accepted |
 | NFR-PRIV-07 | Beta participant data deleted on a fixed date. | Must | Beta | BP, LG2 | Accepted |
+| NFR-PRIV-08 | Location and time metadata (EXIF GPS and timestamps) is stripped from every photo on the phone before upload, and again on the server. A phone photo can carry the exact spot and minute it was taken, which would defeat "date, never time" and expose homes. | Must | Beta | D0002 §5, D0006 | Proposed |
 
 ### 4.5 Safety (NFR-SAFE)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -336,4 +350,5 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 - **Proposed targets** in section 4: Tolu confirms or changes them once the stack is chosen.
 
 ## 7. Change log
+- 2026-10-14, Junior for Isaac: review pass. Added FR-PROF-09 to 11, FR-PLC-10, FR-FEED-05, FR-NOT-04, FR-MOD-07, NFR-REL-04 and 05, NFR-SEC-11 to 13, NFR-PRIV-08 (photo location metadata); clarified FR-POST-07, FR-POST-13, FR-SRCH-02, FR-SET-03, NFR-SEC-03, NFR-PRIV-05. Now 108 functional and 52 non-functional requirements.
 - 2026-10-14, Junior for Isaac: v1, 101 functional requirements in 16 groups, 46 non-functional requirements in 11 groups, 10 out-of-scope items.
