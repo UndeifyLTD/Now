@@ -1,12 +1,12 @@
 # NOW user walkthrough
 
-**Status:** Written by Junior on 2026-10-14 from decision 0006 (accepted). Everything here follows 0006. Junior's proposals were accepted by Isaac on 2026-10-14, except the welcome screen, which Tolu decides (open question P13). Following and friends are explained in full in [following-and-friends.md](following-and-friends.md).
+**Status:** Written by Junior on 2026-10-14 from decision 0006 (accepted). Everything here follows 0006. Junior's proposals were accepted by Isaac on 2026-10-14, except the welcome screen, which Tolu decided on 2026-10-14 (P13). Following and friends are explained in full in [following-and-friends.md](following-and-friends.md).
 
 ## 1. Getting the app
 - The user finds NOW (working name) on Google Play or the App Store and installs it. The app is kept small and light on data.
 
 ## 2. First open, no account
-1. **Welcome screen.** One screen: "See where people actually go: real photos, real prices, honest verdicts." Two buttons: **Explore** and **Sign up / Log in**. **(Junior's proposal: one screen, no slideshow. Open: Tolu decides.)**
+1. **Welcome screen.** One screen, no slideshow: "See where people actually go: their photos, what they spent, and whether it was worth it." Two buttons: **Explore** (straight to the map as a guest) and **Sign up / Log in**. Decided by Tolu, 2026-10-14 (P13). The line makes no claim we can't prove (0005).
 2. **Location.** The app explains first ("We use your location only to show spots near you. No other member ever sees it." The map service sees the area being viewed, as with any map; see the data map.) and then the phone asks. If the user says no, they pick an area by hand (Lekki, VI, Yaba, Ikeja, Abuja…). Location is never required.
 3. **The map (home).**
    - Public pins around the user. Zoomed out, only the most popular show (worth-it rate, posts and saves over the last 90 days); zooming in shows more. Nearby pins group into a bubble ("12 spots") until you zoom in.
@@ -95,4 +95,4 @@ The profile is created in steps 3–5 and edited any time from the Profile tab.
 ## Junior's proposals in this document
 Accepted by Isaac on 2026-10-14: the "Tonight / This weekend" day switch; AI search needs an account; date of birth with only "18 or over" kept; username changes at most once every 30 days; accounts public by default; the "Did you go?" prompt; "Been here" taps private; comment controls; a 30-day grace period on account deletion.
 
-Still open, for Tolu to decide: one welcome screen, no slideshow.
+Decided by Tolu on 2026-10-14: one welcome screen, no slideshow (P13).

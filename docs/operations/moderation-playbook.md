@@ -25,7 +25,7 @@ How the team decides what stays, what goes, and how fast. Members agree to the c
 | Other reports | Within 24 hours |
 | Under-18 reports | Within 24 hours |
 | New member-added places | Within 48 hours |
-| Suspicious rating bursts | Within 48 hours |
+| Suspicious rating bursts | Within 24 hours in the private beta, because flagged ratings stay visible (FR-POST-17, T17); within 48 hours once hold mode is on |
 
 ## 4. Decisions by type
 
@@ -44,7 +44,7 @@ How the team decides what stays, what goes, and how fast. Members agree to the c
 | Impersonating the NOW team or another person | Ban |
 | Member reported as under 18 | Ask for confirmation of age; remove the account on evidence (FR-MOD-07) |
 | A member-added place that is a home, or not a real public place | Reject |
-| A coordinated burst of ratings on one place: several signals together, accounts of any age (FR-POST-17) | Hold the ratings and keep them out of totals (FR-POST-16); check the accounts; restrict rating or ask for an extra check (FR-MOD-08); remove fakes and ban. In the beta, first check whether it is one recruited friend group or founding posters (0007) |
+| A coordinated burst of ratings on one place: several signals together, accounts of any age (FR-POST-17) | Hold the ratings and keep them out of totals (FR-POST-16); check the accounts; restrict rating or ask for an extra check (FR-MOD-08); remove fakes and ban. In the private beta, ratings stay visible while under review (flag mode, FR-POST-17); first check the invite group (FR-TEAM-04): one recruited friend group or founding posters (0007) |
 
 ## 5. Strikes (proposed)
 - **First strike:** content removed and a warning that explains the rule.

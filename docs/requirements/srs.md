@@ -70,6 +70,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-AUTH-09 | Provide account recovery that survives a SIM swap. | Must | Beta | OQ E4 | Open |
 | FR-AUTH-10 | Require members to accept the community rules at sign-up. | Must | Beta | D0006 | Accepted |
 | FR-AUTH-11 | Provide account recovery that does not depend on a phone number (FR-AUTH-09 covers members who add one). | Must | Beta | D0008 condition 6, OQ E13 | Proposed |
+| FR-AUTH-12 | Show one welcome screen on first open, no slideshow: "See where people actually go: their photos, what they spent, and whether it was worth it." with Explore (straight to the map as a guest) and Sign up / Log in. | Must | Beta | WT §2, OQ P13 | Accepted |
 
 ### 3.2 Profiles (FR-PROF)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -145,12 +146,12 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-POST-09 | Let the poster edit text and tags, change the audience, or delete the post. | Must | Beta | WT §4 | Accepted |
 | FR-POST-10 | Offer an optional "better or worse than [another place you called worth it]?" step that builds the member's private ranked list. | Could | Beta | D0003 change 3 | Accepted |
 | FR-POST-11 | Allow one rating per account per place every 30 days. | Must | Beta | D0003 anti-gaming | Accepted |
-| FR-POST-12 | Count a new account's ratings at half weight until it is 14 days old and has rated 3 different places. | Must | Beta | D0003 anti-gaming | Accepted |
+| FR-POST-12 | Count a new account's ratings at half weight until it is 14 days old and has rated 3 different places. Once the account meets both conditions, all its ratings count in full, including earlier ones; the weight follows the account's current standing. Held or removed ratings never count. | Must | Beta | D0003 anti-gaming, OQ T17 | Accepted |
 | FR-POST-13 | Hold for review more than 5 ratings on one place within 24 hours from accounts under 14 days old. | Must | Beta | D0003 anti-gaming | Accepted |
 | FR-POST-14 | Accept no receipt uploads. | Won't | — | D0003 | Accepted |
 | FR-POST-15 | Allow posts about past visits from the last 3 months, showing "visited [month]" instead of the posting date. | Must | Beta | D0007 | Accepted |
 | FR-POST-16 | Keep ratings held for review out of every displayed total, verdict and ranking until a moderator clears them. | Must | Beta | OQ E13 | Accepted |
-| FR-POST-17 | Hold coordinated rating bursts for review using several signals together (account ages, accounts created close together, shared device or network, many ratings on one place in a short window), for accounts of any age; never act on one signal alone. | Must | Beta | OQ E13 | Accepted |
+| FR-POST-17 | Hold coordinated rating bursts for review using several signals together (account ages, accounts created close together, shared device or network, many ratings on one place in a short window), for accounts of any age; never act on one signal alone. **Amended 2026-10-14 (T17):** in the private beta, detection runs in flag mode: bursts go to the moderation queue for review within a day but stay in totals; hold mode (FR-POST-16) is switched on before public launch. The mode is one global setting, changed only by founders and logged (NFR-SEC-09), never set per account. | Must | Beta | OQ E13, OQ T17 | Accepted |
 | FR-POST-18 | Let rating influence grow gradually with sustained normal behaviour over time, never with posting volume alone. | Should | Launch | OQ E13 | Accepted |
 
 ### 3.7 Audiences and lists (FR-AUD)
@@ -226,6 +227,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-TEAM-01 | Let team accounts post seeded content with the "NOW team" label. | Must | Beta | D0006 | Accepted |
 | FR-TEAM-02 | Record the events needed for the beta's six measures (activation, posting, following, saves, repeat use, referral). | Must | Beta | BP | Accepted |
 | FR-TEAM-03 | Mark founding posters' and team accounts so they are left out of every beta measure. | Must | Beta | D0007 | Accepted |
+| FR-TEAM-04 | Record which beta invite group each tester joined with, visible to moderators only, to explain rating-burst flags; never an exemption from any check. | Must | Beta | OQ T17 | Accepted |
 
 ### 3.16 Venues (later) (FR-VEN)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -366,11 +368,12 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 ## 6. Open items affecting requirements
 - **Retention of abuse-detection signals** (NFR-PRIV-09): both founders set it in the data map before the beta.
 - **SIM-swap-proof recovery** (FR-AUTH-09): OQ E4.
-- **Welcome screen** (one screen, no slideshow): Tolu decides, OQ P13.
 - **Minimum OS versions** (NFR-COMP-03): at project setup, D0008.
 - **Proposed targets** in section 4: Tolu confirms or changes them once the stack is chosen.
 
 ## 7. Change log
+- 2026-10-14, Junior for Tolu: P13 decided; added FR-AUTH-12 (one welcome screen, no slideshow, line without unprovable claims). Now 119 functional and 64 non-functional requirements.
+- 2026-10-14, Junior for Tolu (T17): FR-POST-12 clarified (earlier ratings count in full once the account passes); **FR-POST-17 amended** (flag mode in the private beta, hold mode before public launch); added FR-TEAM-04 (beta invite group, moderators only). Now 118 functional and 64 non-functional requirements.
 - 2026-10-14, Junior for Isaac (consistency review of Tolu's branch): added FR-AUTH-11 (recovery without a phone, proposed); FR-MAP-12 now counts people, not ratings; NFR-SEC-14 covers email-code abuse. Now 117 functional and 64 non-functional requirements.
 - 2026-10-14, Junior for Isaac (review of Tolu's branch): added FR-VEN-06 (accounts linked to a venue's claimed page can't rate it), which replaces 0003's phone-based rule now that phone is optional. Now 116 functional and 64 non-functional requirements.
 - 2026-10-14, Junior for Tolu: decision 0008 (tech stack, proposed): added NFR-REL-06, NFR-SEC-20, NFR-AI-03 to 05; NFR-COMP-03 reworded (still Open). NFR-AI-03 narrows FR-SRCH-02 for the beta without changing it. Now 115 functional and 64 non-functional requirements.

@@ -31,5 +31,5 @@ NOW is a social map of places, starting in Lagos. People post about places they'
 ## Open items
 The full list is in `docs/open-questions.md` and the roadmap's "Start here". The top three:
 - **Tolu:** the tech stack is proposed in decision 0008 (waiting for Isaac); then the week-1 spike.
-- **Both founders:** lock the beta pass marks (T14); confirm Junior's proposals in the walkthrough (P13).
+- **Both founders:** lock the beta pass marks (T14) and set the abuse-signal retention (NFR-PRIV-09).
 - **Isaac:** capacity and area (T1, T2), recruiting founding posters at least 14 days before the beta, then the start date once the build date is known.
