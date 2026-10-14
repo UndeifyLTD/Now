@@ -1,7 +1,10 @@
 // Property test: the database's permission rules (RLS) must agree with an independent model of
-// following-and-friends §3 plus the architecture's rules (snapshots, revocation, blocks, pending
-// places) for every post and many viewers, after a long random history of social events.
-// v2 also checks that private.can_view_post (used by the photo signer) agrees with RLS.
+// following-and-friends §3 plus the architecture's rules, for every post and many viewers, after a long
+// random history of social events. The model is written from the product documents, not from the schema.
+// v3 (review pass 2) adds: posts published through the one publish step (list snapshots taken at
+// publish, so lists edited or deleted during the wait), unblocking, re-friending after a block, closed
+// places, list deletion, holds and clears; it also checks the place read rule against the model
+// (RV2-19) and the signer's visibility function against RLS.
 import { openDb, rng, uuid, q, loadPlaces, asMember, asGuest } from './lib.mjs';
 
 const N_MEMBERS = Number(process.env.N_MEMBERS || 800);
@@ -17,20 +20,23 @@ const t0 = Date.now();
 const M = new Map();            // id -> {is_private, status}
 const follows = new Set();      // "a>b"
 const blocks = new Set();       // "a|b" both orders
+const blockers = new Map();     // "a|b" (sorted) -> blocker
 const lists = new Map();        // listId -> {owner, members:Set}
-const posts = new Map();        // id -> {author, audience, status, place, snap: Map(member -> sourceList|null)}
+const posts = new Map();        // id -> {author, audience, status, place, list, snap: Map(member -> sourceList|null)}
 const places = new Map();       // id -> {status, addedBy}
 const ids = [];
 const fk = (a, b) => `${a}>${b}`;
 const isFriend = (a, b) => follows.has(fk(a, b)) && follows.has(fk(b, a));
 const blocked = (a, b) => blocks.has(`${a}|${b}`);
+// following-and-friends §3, decision 0006 row 14, architecture §7.1:
 const placeVisible = (pl, viewer) => {
   const p = places.get(pl);
-  if (p.status === 'live') return true;
+  if (p.status === 'live' || p.status === 'closed') return true;
   return p.status === 'pending' && !!viewer && (p.addedBy === viewer || isFriend(p.addedBy, viewer));
 };
 
-function endFriendship(a, b) {
+// Any ended follow means not friends any more: off each other's lists, out of each other's snapshots.
+function followEnded(a, b) {
   for (const L of lists.values()) {
     if (L.owner === a) L.members.delete(b);
     if (L.owner === b) L.members.delete(a);
@@ -45,7 +51,7 @@ function expectedVisible(viewer, p) {
   const a = M.get(p.author);
   if (viewer && viewer === p.author) return p.status !== 'deleted';
   if (p.status !== 'live') return false;
-  if (!viewer) return p.audience === 'public' && !a.is_private && a.status === 'active' && places.get(p.place).status === 'live';
+  if (!viewer) return p.audience === 'public' && !a.is_private && a.status === 'active' && ['live', 'closed'].includes(places.get(p.place).status);
   if (a.status !== 'active') return false;
   if (blocked(viewer, p.author)) return false;
   if (!placeVisible(p.place, viewer)) return false;
@@ -53,11 +59,11 @@ function expectedVisible(viewer, p) {
     case 'public': return !a.is_private || follows.has(fk(viewer, p.author));
     case 'friends': return isFriend(viewer, p.author);
     case 'list': case 'picked': return p.snap.has(viewer) && isFriend(viewer, p.author);
-    default: return false; // only_me
+    default: return false;
   }
 }
 
-// ---------- seed members and places ----------
+// ---------- seed ----------
 const sql = [];
 for (let i = 0; i < N_MEMBERS; i++) {
   const id = uuid(r);
@@ -80,12 +86,11 @@ for (let i = 0; i < real.length; i += 300) {
   await db.exec(`insert into app.places (id, public_id, name, category, area, geom) values ${chunk.join(',')};`);
 }
 const pendingPlaceIds = [];
-
 const popular = () => ids[Math.floor(Math.pow(r.next(), 2.2) * ids.length)];
 
-// ---------- random history, applied to the model and the database ----------
-let stats = { follow: 0, unfollow: 0, block: 0, list: 0, listAdd: 0, listRemove: 0, post: 0, postAtPending: 0,
-  addPlace: 0, approve: 0, reject: 0, privacy: 0, status: 0, postStatus: 0, refriend: 0 };
+const stats = { follow: 0, unfollow: 0, block: 0, unblock: 0, list: 0, listAdd: 0, listRemove: 0, listDelete: 0,
+  post: 0, postAtPending: 0, publish: 0, publishHeld: 0, addPlace: 0, approve: 0, reject: 0, closePlace: 0,
+  privacy: 0, status: 0, hold: 0, remove: 0, del: 0, refriend: 0 };
 const ended = [];
 
 async function doFollow(a, b) {
@@ -96,11 +101,25 @@ async function doFollow(a, b) {
 }
 async function doUnfollow(a, b) {
   if (!follows.has(fk(a, b))) return;
-  const wasFriends = isFriend(a, b);
+  if (isFriend(a, b)) ended.push([a, b]);
   follows.delete(fk(a, b));
-  if (wasFriends) { endFriendship(a, b); ended.push([a, b]); }
+  followEnded(a, b);
   await db.exec(`delete from app.follows where follower_id = ${q(a)} and followed_id = ${q(b)};`);
   stats.unfollow++;
+}
+// The one publish step: list snapshot from the list as it is now (friends only); picks keep friends only.
+async function doPublish(pid) {
+  const p = posts.get(pid);
+  const res = (await db.query(`select private.publish_or_hold(${q(pid)}) r`)).rows[0].r;
+  let expectHeld = false;
+  if (p.audience === 'list' && !lists.has(p.list)) expectHeld = true;
+  if (expectHeld) { p.status = 'held'; stats.publishHeld++; }
+  else {
+    if (p.audience === 'list') for (const m of lists.get(p.list).members) if (isFriend(p.author, m)) p.snap.set(m, p.list);
+    if (p.audience === 'picked') for (const m of [...p.snap.keys()]) if (!isFriend(p.author, m)) p.snap.delete(m);
+    p.status = 'live'; stats.publish++;
+  }
+  if ((res === 'live') !== !expectHeld) throw new Error(`publish outcome differs for ${pid}: db=${res}, model held=${expectHeld}`);
 }
 
 for (let i = 0; i < N_MEMBERS * 25; i++) {
@@ -112,20 +131,30 @@ for (let i = 0; i < N_MEMBERS * 25; i++) {
 for (let e = 0; e < N_EVENTS; e++) {
   const x = r.next();
   const a = r.pick(ids);
-  if (x < 0.20) {
+  if (x < 0.18) {
     await doFollow(a, popular());
-  } else if (x < 0.27) {
+  } else if (x < 0.24) {
     await doUnfollow(a, popular());
-  } else if (x < 0.28) {
+  } else if (x < 0.25) {
     const b = r.pick(ids);
     if (a !== b && !blocked(a, b)) {
-      blocks.add(`${a}|${b}`); blocks.add(`${b}|${a}`);
-      if (follows.has(fk(a, b))) { const wf = isFriend(a, b); follows.delete(fk(a, b)); if (wf) endFriendship(a, b); }
-      if (follows.has(fk(b, a))) { const wf = isFriend(a, b); follows.delete(fk(b, a)); if (wf) endFriendship(a, b); }
+      blocks.add(`${a}|${b}`); blocks.add(`${b}|${a}`); blockers.set([a, b].sort().join('|'), a);
+      if (follows.has(fk(a, b))) { if (isFriend(a, b)) ended.push([a, b]); follows.delete(fk(a, b)); followEnded(a, b); }
+      if (follows.has(fk(b, a))) { follows.delete(fk(b, a)); followEnded(b, a); }
       await db.exec(`select private.block(${q(a)}, ${q(b)});`);
       stats.block++;
     }
-  } else if (x < 0.30) {
+  } else if (x < 0.26) {
+    // unblock a random block, then sometimes both follow again (the RV2-01 path)
+    const keys = [...blockers.keys()];
+    if (keys.length) {
+      const k = r.pick(keys); const [m1, m2] = k.split('|'); const blocker = blockers.get(k); const target = blocker === m1 ? m2 : m1;
+      blocks.delete(`${m1}|${m2}`); blocks.delete(`${m2}|${m1}`); blockers.delete(k);
+      await db.exec(`select private.unblock(${q(blocker)}, ${q(target)});`);
+      stats.unblock++;
+      if (r.chance(0.6)) { await doFollow(m1, m2); await doFollow(m2, m1); stats.refriend++; }
+    }
+  } else if (x < 0.28) {
     const friends = ids.filter((m) => isFriend(a, m));
     if (friends.length) {
       const L = uuid(r);
@@ -135,11 +164,12 @@ for (let e = 0; e < N_EVENTS; e++) {
       if (mem.size) await db.exec(`insert into app.audience_list_members values ${[...mem].map((m) => `(${q(L)}, ${q(m)})`).join(',')};`);
       stats.list++;
     }
-  } else if (x < 0.32) {
+  } else if (x < 0.30) {
     const mine = [...lists.entries()].filter(([, L]) => L.owner === a);
     if (mine.length) {
       const [L, obj] = r.pick(mine);
-      if (r.chance(0.5)) {
+      const y = r.next();
+      if (y < 0.45) {
         const cand = ids.filter((m) => isFriend(a, m) && !obj.members.has(m));
         if (cand.length) {
           const m = r.pick(cand);
@@ -147,24 +177,28 @@ for (let e = 0; e < N_EVENTS; e++) {
           await db.exec(`insert into app.audience_list_members values (${q(L)}, ${q(m)});`);
           stats.listAdd++;
         }
-      } else if (obj.members.size) {
+      } else if (y < 0.9 && obj.members.size) {
         const m = r.pick([...obj.members]);
         obj.members.delete(m);
         for (const p of posts.values()) if (p.snap.get(m) === L) p.snap.delete(m);
         await db.exec(`delete from app.audience_list_members where list_id = ${q(L)} and member_id = ${q(m)};`);
         stats.listRemove++;
+      } else {
+        // delete the whole list: everyone on it loses posts shared with it (architecture F-07)
+        for (const p of posts.values()) for (const [m, src] of [...p.snap]) if (src === L) p.snap.delete(m);
+        lists.delete(L);
+        await db.exec(`delete from app.audience_lists where id = ${q(L)};`);
+        stats.listDelete++;
       }
     }
-  } else if (x < 0.335) {
-    // a member adds a place (pending until staff approve it)
+  } else if (x < 0.305) {
     const id = uuid(r);
     places.set(id, { status: 'pending', addedBy: a });
     pendingPlaceIds.push(id);
     await db.exec(`insert into app.places (id, public_id, name, category, area, geom, status, added_by)
       values (${q(id)}, ${q('m' + id.slice(0, 8))}, 'Member spot', 'eat', 'Lekki Phase 1', ST_SetSRID(ST_MakePoint(3.47, 6.44), 4326)::geography, 'pending', ${q(a)});`);
     stats.addPlace++;
-  } else if (x < 0.34) {
-    // staff approve or reject a pending place
+  } else if (x < 0.31) {
     const pend = pendingPlaceIds.filter((id) => places.get(id).status === 'pending');
     if (pend.length) {
       const id = r.pick(pend);
@@ -173,10 +207,17 @@ for (let e = 0; e < N_EVENTS; e++) {
       await db.exec(`update app.places set status = ${q(s)} where id = ${q(id)};`);
       stats[s === 'live' ? 'approve' : 'reject']++;
     }
-  } else if (x < 0.80) {
+  } else if (x < 0.312) {
+    const id = r.pick(livePlaceIds);
+    if (places.get(id).status === 'live') {
+      places.get(id).status = 'closed';
+      await db.exec(`update app.places set status = 'closed' where id = ${q(id)};`);
+      stats.closePlace++;
+    }
+  } else if (x < 0.76) {
     const aud = r.pick(['public','public','public','public','friends','friends','list','picked','only_me']);
-    // 6% of posts go to a pending place the author can see (adder or adder's friend)
     let place = r.pick(livePlaceIds);
+    if (places.get(place).status !== 'live') continue;
     const visiblePending = pendingPlaceIds.filter((id) => places.get(id).status === 'pending' && placeVisible(id, a));
     if (visiblePending.length && r.chance(0.06)) { place = r.pick(visiblePending); stats.postAtPending++; }
     const pid = uuid(r);
@@ -185,21 +226,23 @@ for (let e = 0; e < N_EVENTS; e++) {
     if (aud === 'list') {
       const mine = [...lists.entries()].filter(([, L]) => L.owner === a);
       if (!mine.length) continue;
-      const [L, obj] = r.pick(mine);
-      listId = L;
-      for (const m of obj.members) snap.set(m, L);
+      listId = r.pick(mine)[0];
     } else if (aud === 'picked') {
       const friends = ids.filter((m) => isFriend(a, m));
       if (!friends.length) continue;
       for (const m of friends) if (r.chance(0.3)) snap.set(m, null);
     }
-    const status = r.chance(0.9) ? 'live' : r.pick(['scheduled', 'held', 'removed']);
-    posts.set(pid, { author: a, audience: aud, status, place, snap });
+    posts.set(pid, { author: a, audience: aud, status: 'scheduled', place, list: listId, snap });
     await db.exec(`insert into app.posts (id, client_id, author_id, place_id, audience, list_id, verdict, price_bucket, status)
       values (${q(pid)}, ${q(uuid(r))}, ${q(a)}, ${q(place)}, ${q(aud)}, ${q(listId)}, ${q(r.pick(['worth_it','worth_it','mid','no']))},
-      ${r.chance(0.6) ? 1 + r.int(4) : 'null'}, ${q(status)});`);
-    if (snap.size) await db.exec(`insert into app.post_audience values ${[...snap].map(([m, src]) => `(${q(pid)}, ${q(m)}, ${q(src)})`).join(',')};`);
+      ${r.chance(0.6) ? 1 + r.int(4) : 'null'}, 'scheduled');`);
+    if (snap.size) await db.exec(`insert into app.post_audience values ${[...snap].map(([m]) => `(${q(pid)}, ${q(m)}, null)`).join(',')};`);
     stats.post++;
+    if (r.chance(0.85)) await doPublish(pid);   // most posts publish soon; the rest wait while things change
+  } else if (x < 0.80) {
+    // the publish job reaches a waiting post
+    const waiting = [...posts.entries()].filter(([, p]) => p.status === 'scheduled');
+    if (waiting.length) await doPublish(r.pick(waiting)[0]);
   } else if (x < 0.82) {
     const v = !M.get(a).is_private;
     M.get(a).is_private = v;
@@ -214,10 +257,11 @@ for (let e = 0; e < N_EVENTS; e++) {
     const all = [...posts.entries()];
     if (all.length) {
       const [pid, p] = r.pick(all);
-      const s = r.pick(['live', 'held', 'removed', 'deleted']);
-      p.status = s;
-      await db.exec(`update app.posts set status = ${q(s)} where id = ${q(pid)};`);
-      stats.postStatus++;
+      const y = r.next();
+      if (p.status === 'live' && y < 0.4) { p.status = 'held'; await db.exec(`update app.posts set status = 'held' where id = ${q(pid)};`); stats.hold++; }
+      else if (p.status === 'held' && y < 0.7) { await doPublish(pid); }
+      else if (['live', 'held', 'scheduled'].includes(p.status) && y < 0.85) { p.status = 'removed'; await db.exec(`update app.posts set status = 'removed' where id = ${q(pid)};`); stats.remove++; }
+      else if (p.status !== 'deleted') { p.status = 'deleted'; await db.exec(`update app.posts set status = 'deleted' where id = ${q(pid)};`); stats.del++; }
     }
   } else if (x < 0.90 && ended.length) {
     const [p1, p2] = ended[r.int(ended.length)];
@@ -230,12 +274,11 @@ const tBuild = Date.now() - t0;
 
 // ---------- compare ----------
 const allPosts = [...posts.keys()];
-let checked = 0, mismatches = [], signerChecked = 0, signerMismatches = 0;
+const allPlaces = [...places.keys()];
+let checked = 0, mismatches = [], signerChecked = 0, signerMismatches = 0, placeChecked = 0, placeMismatches = 0;
 async function compare(viewer, alsoSigner) {
-  const rows = viewer
-    ? await asMember(db, viewer, () => db.query('select id from app.posts'))
-    : await asGuest(db, () => db.query('select id from app.posts'));
-  const got = new Set(rows.rows.map((x) => x.id));
+  const run = async (sqlText) => (viewer ? asMember(db, viewer, () => db.query(sqlText)) : asGuest(db, () => db.query(sqlText)));
+  const got = new Set((await run('select id from app.posts')).rows.map((x) => x.id));
   for (const pid of allPosts) {
     const exp = expectedVisible(viewer, posts.get(pid));
     const act = got.has(pid);
@@ -247,6 +290,9 @@ async function compare(viewer, alsoSigner) {
         friend: viewer ? isFriend(viewer, p.author) : null, inSnap: viewer ? p.snap.has(viewer) : null });
     }
   }
+  // RV2-19: the inline place rule must match the model (and so place_visible, used inside can_view)
+  const gotPlaces = new Set((await run('select id from app.places')).rows.map((x) => x.id));
+  for (const pl of allPlaces) { placeChecked++; if (gotPlaces.has(pl) !== placeVisible(pl, viewer)) placeMismatches++; }
   if (alsoSigner) {
     const s = await db.query(`select id from app.posts where private.can_view_post(id, ${viewer ? q(viewer) + '::uuid' : 'null'})`);
     const viaSigner = new Set(s.rows.map((x) => x.id));
@@ -267,11 +313,13 @@ const tCompare = Date.now() - t1;
 
 console.log(JSON.stringify({
   members: N_MEMBERS, livePlaces: livePlaceIds.length, memberAddedPlaces: pendingPlaceIds.length, posts: allPosts.length,
+  postsLive: [...posts.values()].filter((p) => p.status === 'live').length,
   listPosts: [...posts.values()].filter((p) => p.audience === 'list').length,
   pickedPosts: [...posts.values()].filter((p) => p.audience === 'picked').length,
   friendshipsEnded: ended.length, events: stats, viewersChecked: viewers.size + 1,
   viewerPostPairsChecked: checked, mismatches: mismatches.length,
+  placeRuleChecked: placeChecked, placeRuleMismatches: placeMismatches,
   signerPairsChecked: signerChecked, signerMismatches,
   buildSeconds: (tBuild / 1000).toFixed(1), compareSeconds: (tCompare / 1000).toFixed(1),
 }, null, 1));
-if (mismatches.length || signerMismatches) { console.log('FIRST MISMATCHES', JSON.stringify(mismatches, null, 1)); process.exitCode = 1; }
+if (mismatches.length || signerMismatches || placeMismatches) { console.log('FIRST MISMATCHES', JSON.stringify(mismatches, null, 1)); process.exitCode = 1; }

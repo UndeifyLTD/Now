@@ -34,6 +34,7 @@ await db.exec(`insert into app.places (public_id, name, category, area, geom)
          ST_SetSRID(ST_MakePoint(3.10 + random() * 0.60, 6.40 + random() * 0.30), 4326)::geography
   from generate_series(1, ${EXTRA_PLACES}) g;`);
 
+await db.exec(`select set_config('now.bulk', 'on', false);`);
 await db.exec(`insert into app.members (id, username, is_private, created_at)
   select gen_random_uuid(), 'user' || g, random() < 0.12, now() - (random() * interval '120 days') from generate_series(1, ${MEMBERS}) g;`);
 await db.exec(`create temp table mids as select row_number() over () as n, id from app.members;`);
@@ -53,8 +54,8 @@ await db.exec(`insert into app.posts (client_id, author_id, place_id, audience, 
   ) x join mids m on m.n = x.mi join pids p on p.n = x.pi;
   insert into app.post_photos (post_id, photo_id, position) select id, gen_random_uuid(), 1 from app.posts;`);
 const tf = performance.now();
-// Bulk load: switch the per-follow inbox backfill off, then build inboxes set-based (newest 200 each).
-await db.exec('alter table app.follows disable trigger follows_inserted;');
+// Bulk load in "bulk mode" (honoured only outside member sessions): per-row trigger work is skipped and
+// inboxes are built set-based afterwards (newest 200 each).
 await db.exec(`insert into app.follows (follower_id, followed_id)
   select a.id, b.id from (
     select 1 + floor(random() * ${MEMBERS})::int fi, 1 + floor(power(random(), 2.0) * ${MEMBERS})::int ti
@@ -69,7 +70,6 @@ await db.exec(`insert into app.feed_items (member_id, post_id, author_id, publis
            row_number() over (partition by f.follower_id order by p.published_on desc, p.day_rank desc) rn
     from app.follows f join app.posts p on p.author_id = f.followed_id and p.status = 'live') x
   where rn <= 200;`);
-await db.exec('alter table app.follows enable trigger follows_inserted;');
 const followSecs = ((performance.now() - tf) / 1000).toFixed(1);
 await db.exec(`insert into app.post_audience (post_id, member_id)
   select p.id, f.friend_id from app.posts p
@@ -77,6 +77,7 @@ await db.exec(`insert into app.post_audience (post_id, member_id)
     where f1.follower_id = p.author_id
       and exists (select 1 from app.follows f2 where f2.follower_id = f1.followed_id and f2.followed_id = p.author_id) limit 3) f
   where p.audience = 'picked' on conflict do nothing;`);
+await db.exec(`select set_config('now.bulk', '', false);`);
 await db.exec('analyze;');
 const setupSecs = ((performance.now() - T0) / 1000).toFixed(1);
 

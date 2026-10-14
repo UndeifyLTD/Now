@@ -125,7 +125,9 @@ await db.query(`select private.block(${q(ids.ada)}, ${q(ids.funke)})`);
 check('9.8 blocked funke cannot see ada\'s public post', !(await visible('funke', pPublic)));
 check('9.8 blocked funke gets nothing from ada on the place page', !(await placePosts('funke')).includes(pPublic));
 check('9.8 block removed the follows both ways (so the friendship)', (await db.query(`select count(*)::int c from app.follows where (follower_id = ${q(ids.ada)} and followed_id = ${q(ids.funke)}) or (follower_id = ${q(ids.funke)} and followed_id = ${q(ids.ada)})`)).rows[0].c === 0);
-check('9.8 blocked funke cannot follow ada again', (await asMember(db, ids.funke, async () => (await db.query(`select api.follow(${q(ids.ada)}) r`)).rows[0].r)) === 'not_allowed');
+const followAs = async (who, target) => asMember(db, ids[who], async () => (await db.query(`select api.follow(${q(target)}) r`)).rows[0].r);
+check('9.8 blocked funke cannot follow ada again, and gets "not_found"', (await followAs('funke', ids.ada)) === 'not_found');
+check('RV2-06 ...exactly what following an unknown member gives (the block is not revealed)', (await followAs('funke', crypto.randomUUID())) === 'not_found');
 const funkeBlocks = await asMember(db, ids.funke, async () => (await db.query('select * from app.block_pairs')).rows.length);
 check('9.8 the blocked member cannot see that a block exists', funkeBlocks === 0);
 
@@ -157,6 +159,9 @@ check('RV1-19 signer refuses a friends-only photo to a non-friend (chidi)', (awa
 check('RV1-19 signer refuses a photo that is not in the named post', (await asMember(db, ids.bola, () => errOf(() => db.query(`select private.photo_url(${q(pPublic)}, ${q(hFr)}, 's')`)))) === 'photo not in post');
 check('RV1-19 signer signs for a friend (bola)', (await asMember(db, ids.bola, () => errOf(() => db.query(`select private.photo_url(${q(pFriends)}, ${q(hFr)}, 's')`)))) === 'ok');
 check('RV1-19 members cannot run job functions (publish)', (await asMember(db, ids.bola, () => errOf(() => db.query('select private.publish_due_posts()')))).includes('permission denied'));
+check('RV2-07 a member cannot ask whether two OTHER people are friends', (await asMember(db, ids.bola, () => errOf(() => db.query(`select private.is_friend(${q(ids.ada)}, ${q(ids.chidi)})`)))).includes('permission denied'));
+check('RV2-07 a member cannot probe for a block', (await asMember(db, ids.bola, () => errOf(() => db.query(`select private.blocked_between(${q(ids.ada)}, ${q(ids.funke)})`)))).includes('permission denied'));
+check('RV2-07 a member cannot probe list membership', (await asMember(db, ids.bola, () => errOf(() => db.query(`select private.in_audience(${q(pList)}, ${q(ids.dayo)})`)))).includes('permission denied'));
 check('RV1-19 guests cannot run moderation functions (block)', (await asGuest(db, () => errOf(() => db.query(`select private.block(${q(ids.ada)}, ${q(ids.bola)})`)))).includes('permission denied'));
 
 // ---------- RV1-04: opaque cursors, no clock in the order ----------
@@ -172,6 +177,8 @@ const today = new Date().toISOString().slice(0, 10);
 check('RV1-04 the cursor does not contain the date in clear', !Buffer.from(c1.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('latin1').includes(today));
 const again = await feed('hauwa', null, 3);
 check('RV1-04 the same position gives a different cursor each time (random pad)', again[again.length - 1].next_cursor !== c1);
+const flipped = c1.slice(0, 20) + (c1[20] === 'A' ? 'B' : 'A') + c1.slice(21);
+check('RV2-16 a cursor changed by one character is rejected (integrity check)', (await asMember(db, ids.hauwa, () => errOf(() => db.query(`select * from api.get_following_feed(${q(flipped)}, 3)`)))) !== 'ok');
 check('RV1-04 a forged cursor is rejected', (await asMember(db, ids.hauwa, () => errOf(() => db.query(`select * from api.get_following_feed('AAAAAAAAAAAAAAAAAAAAAA', 3)`)))) !== 'ok');
 
 // ---------- inbox maintenance ----------
@@ -191,6 +198,88 @@ await db.exec(`update app.posts set body = 'Chief X tried to poison me' where id
 const after = (await db.query(`select body, pending_body, status from app.posts where id = ${q(pClean)}`)).rows[0];
 check('RV1-10 an edit to a live post with a risky word keeps the old text live', after.body === 'mid for the price' && after.status === 'live');
 check('RV1-10 ...and parks the edit for review', after.pending_body === 'Chief X tried to poison me' && (await db.query(`select count(*)::int c from app.moderation_items where post_id = ${q(pClean)}`)).rows[0].c === 1);
+
+// ---------- RV2-09: a moderator can release a held edit ----------
+await db.query(`select private.approve_edit(${q(pClean)})`);
+const approved = (await db.query(`select body, pending_body from app.posts where id = ${q(pClean)}`)).rows[0];
+check('RV2-09 an approved edit goes live and the pending copy is cleared', approved.body === 'Chief X tried to poison me' && approved.pending_body === null);
+
+// ---------- RV2-08: one publish path ----------
+check('RV2-08 a bare status change to live is refused', (await errOf(() => db.query(`update app.posts set status = 'live' where id = ${q(pRisk)}`))).includes('publish step'));
+const cleared = (await db.query(`select private.clear_hold(${q(pRisk)}) r`)).rows[0].r;
+const riskInbox = (await db.query(`select count(*)::int c from app.feed_items where post_id = ${q(pRisk)}`)).rows[0].c;
+check('RV2-08 clearing a hold goes through the publish step (live, with inbox rows)', cleared === 'live' && riskInbox > 0);
+
+// ---------- RV2-01: block, unblock, friends again ----------
+await mk('jide'); await mk('kemi');
+await follow('jide', 'kemi'); await follow('kemi', 'jide');
+const listK = crypto.randomUUID();
+await db.exec(`insert into app.audience_lists values (${q(listK)}, ${q(ids.jide)}, 'Close');
+  insert into app.audience_list_members values (${q(listK)}, ${q(ids.kemi)});`);
+const pJ = await post('jide', 'list', { list: listK });
+check('RV2-01 setup: kemi sees the list post (snapshot taken at publish)', await visible('kemi', pJ));
+await db.query(`select private.block(${q(ids.jide)}, ${q(ids.kemi)})`);
+const leftover = (await db.query(`select (select count(*) from app.audience_list_members where member_id = ${q(ids.kemi)})::int l, (select count(*) from app.post_audience where member_id = ${q(ids.kemi)})::int s`)).rows[0];
+check('RV2-01 a block leaves no list row and no snapshot row behind', leftover.l === 0 && leftover.s === 0);
+await db.query(`select private.unblock(${q(ids.jide)}, ${q(ids.kemi)})`);
+await follow('jide', 'kemi'); await follow('kemi', 'jide');
+check('RV2-01 after unblock and becoming friends again, the old list post stays hidden', !(await visible('kemi', pJ)));
+check('RV2-01 ...and kemi is not on the list any more', (await db.query(`select count(*)::int c from app.audience_list_members where list_id = ${q(listK)}`)).rows[0].c === 0);
+
+// ---------- RV2-02: one bad post can't stop publishing ----------
+const listGone = crypto.randomUUID();
+await db.exec(`insert into app.audience_lists values (${q(listGone)}, ${q(ids.ada)}, 'Temp');`);
+const pBad = crypto.randomUUID(), pGood = crypto.randomUUID();
+await db.exec(`insert into app.posts (id, client_id, author_id, place_id, audience, list_id, verdict, status, publish_at) values
+  (${q(pBad)}, gen_random_uuid(), ${q(ids.ada)}, ${q(placeIds.pl1)}, 'list', ${q(listGone)}, 'worth_it', 'scheduled', now() - interval '2 minutes'),
+  (${q(pGood)}, gen_random_uuid(), ${q(ids.bola)}, ${q(placeIds.pl1)}, 'public', null, 'worth_it', 'scheduled', now() - interval '1 minute');
+  delete from app.audience_lists where id = ${q(listGone)};`);
+await db.query('select private.publish_due_posts()');
+const st = Object.fromEntries((await db.query(`select id, status, hold_reason from app.posts where id in (${q(pBad)}, ${q(pGood)})`)).rows.map((r) => [r.id, r]));
+check('RV2-02 a list post whose list was deleted during the wait is held with a reason', st[pBad].status === 'held' && /list_deleted/.test(st[pBad].hold_reason));
+check('RV2-02 ...and the other due post still publishes', st[pGood].status === 'live');
+// A stale list member (only possible through a bug or a bulk job) is skipped, not fatal.
+await mk('lola');
+await follow('ada', 'lola'); await follow('lola', 'ada');
+const listS = crypto.randomUUID();
+await db.exec(`insert into app.audience_lists values (${q(listS)}, ${q(ids.ada)}, 'Stale');
+  insert into app.audience_list_members values (${q(listS)}, ${q(ids.lola)});
+  select set_config('now.bulk', 'on', false);
+  delete from app.follows where follower_id = ${q(ids.lola)} and followed_id = ${q(ids.ada)};
+  select set_config('now.bulk', '', false);`);
+check('RV2-02 setup: a bulk session left a stale list member (not a friend any more)', (await db.query(`select count(*)::int c from app.audience_list_members where list_id = ${q(listS)}`)).rows[0].c === 1);
+const pStale = await post('ada', 'list', { list: listS });
+check('RV2-02 a list post with a stale (non-friend) member still publishes', (await db.query(`select status from app.posts where id = ${q(pStale)}`)).rows[0].status === 'live');
+check('RV2-02 ...and the non-friend is left out of the snapshot', !(await visible('lola', pStale)));
+
+// ---------- RV2-05: closed places keep their posts ----------
+await mkPlace('cl', 'Closing Soon', 'live', null, 3.45, 6.43);
+const pCl = await post('ada', 'public', { place: 'cl' });
+await db.query('select private.refresh_place_stats()');
+await db.exec(`update app.places set status = 'closed' where id = ${q(placeIds.cl)};`);
+check('RV2-05 a guest still sees a public post after its place closes', await visible(null, pCl));
+check('RV2-05 ...but the closed place is no longer a pin', !(await pins(null, 3.45, 6.43)).map((r) => r.public_id).includes('cl'));
+
+// ---------- RV2-18: pins drop at once when the only public poster goes private ----------
+await mkPlace('pp', 'Private Later', 'live', null, 3.455, 6.435);
+await mk('nneka');
+await post('nneka', 'public', { place: 'pp' });
+await db.query('select private.refresh_place_stats()');
+check('RV2-18 setup: the place is a pin', (await pins(null, 3.455, 6.435)).map((r) => r.public_id).includes('pp'));
+await db.exec(`update app.members set is_private = true where id = ${q(ids.nneka)};`);
+check('RV2-18 the pin disappears at once when its only public poster goes private (no refresh)', !(await pins(null, 3.455, 6.435)).map((r) => r.public_id).includes('pp'));
+
+// ---------- RV2-13: the bulk flag is ignored in a member's session ----------
+await mk('olu'); await mk('pelu');
+await follow('olu', 'pelu'); await follow('pelu', 'olu');
+const listB = crypto.randomUUID();
+await db.exec(`insert into app.audience_lists values (${q(listB)}, ${q(ids.olu)}, 'B'); insert into app.audience_list_members values (${q(listB)}, ${q(ids.pelu)});`);
+await asMember(db, ids.olu, async () => {
+  await db.query(`select set_config('now.bulk', 'on', false)`);
+  await db.query(`delete from app.follows where follower_id = ${q(ids.olu)} and followed_id = ${q(ids.pelu)}`);
+  await db.query(`select set_config('now.bulk', '', false)`);
+});
+check('RV2-13 a member who sets the bulk flag still triggers the clean-up', (await db.query(`select count(*)::int c from app.audience_list_members where list_id = ${q(listB)}`)).rows[0].c === 0);
 
 const types = await asMember(db, ids.bola, async () => (await db.query('select published_on from api.get_following_feed() limit 1')).fields.map((f) => f.dataTypeID));
 check('dates only: the feed returns a DATE (type 1082), not a timestamp', types[0] === 1082);

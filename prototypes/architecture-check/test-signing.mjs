@@ -59,8 +59,9 @@ const other = '99999999-2222-4333-8444-555555555555';
 await db.exec(`insert into app.members (id, username) values (${q(owner)}, 'owner1');
   insert into app.places (id, public_id, name, category, geom) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'sg1', 'Sign Spot', 'eat', ST_SetSRID(ST_MakePoint(3.47, 6.44), 4326)::geography);
   insert into app.posts (id, client_id, author_id, place_id, audience, verdict, status)
-    values ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', gen_random_uuid(), ${q(owner)}, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'public', 'worth_it', 'live');
-  insert into app.post_photos values ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', ${q(photo)}, 1);`);
+    values ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', gen_random_uuid(), ${q(owner)}, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'public', 'worth_it', 'scheduled');
+  insert into app.post_photos values ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', ${q(photo)}, 1);
+  select private.publish_or_hold('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');`);
 const sign = async (size) => { await db.exec('set role anon;'); return (await db.query(`select private.photo_url('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', ${q(photo)}::uuid, ${q(size)}) as u`)).rows[0].u; };
 const url1 = await sign('s'); await db.exec('reset role;');
 const url2 = await sign('s'); await db.exec('reset role;');

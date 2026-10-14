@@ -1,11 +1,16 @@
--- NOW architecture prototype v2: core schema, permission rules (RLS), helpers and API functions.
+-- NOW architecture prototype v3: core schema, permission rules (RLS), helpers and API functions.
 -- Throwaway evidence for docs/engineering/system-architecture.md. Not production code.
 -- Runs on PGlite (PostgreSQL 18 + PostGIS) emulating Supabase's roles and auth.uid().
--- v2 (after review pass 1): friendship and public-ness computed when read (no stored copies); posts at
--- pending places never public (RV1-01); one visibility function shared by RLS and the photo signer
--- (RV1-19); encrypted cursors and date-then-random ordering (RV1-04); one 30-60 minute photo-link
--- window (RV1-08); pins carry no photo or name (RV1-09); risky words checked on edits (RV1-10);
--- Following feed from a fan-out inbox that only lists candidates, never grants access.
+-- v2 (review pass 1): friendship and public-ness computed when read; posts at pending places never
+--   public; one visibility rule for RLS and the photo signer; encrypted cursors and date-then-random
+--   ordering; one 30-60 minute photo-link window; pins carry nothing attributable; risky words on edits;
+--   Following feed from a fan-out inbox that only lists candidates.
+-- v3 (review pass 2): any ended follow cleans list and snapshot rows (RV2-01); one publish path, each post
+--   isolated so one failure can't stop the rest, snapshot built from current friends (RV2-02, RV2-08);
+--   closed places stay visible (RV2-05); follow says "not_found" for blocks (RV2-06); API roles can run
+--   only wrappers that use auth.uid(), never helpers that take any member ID (RV2-07); approved edits can be
+--   released (RV2-09); a bulk flag instead of switching triggers off (RV2-13); authenticated cursors
+--   (RV2-16); pins re-check for a public post when read (RV2-18).
 
 create extension if not exists postgis;
 create extension if not exists pg_trgm;
@@ -21,7 +26,7 @@ do $$ begin
   if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
 end $$;
 
--- Nothing new is executable by everyone by default (RV1-19); grants below are explicit.
+-- Nothing new is executable by everyone by default (AD-03); grants at the end are explicit.
 alter default privileges revoke execute on functions from public;
 
 create or replace function auth.uid() returns uuid language sql stable as $$
@@ -86,7 +91,7 @@ create index places_name_trgm on app.places using gin (name gin_trgm_ops);
 create index places_tsv_idx on app.places using gin (tsv);
 
 create table app.posts (
-  id uuid primary key default gen_random_uuid(),   -- random (v4) IDs only: no time inside (RV1-04)
+  id uuid primary key default gen_random_uuid(),   -- random (v4) IDs only: no time inside
   client_id uuid not null,
   author_id uuid not null references app.members(id) on delete cascade,
   place_id uuid not null references app.places(id),
@@ -96,18 +101,23 @@ create table app.posts (
   price_bucket smallint check (price_bucket between 1 and 4),
   tags text[] not null default '{}',
   body text,
-  pending_body text,                                -- an edit waiting for review (RV1-10)
+  pending_body text,                                -- an edit waiting for review
   status text not null default 'scheduled' check (status in ('scheduled','live','held','removed','deleted')),
+  hold_reason text,
   publish_at timestamptz not null default now(),
   published_on date,                                -- Lagos date: the only time-like value shown
-  day_rank bigint,                                  -- random order within a day (RV1-04)
+  day_rank bigint,                                  -- random order within a day
   created_at timestamptz not null default now(),
-  unique (author_id, client_id)
+  unique (author_id, client_id),
+  constraint live_has_order check (status <> 'live' or (published_on is not null and day_rank is not null))
 );
 create index posts_author_order_idx on app.posts (author_id, published_on desc, day_rank desc) where status = 'live';
 create index posts_place_order_idx on app.posts (place_id, published_on desc, day_rank desc) where status = 'live';
+create index posts_place_public_idx on app.posts (place_id, published_on desc, day_rank desc) where status = 'live' and audience = 'public';
 create index posts_due_idx on app.posts (publish_at) where status = 'scheduled';
+create index posts_author_place_idx on app.posts (author_id, place_id) where status = 'live';
 
+-- Who may see a list or picked post. Picks are written when posting; list snapshots when publishing.
 create table app.post_audience (
   post_id uuid not null references app.posts(id) on delete cascade,
   member_id uuid not null references app.members(id) on delete cascade,
@@ -142,24 +152,30 @@ create table app.place_stats (
   price_median smallint,
   public_pin boolean not null,
   score numeric not null
-  -- no refresh time stored or shown (RV1-03)
 );
 
 create table app.risky_terms (term text primary key);
-create table app.moderation_items (id bigserial primary key, kind text not null, post_id uuid, created_at timestamptz not null default now());
+create table app.moderation_items (id bigserial primary key, kind text not null, post_id uuid, note text, created_at timestamptz not null default now());
 
 create table private.secrets (name text not null, key_id text not null, secret bytea not null, active boolean not null default true, primary key (name, key_id));
 
 ---------------------------------------------------------------------------
--- Helpers (owner-mode, fixed search_path). API roles may execute them because RLS policies call
--- them; the private schema itself is never exposed by the API.
+-- Owner-only helpers: they take any member ID, so API roles never get to run them (RV2-07).
 ---------------------------------------------------------------------------
+-- Bulk mode (imports, restores): honoured only outside member and guest sessions, and only for this
+-- transaction or session; never by switching triggers off for everyone (RV2-13).
+create or replace function private.bulk_mode() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce(current_setting('now.bulk', true), '') = 'on'
+     and coalesce(nullif(current_setting('role', true), ''), 'none') not in ('anon', 'authenticated')
+$$;
+
 create or replace function private.is_follower(viewer uuid, author uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from app.follows f where f.follower_id = viewer and f.followed_id = author)
 $$;
 
--- Friends = both follow each other (FR-SOC-02), derived on read: two primary-key lookups.
+-- Friends = both follow each other (FR-SOC-02), derived on read.
 create or replace function private.is_friend(a uuid, b uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from app.follows f where f.follower_id = a and f.followed_id = b)
@@ -186,26 +202,27 @@ language sql stable security definer set search_path = '' as $$
   select exists (select 1 from app.members x where x.id = m and x.status = 'active')
 $$;
 
--- A place is visible when live; a pending place only to its adder and the adder's friends (FR-PLC-07).
+-- Place visibility: live and closed places for everyone (closed keeps members' history, RV2-05);
+-- a pending place only for its adder and the adder's friends (FR-PLC-07). Merged places have no posts left.
 create or replace function private.place_visible(pl uuid, viewer uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from app.places x where x.id = pl and (
-    x.status = 'live'
+    x.status in ('live', 'closed')
     or (x.status = 'pending' and viewer is not null and (x.added_by = viewer or private.is_friend(x.added_by, viewer)))))
 $$;
 
-create or replace function private.place_live(pl uuid) returns boolean
+create or replace function private.place_public(pl uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from app.places x where x.id = pl and x.status = 'live')
+  select exists (select 1 from app.places x where x.id = pl and x.status in ('live', 'closed'))
 $$;
 
--- The public projection: public post, live, by a public active account, at a live place (P5, RV1-01).
+-- The public projection: public post, live, by a public active account, at a live or closed place.
 create or replace function private.post_is_public(aud text, st text, author uuid, pl uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select aud = 'public' and st = 'live' and private.member_public_active(author) and private.place_live(pl)
+  select aud = 'public' and st = 'live' and private.member_public_active(author) and private.place_public(pl)
 $$;
 
--- THE visibility rule (architecture section 7.1): one function, used by RLS and by the photo signer.
+-- THE visibility rule (architecture section 7.1).
 create or replace function private.can_view(viewer uuid, pid uuid, author uuid, aud text, st text, pl uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select case
@@ -222,11 +239,25 @@ language sql stable security definer set search_path = '' as $$
   end
 $$;
 
--- Same rule by post ID, for callers that hold only an ID (signer, notifications).
 create or replace function private.can_view_post(pid uuid, viewer uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select coalesce((select private.can_view(viewer, p.id, p.author_id, p.audience, p.status, p.place_id)
                    from app.posts p where p.id = pid), false)
+$$;
+
+---------------------------------------------------------------------------
+-- Wrappers API roles may run: no member-ID parameter; the viewer is always auth.uid() (RV2-07).
+---------------------------------------------------------------------------
+-- Used by the posts policy: takes the row's own columns, decides for the caller only.
+create or replace function private.rls_can_view(pid uuid, author uuid, aud text, st text, pl uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select private.can_view(auth.uid(), pid, author, aud, st, pl)
+$$;
+
+-- "Am I friends with this member?": the caller's own relationship only.
+create or replace function private.rls_friend_of_me(other uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select auth.uid() is not null and private.is_friend(auth.uid(), other)
 $$;
 
 ---------------------------------------------------------------------------
@@ -247,44 +278,45 @@ alter table app.risky_terms enable row level security;
 alter table app.moderation_items enable row level security;
 
 create policy posts_read on app.posts for select to anon, authenticated using (
-  private.can_view((select auth.uid()), id, author_id, audience, status, place_id));
+  private.rls_can_view(id, author_id, audience, status, place_id));
 create policy photos_read on app.post_photos for select to anon, authenticated using (
   exists (select 1 from app.posts p where p.id = post_id));   -- through posts RLS
 create policy feed_own on app.feed_items for select to authenticated using (member_id = (select auth.uid()));
 create policy pa_own on app.post_audience for select to authenticated using (member_id = (select auth.uid()));
 create policy members_read on app.members for select to anon, authenticated using (status = 'active' or id = (select auth.uid()));
-create policy places_read on app.places for select to anon, authenticated using (private.place_visible(id, (select auth.uid())));
+-- Inline so live places cost nothing extra per row; must match private.place_visible (tested).
+create policy places_read on app.places for select to anon, authenticated using (
+  status in ('live', 'closed')
+  or (status = 'pending' and added_by is not null and (select auth.uid()) is not null
+      and (added_by = (select auth.uid()) or private.rls_friend_of_me(added_by))));
 create policy stats_read on app.place_stats for select to anon, authenticated using (true);
 create policy lists_own on app.audience_lists for select to authenticated using (owner_id = (select auth.uid()));
 create policy alm_own on app.audience_list_members for select to authenticated using (
   exists (select 1 from app.audience_lists l where l.id = list_id and l.owner_id = (select auth.uid())));
--- Own relationships only; without these, caller-rights functions joining follows return nothing.
 create policy follows_own on app.follows for select to authenticated using (
   follower_id = (select auth.uid()) or followed_id = (select auth.uid()));
-create policy follows_insert_own on app.follows for insert to authenticated with check (follower_id = (select auth.uid()));
 create policy follows_delete_own on app.follows for delete to authenticated using (follower_id = (select auth.uid()));
--- Only the blocker sees a block row; the blocked member never learns it (FR-SOC-06).
 create policy blocks_own on app.block_pairs for select to authenticated using (blocker_id = (select auth.uid()) and a_id = (select auth.uid()));
 
 grant usage on schema app, private, api, auth to anon, authenticated;
 grant select on all tables in schema app to anon, authenticated;
-grant insert, delete on app.follows to authenticated;
+grant delete on app.follows to authenticated;
 
 ---------------------------------------------------------------------------
 -- Triggers
 ---------------------------------------------------------------------------
--- A friendship ended (a follow is deleted while the reverse exists): drop list membership and every
--- list or pick snapshot between the two (FR-AUD-04). No locks here, so bulk deletes stay safe.
+-- Any ended follow means the two are no longer friends (friendship needs both directions), so list rows
+-- and snapshot rows between them go, unconditionally (RV2-01: blocks delete both follows in one statement,
+-- so "is the reverse follow still there?" was already false and the clean-up was skipped). Lists hold
+-- friends only, so for non-friends this deletes nothing.
 create or replace function private.follows_deleted() returns trigger language plpgsql security definer set search_path = '' as $$
 declare a uuid := old.follower_id; b uuid := old.followed_id;
 begin
-  if exists (select 1 from app.follows f where f.follower_id = b and f.followed_id = a) then
-    delete from app.audience_list_members alm using app.audience_lists l
-      where alm.list_id = l.id and ((l.owner_id = a and alm.member_id = b) or (l.owner_id = b and alm.member_id = a));
-    delete from app.post_audience pa using app.posts p
-      where pa.post_id = p.id and ((p.author_id = a and pa.member_id = b) or (p.author_id = b and pa.member_id = a));
-  end if;
-  -- The unfollower's inbox drops that author's posts.
+  if private.bulk_mode() then return null; end if;
+  delete from app.audience_list_members alm using app.audience_lists l
+    where alm.list_id = l.id and ((l.owner_id = a and alm.member_id = b) or (l.owner_id = b and alm.member_id = a));
+  delete from app.post_audience pa using app.posts p
+    where pa.post_id = p.id and ((p.author_id = a and pa.member_id = b) or (p.author_id = b and pa.member_id = a));
   delete from app.feed_items fi where fi.member_id = a and fi.author_id = b;
   return null;
 end $$;
@@ -293,6 +325,7 @@ create trigger follows_deleted after delete on app.follows for each row execute 
 -- A new follow backfills the newest 20 posts of that author into the follower's inbox.
 create or replace function private.follows_inserted() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
+  if private.bulk_mode() then return null; end if;
   insert into app.feed_items (member_id, post_id, author_id, published_on, day_rank)
   select new.follower_id, p.id, p.author_id, p.published_on, p.day_rank
   from app.posts p where p.author_id = new.followed_id and p.status = 'live'
@@ -302,6 +335,7 @@ begin
 end $$;
 create trigger follows_inserted after insert on app.follows for each row execute function private.follows_inserted();
 
+-- Removing someone from a list, or deleting the list, ends their access to posts shared with it (FR-AUD-04).
 create or replace function private.list_member_removed() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   delete from app.post_audience pa where pa.source_list_id = old.list_id and pa.member_id = old.member_id;
@@ -327,8 +361,8 @@ begin
 end $$;
 create trigger post_audience_check before insert on app.post_audience for each row execute function private.post_audience_check();
 
--- Risky words on every text write (FR-POST-06, RV1-10): a new post is held; an edit to a live post
--- is parked in pending_body while the old text stays up.
+-- Risky words on every text write (FR-POST-06). A new post is held; an edit to a live post is parked in
+-- pending_body while the old text stays up. An edit a moderator approved passes (RV2-09).
 create or replace function private.risky(t text) returns boolean
 language sql stable security definer set search_path = '' as $$
   select t is not null and exists (
@@ -338,9 +372,10 @@ $$;
 
 create or replace function private.posts_text_check() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
+  if coalesce(current_setting('now.reviewed', true), '') = new.id::text then return new; end if;
   if tg_op = 'INSERT' then
     if private.risky(new.body) then
-      new.status := 'held';
+      new.status := 'held'; new.hold_reason := 'risky_words';
       insert into app.moderation_items (kind, post_id) values ('risky_words', new.id);
     end if;
   elsif new.body is distinct from old.body and private.risky(new.body) then
@@ -348,16 +383,32 @@ begin
       new.pending_body := new.body; new.body := old.body;
       insert into app.moderation_items (kind, post_id) values ('risky_edit', new.id);
     else
-      new.status := 'held';
+      new.status := 'held'; new.hold_reason := 'risky_words';
       insert into app.moderation_items (kind, post_id) values ('risky_words', new.id);
     end if;
   end if;
   return new;
 end $$;
-create trigger posts_text_check before insert or update of body on app.posts for each row execute function private.posts_text_check();
+create trigger posts_10_text_check before insert or update of body on app.posts for each row execute function private.posts_text_check();
+
+-- One publish path (RV2-08): a post becomes live only inside private.publish_post (or a bulk session).
+create or replace function private.posts_live_guard() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.status = 'live' and (tg_op = 'INSERT' or old.status is distinct from 'live')
+     and coalesce(current_setting('now.publishing', true), '') <> new.id::text
+     and not private.bulk_mode() then
+    raise exception 'posts go live only through the publish step';
+  end if;
+  if new.status = 'live' and (new.published_on is null or new.day_rank is null) then
+    new.published_on := coalesce(new.published_on, (now() at time zone 'Africa/Lagos')::date);
+    new.day_rank := coalesce(new.day_rank, (random() * 9e15)::bigint);
+  end if;
+  return new;
+end $$;
+create trigger posts_20_live_guard before insert or update of status on app.posts for each row execute function private.posts_live_guard();
 
 ---------------------------------------------------------------------------
--- Owner-mode operations (jobs, moderation)
+-- Owner-mode operations (jobs, moderation); in production staff reach them through admin_api
 ---------------------------------------------------------------------------
 create or replace function private.block(blocker uuid, target uuid) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -366,33 +417,85 @@ begin
   delete from app.follows where (follower_id = blocker and followed_id = target) or (follower_id = target and followed_id = blocker);
 end $$;
 
--- Publish due posts: Lagos date plus a random within-day rank (no clock in the order, RV1-04), then
--- fan out inbox rows to followers (the real system does this through a queue for big accounts).
+create or replace function private.unblock(blocker uuid, target uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from app.block_pairs where blocker_id = blocker and ((a_id = blocker and b_id = target) or (a_id = target and b_id = blocker));
+end $$;
+
+-- THE publish step (RV2-02, RV2-08): date, random rank, list snapshot from current friends, inbox fan-out
+-- to every follower (inbox rows are candidates only, RV2-20). Raises if the post can't be published.
+create or replace function private.publish_post(pid uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare p app.posts;
+begin
+  select * into p from app.posts where id = pid for update;
+  if p.id is null then raise exception 'no such post'; end if;
+  if p.status not in ('scheduled', 'held') then raise exception 'post is %', p.status; end if;
+  if p.audience = 'list' then
+    if p.list_id is null then raise exception 'list_deleted'; end if;
+    insert into app.post_audience (post_id, member_id, source_list_id)
+      select p.id, alm.member_id, p.list_id from app.audience_list_members alm
+      where alm.list_id = p.list_id and private.is_friend(p.author_id, alm.member_id)
+      on conflict do nothing;
+  elsif p.audience = 'picked' then
+    delete from app.post_audience pa where pa.post_id = p.id and not private.is_friend(p.author_id, pa.member_id);
+  end if;
+  perform set_config('now.publishing', p.id::text, true);
+  update app.posts set status = 'live', hold_reason = null,
+    published_on = (now() at time zone 'Africa/Lagos')::date,
+    day_rank = (random() * 9e15)::bigint
+  where id = p.id;
+  perform set_config('now.publishing', '', true);
+  insert into app.feed_items (member_id, post_id, author_id, published_on, day_rank)
+    select f.follower_id, p2.id, p2.author_id, p2.published_on, p2.day_rank
+    from app.posts p2 join app.follows f on f.followed_id = p2.author_id
+    where p2.id = p.id
+    on conflict do nothing;
+end $$;
+
+-- Publish one post, or hold it with the reason; never lets one post stop the others (RV2-02).
+create or replace function private.publish_or_hold(pid uuid) returns text
+language plpgsql security definer set search_path = '' as $$
+begin
+  begin
+    perform private.publish_post(pid);
+    return 'live';
+  exception when others then
+    update app.posts set status = 'held', hold_reason = sqlerrm where id = pid and status <> 'live';
+    insert into app.moderation_items (kind, post_id, note) values ('publish_failed', pid, sqlerrm);
+    return 'held: ' || sqlerrm;
+  end;
+end $$;
+
 create or replace function private.publish_due_posts() returns int
 language plpgsql security definer set search_path = '' as $$
-declare n int;
+declare r record; n int := 0;
 begin
-  with due as (
-    select id from app.posts where status = 'scheduled' and publish_at <= now()
-    order by publish_at for update skip locked
-  ), done as (
-    update app.posts p set status = 'live',
-      published_on = (now() at time zone 'Africa/Lagos')::date,
-      day_rank = (random() * 9e15)::bigint
-    from due where p.id = due.id
-    returning p.id, p.author_id, p.published_on, p.day_rank
-  ), fan as (
-    insert into app.feed_items (member_id, post_id, author_id, published_on, day_rank)
-    select f.follower_id, d.id, d.author_id, d.published_on, d.day_rank
-    from done d join app.follows f on f.followed_id = d.author_id
-    on conflict do nothing
-    returning 1
-  )
-  select count(*) into n from done;
+  for r in select id from app.posts where status = 'scheduled' and publish_at <= now() order by publish_at limit 500
+  loop
+    if private.publish_or_hold(r.id) = 'live' then n := n + 1; end if;
+  end loop;
   return n;
 end $$;
 
--- Totals from every audience (FR-PLC-04), live places only; public_pin needs a public post (FR-MAP-03).
+-- A moderator clears a held post: through the same publish step (EC-76).
+create or replace function private.clear_hold(pid uuid) returns text
+language sql security definer set search_path = '' as $$
+  select private.publish_or_hold(pid)
+$$;
+
+-- A moderator approves a held edit (RV2-09): the reviewed text goes live, logged.
+create or replace function private.approve_edit(pid uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform set_config('now.reviewed', pid::text, true);
+  update app.posts set body = pending_body, pending_body = null where id = pid and pending_body is not null;
+  perform set_config('now.reviewed', '', true);
+  insert into app.moderation_items (kind, post_id, note) values ('edit_approved', pid, 'approved by staff');
+end $$;
+
+-- Totals from every audience (FR-PLC-04) at live and closed places; pins only for live places.
 create or replace function private.refresh_place_stats() returns int
 language plpgsql security definer set search_path = '' as $$
 declare n int;
@@ -404,12 +507,12 @@ begin
          sum(case when p.verdict = 'worth_it' then w.weight else 0 end),
          sum(w.weight),
          percentile_disc(0.5) within group (order by p.price_bucket) filter (where p.price_bucket is not null),
-         bool_or(p.audience = 'public' and not m.is_private),
+         bool_or(p.audience = 'public' and not m.is_private and pl.status = 'live'),
          ((sum(case when p.verdict = 'worth_it' then w.weight else 0 end) + 1.8) / (sum(w.weight) + 3))
            * ln(1 + count(distinct p.author_id))
   from app.posts p
   join app.members m on m.id = p.author_id and m.status = 'active'
-  join app.places pl on pl.id = p.place_id and pl.status = 'live'
+  join app.places pl on pl.id = p.place_id and pl.status in ('live', 'closed')
   cross join lateral (select case when m.created_at > now() - interval '14 days' then 0.5 else 1.0 end as weight) w
   where p.status = 'live'
   group by p.place_id
@@ -417,10 +520,9 @@ begin
     worth_weighted = excluded.worth_weighted, rater_weight = excluded.rater_weight, price_median = excluded.price_median,
     public_pin = excluded.public_pin, score = excluded.score;
   get diagnostics n = row_count;
-  -- Places with no counted posts any more (all deleted, author gone private or banned, place not live).
   update app.place_stats s set public_pin = false, people_count = 0, raters = 0, worth_weighted = 0, rater_weight = 0
     where not exists (select 1 from app.posts p join app.members m on m.id = p.author_id and m.status = 'active'
-                      join app.places pl on pl.id = p.place_id and pl.status = 'live'
+                      join app.places pl on pl.id = p.place_id and pl.status in ('live', 'closed')
                       where p.place_id = s.place_id and p.status = 'live');
   return n;
 end $$;
@@ -435,8 +537,8 @@ create or replace function private.b64url_decode(t text) returns bytea language 
   select decode(translate(t, '-_', '+/') || repeat('=', (4 - length(t) % 4) % 4), 'base64')
 $$;
 
--- One rule for every photo (RV1-08): valid to the end of the next 30-minute window (30-60 minutes),
--- identical for every viewer in a window so caches work. Signs only after the visibility rule passes.
+-- One rule for every photo: valid to the end of the next 30-minute window (30-60 minutes), identical for
+-- every viewer in a window. Signs only after the visibility rule passes for the caller.
 create or replace function private.photo_url(pid uuid, photo uuid, size text) returns text
 language plpgsql stable security definer set search_path = '' as $$
 declare k record; e bigint;
@@ -478,25 +580,26 @@ begin
   return fields[1]::uuid;
 end $$;
 
--- Opaque cursors (RV1-04): AES-encrypted (date, rank) with a random pad; nothing readable by the client.
+-- Cursors (RV2-16): OpenPGP symmetric encryption (random session key and an integrity check), so a
+-- cursor reveals nothing and any change to it is detected.
 create or replace function private.cursor_encode(d date, r bigint) returns text
 language plpgsql stable security definer set search_path = '' as $$
 declare k bytea;
 begin
   select secret into k from private.secrets where name = 'cursor' and active order by key_id desc limit 1;
-  return private.b64url(public.encrypt(convert_to(d::text || '|' || r::text || '|' || gen_random_uuid(), 'UTF8'), k, 'aes'));
+  return private.b64url(public.pgp_sym_encrypt(d::text || '|' || r::text, encode(k, 'hex'), 'cipher-algo=aes256'));
 end $$;
 create or replace function private.cursor_decode(c text, out d date, out r bigint)
 language plpgsql stable security definer set search_path = '' as $$
 declare k bytea; parts text[];
 begin
   select secret into k from private.secrets where name = 'cursor' and active order by key_id desc limit 1;
-  parts := string_to_array(convert_from(public.decrypt(private.b64url_decode(c), k, 'aes'), 'UTF8'), '|');
+  parts := string_to_array(public.pgp_sym_decrypt(private.b64url_decode(c), encode(k, 'hex')), '|');
   d := parts[1]::date; r := parts[2]::bigint;
 end $$;
 
 ---------------------------------------------------------------------------
--- API functions (caller's permissions, so RLS applies)
+-- API functions
 ---------------------------------------------------------------------------
 -- Following feed: walk the member's inbox newest first; RLS on posts re-checks every candidate.
 create or replace function api.get_following_feed(cursor text default null, lim int default 20)
@@ -535,18 +638,20 @@ $$;
 create or replace function api.people_you_follow_went(pl uuid)
 returns table (author_id uuid, is_friend boolean)
 language sql stable security invoker set search_path = public as $$
-  select distinct p.author_id, private.is_friend(auth.uid(), p.author_id)
-  from app.posts p
-  join app.follows f on f.followed_id = p.author_id and f.follower_id = auth.uid()
-  where p.place_id = pl and p.status = 'live'
+  select f.followed_id, private.rls_friend_of_me(f.followed_id)
+  from app.follows f
+  where f.follower_id = auth.uid()
+    and exists (select 1 from app.posts p
+                where p.author_id = f.followed_id and p.place_id = pl and p.status = 'live')
   order by 2 desc
   limit 20
 $$;
 
--- Pins: shared by every viewer, so they carry no photo, no username, nothing attributable (RV1-09).
+-- Pins: the same for every viewer, so they carry nothing attributable; owner-mode with an explicit
+-- public-projection check when read, so a member going private drops their pin at once (RV2-18).
 create or replace function api.get_pins_tile(z int, x int, y int, lim int default 150)
 returns table (public_id text, lng double precision, lat double precision, category text, worth_pct int, people int, price smallint)
-language sql stable security invoker set search_path = public as $$
+language sql stable security definer set search_path = public as $$
   with b as (select ST_Transform(ST_TileEnvelope(z, x, y), 4326) as env)
   select pl.public_id, ST_X(pl.geom::geometry), ST_Y(pl.geom::geometry), pl.category,
          case when s.raters >= 3 then round(100 * s.worth_weighted / nullif(s.rater_weight, 0))::int end,
@@ -556,20 +661,27 @@ language sql stable security invoker set search_path = public as $$
   join app.places pl on pl.id = s.place_id and pl.status = 'live'
   cross join b
   where s.public_pin and pl.geom::geometry && b.env
+    and exists (select 1 from app.posts p
+                where p.place_id = pl.id and p.status = 'live' and p.audience = 'public'
+                  and private.member_public_active(p.author_id))
   order by s.score desc
-  limit least(lim, 300)
+  limit least(greatest(lim, 1), 300)
 $$;
 
--- Preview card photo: chosen per viewer at tap time under RLS (blocks, privacy, pending places apply).
+-- Preview photo: chosen per viewer at tap time under RLS; walks the index newest-first, stops early.
 create or replace function api.get_place_preview(pl uuid)
 returns table (best_post_id uuid, best_photo_url text)
 language sql stable security invoker set search_path = public as $$
-  select p.id, private.photo_url(p.id, ph.photo_id, 's')
-  from app.posts p
-  join app.post_photos ph on ph.post_id = p.id and ph.position = 1
-  where p.place_id = pl and p.status = 'live'
-  order by (p.audience = 'public') desc, p.published_on desc, p.day_rank desc
-  limit 1
+  with best as (
+    (select p.id from app.posts p where p.place_id = pl and p.status = 'live' and p.audience = 'public'
+      order by p.published_on desc, p.day_rank desc limit 1)
+    union all
+    (select p.id from app.posts p where p.place_id = pl and p.status = 'live'
+      order by p.published_on desc, p.day_rank desc limit 1)
+    limit 1
+  )
+  select b.id, private.photo_url(b.id, ph.photo_id, 's')
+  from best b join app.post_photos ph on ph.post_id = b.id and ph.position = 1
 $$;
 
 create or replace function api.search_with_filters(areas text[], categories text[], max_price smallint, keywords text, lim int default 20)
@@ -589,21 +701,26 @@ language sql stable security invoker set search_path = public as $$
   limit least(lim, 50)
 $$;
 
--- Follow with one pair lock per call (serialises a pair's follow-back so "now friends" fires once).
+-- Follow: owner-mode, identity only from auth.uid(), one pair lock per call. A block, an unknown member
+-- and an inactive member all give the same answer, so a blocked member can't tell (RV2-06).
 create or replace function api.follow(target uuid) returns text
-language plpgsql security invoker set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid();
 begin
+  if me is null then raise exception 'sign in first'; end if;
   perform pg_advisory_xact_lock(hashtextextended(least(me::text, target::text) || greatest(me::text, target::text), 0));
-  if private.blocked_between(me, target) then return 'not_allowed'; end if;
+  if target is null or target = me or not private.member_active(target) or private.blocked_between(me, target) then
+    return 'not_found';
+  end if;
   insert into app.follows (follower_id, followed_id) values (me, target) on conflict do nothing;
   if private.is_friend(me, target) then return 'now_friends'; end if;
   return 'following';
 end $$;
 
--- Grants: API roles may run the API, and the helpers their RLS policies and API functions call...
+-- Grants (AD-03): API roles run the API and the wrappers that decide for auth.uid() only. Helpers that
+-- take any member ID, jobs and moderation operations stay owner-only.
 grant execute on all functions in schema api to anon, authenticated;
-grant execute on all functions in schema private to anon, authenticated;
--- ...but never the job, moderation and signing-key operations.
-revoke execute on function private.block(uuid, uuid), private.publish_due_posts(), private.refresh_place_stats(),
-  private.upload_ticket(uuid, uuid) from anon, authenticated;
+grant execute on function private.rls_can_view(uuid, uuid, text, text, uuid), private.rls_friend_of_me(uuid),
+  private.photo_url(uuid, uuid, text), private.cursor_encode(date, bigint), private.cursor_decode(text),
+  private.b64url(bytea), private.b64url_decode(text)
+  to anon, authenticated;
