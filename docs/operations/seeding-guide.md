@@ -1,6 +1,6 @@
 # NOW seeding guide
 
-**Owner:** Isaac. **Status:** Draft v1 by Junior, 2026-10-14. The no-freebies rule is **proposed until both founders answer open question T4**; the area, budget and count wait for T2 and T3. **Change control:** Isaac, Tolu or Junior only, via an approved pull request ([document register](../document-register.md)).
+**Owner:** Isaac. **Status:** Draft v1 by Junior, 2026-10-14. The no-freebies rule is **proposed until both founders answer open question T4**; the area waits for T2; the budget and count are set by decision 0007. **Change control:** Isaac, Tolu or Junior only, via an approved pull request ([document register](../document-register.md)).
 
 How the NOW team visits places, takes photos and writes the posts that fill the map before the beta, so nobody opens an empty app.
 

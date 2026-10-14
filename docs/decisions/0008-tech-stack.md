@@ -24,7 +24,7 @@ The beta is a real app (0006), so the stack comes first. It must enforce who see
 - **Sign-in by Google, Apple and email code, no SMS in the beta: chosen** (E13). Phone sign-in later through Supabase's Send SMS hook and a Nigerian provider such as Termii.
 - **Email codes through Resend: chosen,** after the delivery checks below. Supabase's built-in email is not for real customers (the ShiftOS launch blocker).
 - **Public place pages on Cloudflare Pages: chosen** (free for commercial use). **Vercel's free plan: rejected** (not for commercial use).
-- **Share-in: Expo's share extension (`expo-sharing`, or `expo-share-intent`) and TikTok's official oEmbed endpoint: chosen,** after the spike below. Instagram: nothing is fetched; the member picks the place.
+- **Share-in: Expo's share extension (`expo-sharing`, or `expo-share-intent`) and TikTok's official oEmbed endpoint: chosen,** after the spike below. If TikTok's lookup does not resolve a short link (`vm.tiktok.com`) itself, the link is rejected and the member picks the place; our server never resolves the redirect (NFR-SEC-05). Instagram: nothing is fetched; the member picks the place.
 - **AI search on Claude Haiku 5.5: chosen,** behind the gate below. About 3,000 tokens in and 300 out per question is about $0.00045; 300 testers asking 3 a day is about $12–15 a month (estimate).
 
 ## Rules that come with it
@@ -32,7 +32,7 @@ The beta is a real app (0006), so the stack comes first. It must enforce who see
 - **AI search design.** In the beta it searches public posts only (NFR-AI-03). The model returns place and post IDs only; the server checks every ID against what was retrieved and shows names, prices, links and other facts from the database, never from the model's text (NFR-AI-04). The Anthropic key stays on the server.
 - **Map outage must not break discovery.** NOW's places and coordinates stay independent of the map provider; when tiles fail, the list view (FR-MAP-09) still works (NFR-REL-06).
 - **Separate environments.** Separate staging and production Supabase projects; production credentials never in test or development configuration; automated access-control tests written with each RLS rule (NFR-SEC-20, NFR-SEC-02).
-- **Data flows are documented.** OpenFreeMap (map tiles), Cloudflare (public pages) and Anthropic (AI search) are recorded in the data map with what each receives, and in legal items 12 and 24.
+- **Data flows are documented.** OpenFreeMap (map tiles), Cloudflare (public pages), Anthropic (AI search) and Resend (sign-in emails) are recorded in the data map with what each receives, and in legal items 12 and 24.
 - **Planning budget about $50 a month** with spending alerts on every paid service from day 1 (NFR-COST-02). Actual costs may differ.
 - **Minimum OS versions** are set at project setup from the chosen Expo SDK and MapLibre (MapLibre React Native needs Android 6.0 or later; the Expo SDK default may be higher), never from this record alone (NFR-COMP-03).
 
@@ -59,7 +59,7 @@ The beta is a real app (0006), so the stack comes first. It must enforce who see
 ## Cost and risk
 - About $50 a month planning budget, plus app store fees. Images may cost more than AI search: compress on the phone (NFR-PERF-03), small thumbnails, lazy loading, no autoplay.
 - OpenFreeMap has no SLA; the list view and Mapbox are the fallbacks.
-- Every map load sends the member's IP address and the area viewed to OpenFreeMap; public page views do the same to Cloudflare; AI questions and public posts go to Anthropic. All three are recorded in the data map.
+- Every map load sends the member's IP address and the area viewed to OpenFreeMap; public page views do the same to Cloudflare; AI questions and public posts go to Anthropic; members' email addresses and sign-in codes go to Resend. All four are recorded in the data map.
 - Lock-in: Supabase is Postgres underneath, so data and SQL can move. Risks: R-04 (access-control leaks), R-18 (dollar-billed services).
 
 ## Revisit when

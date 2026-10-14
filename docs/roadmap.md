@@ -15,7 +15,7 @@ Read this section first. It says what is happening now and what to do next. If s
   2. Both founders lock the beta pass marks (Junior's draft in the beta plan) (T14); Tolu decides the welcome screen (P13); sign-in decided 2026-10-14 (E13). Owner: Isaac, Tolu.
   3. Capacity and area (T1, T2); seed budget decided by 0007. Owner: Isaac, Tolu.
   4. Junior drafts the participant notice (legal item 1), the community rules and the interview script. Owner: Junior.
-- **Waiting on:** Tolu (stack), both founders (pass marks, T1–T4), Isaac (T9, T11).
+- **Waiting on:** Isaac (stack, decision 0008), both founders (pass marks, T1–T4), Isaac (T9, T11).
 - **Where things live:** requirements in [requirements/srs.md](requirements/srs.md) and risks in [requirements/risk-register.md](requirements/risk-register.md); decisions in [decisions/](decisions/); the beta in [validation/beta-plan.md](validation/beta-plan.md); product detail in [product/](product/); undecided questions in [open-questions.md](open-questions.md); legal items in the [legal action list](legal/legal-action-list.md); research in [research/](research/).
 
 ### Status key
@@ -50,7 +50,7 @@ Read this section first. It says what is happening now and what to do next. If s
 | Beta build | ⛔ | — | Blocked by the tech stack | Tolu | Track D below |
 | Place data (Overture extract) | ✅ | 2026-10-13 | Merge duplicates before seeding | Tolu | [data/](../data/) |
 | Open questions map | ✅ | 2026-10-14 | Answer and delete one by one | Everyone | [open-questions.md](open-questions.md) |
-| Requirements (SRS) | ✅ | 2026-10-14 | 108 functional, 58 non-functional; Tolu confirms the Proposed items with the stack | Tolu, Isaac | [requirements/srs.md](requirements/srs.md) |
+| Requirements (SRS) | ✅ | 2026-10-14 | 117 functional, 64 non-functional; Tolu confirms the Proposed items with the stack | Tolu, Isaac | [requirements/srs.md](requirements/srs.md) |
 | Risk register | ✅ | 2026-10-14 | 33 risks, 7 High; review weekly | Isaac | [requirements/risk-register.md](requirements/risk-register.md) |
 | Engineering and operations documents | 🔄 | 2026-10-14 | Drafts written (threat model, data model, CONTRIBUTING, analytics, tests, moderation, seeding, incidents, tester pack); premature ones wait for triggers | Isaac, Tolu | [document-register.md](document-register.md) |
 | Legal action list (34 items) | 🔄 | 2026-10-14 | Do the V items before the beta | Isaac | [legal/legal-action-list.md](legal/legal-action-list.md) |
@@ -64,7 +64,7 @@ Read this section first. It says what is happening now and what to do next. If s
 |---|---|---|
 | 1. Problem and customer | ✅ | Problem, customer and adults-only set |
 | 2. Market research | 🔄 | Desk research done; hands-on competitor checks open |
-| 3. Validation (private beta) | 🟡 | Beta accepted; pass marks, area and budget open; needs the build. **The critical gap** |
+| 3. Validation (private beta) | 🟡 | Beta accepted; pass marks and area open; budget decided (0007); needs the build. **The critical gap** |
 | 4. Business model and pricing | ⏸️ | Trust rule set; money deferred until users are proven |
 | 5. Place data | 🔄 | Overture extract done; duplicates open |
 | 6. Seeded content | ⬜ | Budget decided (0007); the no-freebies rule first (T4) |
@@ -154,7 +154,7 @@ The plan, measures and draft pass marks are in the [beta plan](validation/beta-p
 ### Stage 7. Product strategy
 
 - ✅ NOW as a social map ([0006](decisions/0006-now-as-a-social-map.md)); 0002–0004 accepted as amended.
-- ✅ 0001 and the tagline part of 0005, accepted by Tolu on 2026-10-14.
+- ✅ 0001 and 0005 (both parts), accepted by Tolu on 2026-10-14.
 
 ### Stage 8. MVP scope
 
@@ -189,7 +189,7 @@ The plan, measures and draft pass marks are in the [beta plan](validation/beta-p
 
 ### Stage 13. Legal and privacy
 
-- ⬜ V items (1–5) before the beta. Owner: Junior, Isaac.
+- ⬜ V items (1–5) before the beta, plus 12, 24 and 26 (hosting, vendors and share-in, from 0008 and FR-SHR-02). Owner: Junior, Isaac, Tolu.
 - ⬜ Book a lawyer before public launch; questions 3, 6 and 34 first. Owner: Isaac.
 - ⬜ L items (6–34) before public launch. Owner: as listed.
 

@@ -69,6 +69,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-AUTH-08 | Let a member log out of all devices. | Should | Beta | WT §5 | Accepted |
 | FR-AUTH-09 | Provide account recovery that survives a SIM swap. | Must | Beta | OQ E4 | Open |
 | FR-AUTH-10 | Require members to accept the community rules at sign-up. | Must | Beta | D0006 | Accepted |
+| FR-AUTH-11 | Provide account recovery that does not depend on a phone number (FR-AUTH-09 covers members who add one). | Must | Beta | D0008 condition 6, OQ E13 | Proposed |
 
 ### 3.2 Profiles (FR-PROF)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -114,7 +115,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-MAP-09 | Offer a list view of the same results. | Must | Beta | WT §2 | Accepted |
 | FR-MAP-10 | Never show a private account's posts as public pins. | Must | Beta | FF §3 | Accepted |
 | FR-MAP-11 | Hand off directions to Google Maps or Apple Maps. | Must | Beta | WT §2 | Accepted |
-| FR-MAP-12 | Show how many ratings a verdict rests on, and show "Not enough ratings yet" instead of a verdict when a place has fewer than 3. | Must | Beta | OQ E13 | Accepted |
+| FR-MAP-12 | Show how many people a verdict rests on, and show "Not enough ratings yet" instead of a verdict until at least 3 different people have rated the place (matches 0003 and FR-PLC-04). | Must | Beta | OQ E13 | Accepted |
 
 ### 3.5 Places (FR-PLC)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -234,6 +235,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-VEN-03 | Sell a clearly labelled Promoted pin or card that still shows the place's real rating. | Should | Later | D0002 | Deferred |
 | FR-VEN-04 | Never let a venue remove posts or buy ratings. | Must | Later | D0002 | Accepted |
 | FR-VEN-05 | Never show venues members' phone numbers or real identities. | Must | Later | D0004 R1 | Accepted |
+| FR-VEN-06 | Block ratings of a venue from any account linked to that venue's claimed page (owner or staff). Replaces 0003's phone-number version of this rule. | Must | Later | D0003, OQ E13 | Accepted |
 
 ## 4. Non-functional requirements
 
@@ -275,7 +277,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-SEC-11 | Uploaded images are checked for type and size and re-encoded on the server before anyone sees them. | Must | Beta | Junior | Proposed |
 | NFR-SEC-12 | Sign-in never reveals whether an email or phone number already has an account. | Should | Beta | Junior | Proposed |
 | NFR-SEC-13 | Session tokens are short-lived and stored in the phone's secure storage (Android Keystore, iOS Keychain). | Must | Beta | Junior | Proposed |
-| NFR-SEC-14 | Sign-in codes are protected against code guessing and SMS pumping (limits per number, device and network; attempt limits). | Must | Beta | Threat model T-12 | Proposed |
+| NFR-SEC-14 | Sign-in codes are protected against code guessing and code-sending abuse: email-code floods in the beta, SMS pumping once phone codes exist (limits per email address or number, device and network; attempt limits). | Must | Beta | Threat model T-12 | Proposed |
 | NFR-SEC-15 | AI search filters posts by the asker's permissions before the AI model receives anything, and treats post text as data, never as instructions. | Must | Beta | Threat model T-06, T-07 | Proposed |
 | NFR-SEC-16 | Post, member and photo IDs exposed to the app are unguessable. | Must | Beta | Threat model T-01 | Proposed |
 | NFR-SEC-17 | Moderators see only reported or held items; looking up a member's real identity is limited to the founders and logged. | Must | Beta | Threat model T-21 | Proposed |
@@ -369,6 +371,8 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 - **Proposed targets** in section 4: Tolu confirms or changes them once the stack is chosen.
 
 ## 7. Change log
+- 2026-10-14, Junior for Isaac (consistency review of Tolu's branch): added FR-AUTH-11 (recovery without a phone, proposed); FR-MAP-12 now counts people, not ratings; NFR-SEC-14 covers email-code abuse. Now 117 functional and 64 non-functional requirements.
+- 2026-10-14, Junior for Isaac (review of Tolu's branch): added FR-VEN-06 (accounts linked to a venue's claimed page can't rate it), which replaces 0003's phone-based rule now that phone is optional. Now 116 functional and 64 non-functional requirements.
 - 2026-10-14, Junior for Tolu: decision 0008 (tech stack, proposed): added NFR-REL-06, NFR-SEC-20, NFR-AI-03 to 05; NFR-COMP-03 reworded (still Open). NFR-AI-03 narrows FR-SRCH-02 for the beta without changing it. Now 115 functional and 64 non-functional requirements.
 - 2026-10-14, Junior for Tolu: sign-in decided (OQ E13; FR-AUTH-03 to 06 accepted); 0007 accepted (FR-POST-15, FR-TEAM-03 accepted); rating integrity without a required phone: added FR-POST-16 to 18, FR-MAP-12, FR-MOD-08, NFR-PRIV-09. Now 115 functional and 59 non-functional requirements.
 - 2026-10-14, Junior for Isaac: added FR-POST-15 (past visits) and FR-TEAM-03 (founding posters excluded from measures) from decision 0007 (proposed). Now 110 functional and 58 non-functional requirements.

@@ -17,6 +17,7 @@ The queue of NOW questions not yet decided, mapped on 2026-10-13 and updated on 
 - **T13. Who decides continue, change or kill at the end, and when?** Name the meeting date; both founders sign the result. Owner: Isaac, Tolu.
 - **T14. Lock the beta pass marks.** Junior's draft is in the [beta plan](validation/beta-plan.md). Frozen once the beta starts. Owner: Isaac, Tolu. Blocks: day 1.
 - **T15. The start date.** Set once Tolu can give a build-ready date. Owner: Isaac.
+- **T17. Founding posters and friend groups vs the fake-rating checks.** (1) When an account turns 14 days old, do its earlier half-weight ratings count in full? 0007's T16 answer assumes yes; FR-POST-12 doesn't say. (2) Recruited friend groups and founding posters look like a coordinated burst (new accounts, created close together, same network, one area; FR-POST-17). Moderators check this first (moderation playbook), but should the rule itself treat known tester groups differently, without a code exemption? Owner: Tolu. Blocks: the rating code.
 
 ## 2. Product
 

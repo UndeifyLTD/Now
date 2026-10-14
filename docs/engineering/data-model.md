@@ -53,6 +53,7 @@ Location from the phone is used to centre the map and fetch nearby places. It is
 | Sent to OpenFreeMap (map tiles, D0008) | Showing the map: the member's IP address and the map area viewed, sent by the phone with each tile request; no account data | Legitimate interests | OpenFreeMap's own policy (check, legal item 24) |
 | Sent to Cloudflare (public place pages, D0008) | Serving share pages: the viewer's IP address and the page viewed; no account data | Legitimate interests | Cloudflare's own policy (check, legal item 24) |
 | Sent to Anthropic (AI search, D0008) | Answering a member's question: the question text and the public posts retrieved for it, with no member identity | Contract | Anthropic's API retention (check, legal item 24) |
+| Sent to Resend (sign-in emails, D0008) | Sending email sign-in codes: the member's email address and the one-time code | Contract | Resend's own policy (check, legal item 24) |
 
 ## 3. Open points
 - Where the data is hosted, and the transfer basis if outside Nigeria (legal item 12, OQ E1). Proposed: Supabase London (D0008), provisional.

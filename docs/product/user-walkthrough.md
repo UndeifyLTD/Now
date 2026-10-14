@@ -7,7 +7,7 @@
 
 ## 2. First open, no account
 1. **Welcome screen.** One screen: "See where people actually go: real photos, real prices, honest verdicts." Two buttons: **Explore** and **Sign up / Log in**. **(Junior's proposal: one screen, no slideshow. Open: Tolu decides.)**
-2. **Location.** The app explains first ("We use your location only to show spots near you. Nobody else ever sees it.") and then the phone asks. If the user says no, they pick an area by hand (Lekki, VI, Yaba, Ikeja, Abuja…). Location is never required.
+2. **Location.** The app explains first ("We use your location only to show spots near you. No other member ever sees it." The map service sees the area being viewed, as with any map; see the data map.) and then the phone asks. If the user says no, they pick an area by hand (Lekki, VI, Yaba, Ikeja, Abuja…). Location is never required.
 3. **The map (home).**
    - Public pins around the user. Zoomed out, only the most popular show (worth-it rate, posts and saves over the last 90 days); zooming in shows more. Nearby pins group into a bubble ("12 spots") until you zoom in.
    - Each pin: a category icon and one line, for example "₦15–25k · 8 of 10 worth it". The price only shows once at least 3 people have given one.

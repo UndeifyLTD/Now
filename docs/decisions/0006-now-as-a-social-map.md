@@ -91,7 +91,7 @@ A venue claims its page, replies once per post, and reports factual errors or fa
 ## Kept from earlier decisions
 - The trust rule (0002), for when visibility sales start.
 - Price per head, Worth it / Mid / No, practical tags, outing spots and the "Free or cheap" chip (0002, 0003).
-- Anti-gaming: one rating per place per 30 days, new accounts count half, price as buckets, coordinated rating bursts held for review and kept out of totals, no verdict under 3 ratings, extra checks for suspicious accounts, no receipts from users (0003; FR-POST-11 to 13 and 16 to 18, FR-MAP-12, FR-MOD-08). Phone verification is optional. Rating integrity relies on new-account weighting, per-account rating limits, coordinated-activity detection and review of suspicious rating bursts. These controls reduce abuse risk but do not eliminate it.
+- Anti-gaming: one rating per place per 30 days, new accounts count half, price as buckets, coordinated rating bursts held for review and kept out of totals, no verdict until 3 people have rated, extra checks for suspicious accounts, no receipts from users (0003; FR-POST-11 to 13 and 16 to 18, FR-MAP-12, FR-MOD-08); accounts linked to a venue's claimed page can't rate it once venue claims ship (FR-VEN-06, later). Phone is optional; see row 20.
 - Honesty labels on team-seeded places ("NOW team · visited [date]") and no percentages until 3 people have rated (0003).
 - No live location in the first release, no home pins, date never time, 18+ at launch (0002, 0006).
 - Groups, voting and chat out of the first release; a plain Share link stays (0003, Isaac's changes).
@@ -102,8 +102,8 @@ A venue claims its page, replies once per post, and reports factual errors or fa
 - **Deferred:** live location (later, if built: off by default, friends you pick, automatic expiry, a visible indicator, never public, never to venues, adults only), chat and direct messages, groups and voting, events, tickets and bookings, money from venues.
 - **Ruled out:** public ranks and streaks, autoplay video, a WhatsApp Business API bot, receipts from users.
 
-## The test: a private beta (proposed)
-The full proposal is in `docs/validation/beta-plan.md`. It replaces the WhatsApp concierge test only if Isaac agrees, because he locked that test's pass marks.
+## The test: a private beta (accepted)
+The full plan is in `docs/validation/beta-plan.md`. Isaac accepted it on 2026-10-14, so it replaces the WhatsApp concierge test; its pass marks are still to lock (T14).
 
 ## Open inside this decision
 1. **Beta pass marks:** drafted by Junior, to be locked by both founders before day 1.

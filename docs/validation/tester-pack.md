@@ -25,6 +25,8 @@ Undeify Ltd runs this test of NOW. Please read this before you join.
   - your follows, saves and "Been here" taps
   - anonymous usage counts (for example, how often you open the app)
   - your interview answers, if you take part in one
+  - your internet address and device ID, used only to catch fake ratings, and deleted after a set time
+- **Who else receives some data:** the map service (OpenFreeMap) sees your internet address and the map area you view; Cloudflare serves shared place pages; Resend sends sign-in emails; Anthropic answers AI search questions using public posts, without your identity.
 - **What we don't collect:**
   - your live location; the app uses your location only to centre the map and doesn't store it
   - the hidden location data inside your photos, which the app removes

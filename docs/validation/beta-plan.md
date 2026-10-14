@@ -1,4 +1,4 @@
-# NOW private beta plan (proposed)
+# NOW private beta plan (accepted; pass marks still to lock)
 
 **Status:** Accepted on 2026-10-14 (proposed by Tolu with decision 0006, accepted by Isaac). Replaces `test-plan.md`. **The pass marks below are still Junior's draft;** both founders lock them before day 1 (open question T14), and they are frozen once the beta starts.
 
