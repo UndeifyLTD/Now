@@ -5,7 +5,7 @@ The queue of NOW questions not yet decided, mapped on 2026-10-13 and updated on 
 **Answered and removed:**
 - 2026-10-13: T6, T7 (no groups or voting, 0003), T12 (venue interviews; then money deferred, 0006), P1 (rating in two steps, 0003), P11 (share-in, cheap version, 0006), B4, B5 (0005).
 - 2026-10-14 (0006 accepted): T5 (adults only), T8 (no WhatsApp concierge test any more), T10 (the beta build replaces the prototype), P2 (keep the buckets), P3 (follow; friends = both follow each other), P4 (contacts only if the user chooses), P5 (no events), P8 (Android and iOS), P9 (English), P10 (faces not hidden), B6 (NOW first, Lingora on hold). B1–B3 moved to "Later".
-- 2026-10-14 (Tolu): T3 (0007 accepted), T16 (founding posters join 14 days before the beta, so no exemption from new-account half weight; 0007), E13 (Google, Apple or email one-time code, phone optional; 0006 row 20), T17 (earlier half-weight ratings count in full once the account passes, FR-POST-12; rating-burst detection flags rather than holds in the private beta, hold mode before public launch, FR-POST-17; invite groups recorded for moderators, FR-TEAM-04).
+- 2026-10-14 (Tolu): T3 (0007 accepted), T16 (founding posters join 14 days before the beta, so no exemption from new-account half weight; 0007), E13 (Google, Apple or email one-time code, phone optional; 0006 row 20), T17 (earlier half-weight ratings count in full once the account passes, FR-POST-12; rating-burst detection flags rather than holds in the private beta, hold mode before public launch, FR-POST-17; invite groups recorded for moderators, FR-TEAM-04), P13 (one welcome screen, no slideshow; FR-AUTH-12).
 
 ## 1. Before the beta starts
 
@@ -22,7 +22,6 @@ The queue of NOW questions not yet decided, mapped on 2026-10-13 and updated on 
 
 - **P6. Team and tastemaker posts.** Beyond the "NOW team" label: will there be ambassadors or tastemakers, are they paid, and what are their rules under the trust rule? Owner: Isaac.
 - **P12. Do we use Lingora's review loop for NOW decisions** (at least three independent edge-case passes before a decision is locked)? Owner: Isaac.
-- **P13. The welcome screen.** Junior proposes one screen, no slideshow ("See where people actually go", Explore or Sign up). Isaac accepted Junior's other proposals on 2026-10-14 and left this one to Tolu. Owner: Tolu.
 - **P14. Can people follow venues?** Venues don't have accounts until money starts (0006). Decide whether a venue gets a followable profile later. Owner: Isaac, Tolu.
 
 ## 3. Platform and engineering (before the beta)
