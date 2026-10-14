@@ -147,7 +147,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-POST-10 | Offer an optional "better or worse than [another place you called worth it]?" step that builds the member's private ranked list. | Could | Beta | D0003 change 3 | Accepted |
 | FR-POST-11 | Allow one rating per account per place every 30 days. | Must | Beta | D0003 anti-gaming | Accepted |
 | FR-POST-12 | Count a new account's ratings at half weight until it is 14 days old and has rated 3 different places. Once the account meets both conditions, all its ratings count in full, including earlier ones; the weight follows the account's current standing. Held or removed ratings never count. | Must | Beta | D0003 anti-gaming, OQ T17 | Accepted |
-| FR-POST-13 | Hold for review more than 5 ratings on one place within 24 hours from accounts under 14 days old. | Must | Beta | D0003 anti-gaming | Accepted |
+| FR-POST-13 | Use the same global mode as FR-POST-17: during the private beta, flag for review within a day more than 5 ratings on one place within 24 hours from accounts under 14 days old, while keeping them visible and in totals; before public launch, hold them out of totals until a moderator clears them. | Must | Beta | D0003 anti-gaming, EC-78 | Accepted |
 | FR-POST-14 | Accept no receipt uploads. | Won't | — | D0003 | Accepted |
 | FR-POST-15 | Allow posts about past visits from the last 3 months, showing "visited [month]" instead of the posting date. | Must | Beta | D0007 | Accepted |
 | FR-POST-16 | Keep ratings held for review out of every displayed total, verdict and ranking until a moderator clears them. | Must | Beta | OQ E13 | Accepted |
@@ -372,6 +372,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 - **Proposed targets** in section 4: Tolu confirms or changes them once the stack is chosen.
 
 ## 7. Change log
+- 2026-10-14, Tolu (EC-78): FR-POST-13 joins FR-POST-17 in flag mode during the private beta; flagged ratings stay in totals, and hold mode starts before public launch. Requirement counts unchanged: 119 functional and 64 non-functional.
 - 2026-10-14, Junior for Tolu: P13 decided; added FR-AUTH-12 (one welcome screen, no slideshow, line without unprovable claims). Now 119 functional and 64 non-functional requirements.
 - 2026-10-14, Junior for Tolu (T17): FR-POST-12 clarified (earlier ratings count in full once the account passes); **FR-POST-17 amended** (flag mode in the private beta, hold mode before public launch); added FR-TEAM-04 (beta invite group, moderators only). Now 118 functional and 64 non-functional requirements.
 - 2026-10-14, Junior for Isaac (consistency review of Tolu's branch): added FR-AUTH-11 (recovery without a phone, proposed); FR-MAP-12 now counts people, not ratings; NFR-SEC-14 covers email-code abuse. Now 117 functional and 64 non-functional requirements.

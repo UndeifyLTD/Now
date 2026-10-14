@@ -17,7 +17,7 @@ The concierge test checks Isaac's model: the team sends honest picks and we meas
 ## Running it: 4 weeks
 - Everyone uses the app as they like. The team keeps seeding new places weekly.
 - No prompts to post beyond the app's own notifications, so the numbers mean something.
-- The team checks reports and held posts every day and records the time it takes.
+- The team checks reports, held posts and flagged rating bursts every day and records review time. Flagged beta ratings stay visible and in totals while under review (FR-POST-13, FR-POST-17, EC-78).
 
 ## Measures and draft pass marks (Junior's draft, not locked)
 

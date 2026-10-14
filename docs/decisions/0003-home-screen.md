@@ -111,7 +111,7 @@ Top to bottom:
 - One rating per account, per spot, per 30 days.
 - A new account's ratings count half until it has rated 3+ different spots and is 14+ days old.
 - Price is tapped as a bucket (under ₦10k, ₦10–20k, ₦20–35k, ₦35k+), never typed. The median bucket is shown, so one fake "₦3k" does nothing.
-- More than 5 ratings on one spot within 24 hours from young accounts are held for review.
+- More than 5 ratings on one spot within 24 hours from young accounts are flagged for review during the private beta and remain visible and in totals; before public launch, hold them out of totals until a moderator clears them (EC-78).
 - Saving or sending a spot before visiting adds weight, but is not required.
 - No receipt uploads in v1. Receipts carry names, card digits and phone numbers, which is a liability under the Nigeria Data Protection Act. Revisit if fraud actually shows up.
 - The thresholds (3 spots, 14 days, 5 ratings in 24 hours) are guesses to tune on live data.
