@@ -1,6 +1,6 @@
 # NOW moderation playbook
 
-**Owner:** Isaac. **Status:** Draft v1 by Junior, 2026-10-14. Response times and the strike policy are **proposals** to confirm (open question O1). Legal points marked "lawyer" wait for the lawyer. **Change control:** Isaac, Tolu or Junior only, via an approved pull request ([document register](../document-register.md)).
+**Owner:** Isaac. **Status:** Draft v1 by Junior, 2026-10-14. Response times and the strike policy are **proposals** to confirm (open question O1), except the accepted requirement to review flagged FR-POST-13 and FR-POST-17 rating bursts within 24 hours. Legal points marked "lawyer" wait for the lawyer. **Change control:** Isaac, Tolu or Junior only, via an approved pull request ([document register](../document-register.md)).
 
 How the team decides what stays, what goes, and how fast. Members agree to the community rules in the [tester pack](../validation/tester-pack.md) (later, in the app).
 
@@ -25,7 +25,7 @@ How the team decides what stays, what goes, and how fast. Members agree to the c
 | Other reports | Within 24 hours |
 | Under-18 reports | Within 24 hours |
 | New member-added places | Within 48 hours |
-| Suspicious rating bursts | Within 24 hours in the private beta, because flagged ratings stay visible (FR-POST-17, T17); within 48 hours once hold mode is on |
+| Suspicious rating bursts | Within 24 hours in the private beta, because FR-POST-13 and FR-POST-17 ratings stay visible and in totals while flagged (T17, EC-78); within 48 hours once hold mode is on |
 
 ## 4. Decisions by type
 
@@ -44,7 +44,7 @@ How the team decides what stays, what goes, and how fast. Members agree to the c
 | Impersonating the NOW team or another person | Ban |
 | Member reported as under 18 | Ask for confirmation of age; remove the account on evidence (FR-MOD-07) |
 | A member-added place that is a home, or not a real public place | Reject |
-| A coordinated burst of ratings on one place: several signals together, accounts of any age (FR-POST-17) | Hold the ratings and keep them out of totals (FR-POST-16); check the accounts; restrict rating or ask for an extra check (FR-MOD-08); remove fakes and ban. In the private beta, ratings stay visible while under review (flag mode, FR-POST-17); first check the invite group (FR-TEAM-04): one recruited friend group or founding posters (0007) |
+| A rating burst on one place: more than 5 ratings in 24 hours from accounts under 14 days old (FR-POST-13), or several coordinated signals from accounts of any age (FR-POST-17) | During the private beta, flag for review within 24 hours and leave ratings visible and in totals (T17, EC-78); before public launch, hold ratings out of totals until cleared (FR-POST-16). Check the accounts; restrict rating or ask for an extra check (FR-MOD-08); remove fakes and ban. First check the invite group (FR-TEAM-04): one recruited friend group or founding posters (0007) |
 
 ## 5. Strikes (proposed)
 - **First strike:** content removed and a warning that explains the rule.

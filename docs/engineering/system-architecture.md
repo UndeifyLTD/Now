@@ -478,8 +478,8 @@ Section 4.9.
 ### F-17 Rating and ranking integrity (FR-POST-11 to 13, 16 to 18; FR-MOD-08; FR-MAP-04)
 - **One weighting function for every signal** (pass 1, RV1-18): ratings, saves, likes and "Been here" from accounts under 14 days old (or with fewer than 3 places rated) count half; one count per account per place; held signals count nothing. It feeds totals, pin ranking, Near you and the "This weekend" strip (open question E12 decides the exact numbers).
 - Weights are worked out at each refresh, so an account that turns 14 days old and has rated 3 places counts fully, earlier ratings included, at the next hourly refresh everywhere (FR-POST-12 as clarified by Tolu for T17; EC-10).
-- **Bursts:** more than 5 ratings on one place in 24 hours from young accounts are held (FR-POST-13). The multi-signal check (account ages, created close together, shared device or network hashes, shared invite group) acts only when at least two signals agree (FR-POST-17), and also covers saves, likes and "Been here".
-- **Flag mode in the private beta** (decided by Tolu, T17): FR-POST-17 bursts go to the moderation queue for review within a day but stay in totals; hold mode (FR-POST-16) is switched on before public launch. The mode is one global setting in `app_config`, changed only by a founder through a logged staff function, never per account. Whether FR-POST-13's young-account hold also flags in the beta is open (EC-78).
+- **Bursts:** more than 5 ratings on one place in 24 hours from young accounts use the global mode: flagged for review in the private beta, held out of totals before public launch (FR-POST-13, EC-78). The multi-signal check (account ages, created close together, shared device or network hashes, shared invite group) acts only when at least two signals agree (FR-POST-17), and also covers saves, likes and "Been here".
+- **Flag mode in the private beta** (decided by Tolu, T17 and EC-78): FR-POST-17 coordinated bursts and FR-POST-13 young-account bursts go to the moderation queue for review within a day but stay in totals; hold mode (FR-POST-16) is switched on before public launch. The mode is one global setting in `app_config`, changed only by a founder through a logged staff function, never per account.
 - **A rating counts only while its source exists** (pass 1): deleting the post takes its rating out of totals, but the 30-day clock still runs (founders, EC-09). One active rating per member per place, enforced by a partial unique index.
 - Moderators see a burst with each tester's beta invite group (FR-TEAM-04: visible to moderators only, never an exemption), so recruited friend groups are cleared quickly (EC-11). Carrier NAT makes the network signal weak (EC-12).
 
@@ -745,7 +745,7 @@ No over-the-air updates in production removes the per-user EAS Update charge.
 - EC-06 accept or round the "been" count (accept in the beta).
 - EC-08 a repeat post within 30 days shows the locked earlier verdict (yes).
 - EC-09 deleting a post removes its rating from totals (yes).
-- EC-78 (Tolu) whether FR-POST-13's young-account hold also runs in flag mode during the beta (the design supports either).
+- EC-78 (Tolu; decided 2026-10-14): FR-POST-13 uses flag mode during the private beta and hold mode before public launch.
 - EC-14 "posted near you" by home area (yes).
 - EC-18 posts appear 60–105 minutes after posting, ordered by day then at random (yes).
 - EC-21 photo links valid 30–60 minutes, and whether to build a revoked list (no list in the beta).
@@ -866,7 +866,7 @@ Status: **Resolved** (the design handles it; tested where marked ✓), **Founder
 | EC-75 | Ranking | Fake accounts buy visibility with saves, likes and "Been here" | One weighting function for every signal; bursts checked on all of them | Founders (E12) |
 | EC-76 | Posting | A post goes live outside the publish job (a moderator clears a hold) without its date, rank, snapshot, inbox rows or notifications | One publish function for the job and for moderators; a trigger refuses any other way of making a post live ✓ (pass 2: the first fix only filled in the date, so the check could never fail) | Resolved |
 | EC-77 | Speed | The single visibility rule is costly per row, so queries that check every row get slow (map tiles were 20 times slower with a function-based place rule) | Simple rules written inline; queries walk an index newest-first and stop early; rule cost tested at launch scale ✓ | Resolved |
-| EC-78 | Docs | T17 put FR-POST-17 in flag mode for the beta, but FR-POST-13 still holds young-account bursts, which is exactly what recruited friend groups look like | Tolu decides whether FR-POST-13 also flags in the beta; the design supports either with the same global setting | Founders (Tolu) |
+| EC-78 | Docs | T17 put FR-POST-17 in flag mode for the beta, but FR-POST-13 still holds young-account bursts, which is exactly what recruited friend groups look like | FR-POST-13 also uses flag mode during the beta and hold mode before public launch, with the same global setting | Resolved |
 | EC-79 | Security | Anyone posts to the `send-email` hook and makes it send NOW-branded phishing | Signed-webhook check; links only from our own site address | Resolved |
 | EC-80 | Privacy | The tester-list check answers differently for testers, revealing who uses NOW | Same answer for every address; non-testers just get no email | Resolved |
 | EC-81 | Data | Posts vanish when their place closes or is merged | Closed places stay visible without a pin ✓; merges move posts and keep old links working | Resolved |
