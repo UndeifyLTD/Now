@@ -1,5 +1,7 @@
 # 0006: NOW as a social map
 
+> **Proposed amendment:** decision [0009](0009-phone-sign-in.md) (Tolu, 2026-10-15, waiting for Isaac) would replace row 20 and the sign-up step with phone number and SMS code only in the beta. Guests still browse and open shared links without an account. Until Isaac accepts, this record stands.
+
 **Status:** Accepted. Proposed by Tolu on 2026-10-13 (late evening, on Isaac's laptop, worked through with Junior); accepted by Isaac on 2026-10-14, including the company priority change. Where it conflicts with 0002, 0003, 0004 or the concierge test plan, this record wins. Detail: [user walkthrough](../product/user-walkthrough.md), [following and friends](../product/following-and-friends.md).
 
 ## Decision in one paragraph

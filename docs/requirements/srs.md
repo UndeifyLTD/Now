@@ -71,6 +71,13 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-AUTH-10 | Require members to accept the community rules at sign-up. | Must | Beta | D0006 | Accepted |
 | FR-AUTH-11 | Provide account recovery that does not depend on a phone number (FR-AUTH-09 covers members who add one). | Must | Beta | D0008 condition 6, OQ E13 | Proposed |
 | FR-AUTH-12 | Show one welcome screen on first open, no slideshow: "See where people actually go: their photos, what they spent, and whether it was worth it." with Explore (straight to the map as a guest) and Sign up / Log in. | Must | Beta | WT §2, OQ P13 | Accepted |
+| FR-AUTH-13 | In the beta, sign up and log in with a phone number and a one-time SMS code only: no password and no Google, Apple or email sign-in. The phone step appears only when a guest tries an action that needs an account (FR-AUTH-02); browsing and opening shared links never need one (FR-AUTH-01). | Must | Beta | D0009 | Proposed |
+| FR-AUTH-14 | Accept only Nigerian (+234) phone numbers in the beta, with +234 preset; other countries after the beta. | Must | Beta | D0009 | Proposed |
+| FR-AUTH-15 | Never show a member's phone number to other members, guests or venues; disclose it only under NFR-PRIV-04. | Must | Beta | D0009 | Proposed |
+| FR-AUTH-16 | Sign-up order: a short explanation, "Continue with phone", phone number, SMS code, confirm 18 or over (FR-AUTH-07), accept the community rules (FR-AUTH-10), username and display name (photo and bio optional), then complete the original action. | Must | Beta | D0009 | Proposed |
+| FR-AUTH-17 | When a code doesn't arrive: allow a resend after a cooldown, then offer a fallback channel (WhatsApp or voice code, OQ E3), with a clear message; the person can keep browsing as a guest. | Must | Beta | D0009 | Proposed |
+| FR-AUTH-18 | Tell the member about every sign-in from a new device, and ask for a fresh code before changing the phone number or deleting the account. | Must | Beta | D0009, OQ E4 | Proposed |
+| FR-AUTH-19 | Let a member who loses or changes their number recover the account through an optional verified recovery email or a founder-run, logged support check; never give an account to a number's new holder on the code alone (OQ E14). | Must | Beta | D0009, OQ E4, OQ E14 | Proposed |
 
 ### 3.2 Profiles (FR-PROF)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -262,6 +269,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-REL-04 | Errors, crashes and downtime are monitored, with an alert to the founders. | Must | Beta | Junior | Proposed |
 | NFR-REL-05 | Saved places and recently viewed places stay readable offline. | Could | Launch | Junior | Proposed |
 | NFR-REL-06 | When map tiles fail to load, discovery still works through the list view and search; places and coordinates never depend on the map provider. | Must | Beta | D0008 | Proposed |
+| NFR-REL-07 | Before the beta, SMS sign-in codes are tested on MTN, Airtel, Glo and 9mobile, including DND numbers; results are recorded and meet the pass mark the founders set. | Must | Beta | D0009 | Proposed |
 
 ### 4.3 Security (NFR-SEC)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -286,6 +294,8 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-SEC-18 | Push notifications carry minimal content; the app fetches details only after a permission check. | Must | Beta | Threat model T-23 | Proposed |
 | NFR-SEC-19 | Limits against bulk copying: rate limits, no bulk endpoints, capped page sizes. | Should | Beta | Threat model T-20 | Proposed |
 | NFR-SEC-20 | Staging and production are separate Supabase projects; production credentials never appear in test or development configuration; access-control tests are written with each database permission rule. | Must | Beta | D0008 | Proposed |
+| NFR-SEC-21 | SMS sign-in codes: +234 numbers only in the beta; limits per number, device, network and IP; a resend cooldown; attempt limits and short code expiry; a monthly SMS spending cap with an alert (NFR-COST-02). Exact values are set in the technical design. | Must | Beta | D0009, threat model T-12 | Proposed |
+| NFR-SEC-22 | Automated tests cover guest access (public data only), every action that needs an account, ownership of a member's own data, and account enumeration at sign-in. | Must | Beta | D0009 | Proposed |
 
 ### 4.4 Privacy (NFR-PRIV)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -367,11 +377,13 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 
 ## 6. Open items affecting requirements
 - **Retention of abuse-detection signals** (NFR-PRIV-09): both founders set it in the data map before the beta.
+- **Phone sign-in** (FR-AUTH-13 to 19, NFR-SEC-21, NFR-SEC-22, NFR-REL-07): proposed in decision 0009, waiting for Isaac. If accepted, FR-AUTH-03, 05 and 06 move to Later as alternative sign-in methods, FR-AUTH-04 applies only if Google sign-in is added, and FR-AUTH-11 is replaced by FR-AUTH-19.
 - **SIM-swap-proof recovery** (FR-AUTH-09): OQ E4.
 - **Minimum OS versions** (NFR-COMP-03): at project setup, D0008.
 - **Proposed targets** in section 4: Tolu confirms or changes them once the stack is chosen.
 
 ## 7. Change log
+- 2026-10-15, Junior for Tolu: decision 0009 (phone and SMS code sign-in for the beta, proposed; amends 0006 row 20): added FR-AUTH-13 to 19, NFR-REL-07, NFR-SEC-21, NFR-SEC-22, all Proposed. Accepted FR-AUTH-03 to 06 and 11 are unchanged until Isaac decides. Now 126 functional and 67 non-functional requirements.
 - 2026-10-14, Tolu (EC-78): FR-POST-13 joins FR-POST-17 in flag mode during the private beta; flagged ratings stay in totals, and hold mode starts before public launch. Requirement counts unchanged: 119 functional and 64 non-functional.
 - 2026-10-14, Junior for Tolu: P13 decided; added FR-AUTH-12 (one welcome screen, no slideshow, line without unprovable claims). Now 119 functional and 64 non-functional requirements.
 - 2026-10-14, Junior for Tolu (T17): FR-POST-12 clarified (earlier ratings count in full once the account passes); **FR-POST-17 amended** (flag mode in the private beta, hold mode before public launch); added FR-TEAM-04 (beta invite group, moderators only). Now 118 functional and 64 non-functional requirements.

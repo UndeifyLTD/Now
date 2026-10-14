@@ -1,5 +1,7 @@
 # 0008: Tech stack for the private beta
 
+> **Proposed change:** decision [0009](0009-phone-sign-in.md) (Tolu, 2026-10-15, waiting for Isaac) would replace "no SMS in the beta" with phone and SMS code sign-in through Supabase's Send SMS hook and a Nigerian provider, use Resend only for optional recovery emails, and replace conditions 6 and 11.
+
 **Status:** Proposed by Tolu on 2026-10-14, with Junior. Waiting for Isaac to accept or challenge it. Once Isaac accepts, the status becomes **Accepted with conditions**: the architectural direction below is settled, and each condition in "Conditions" must be met (tested, checked or reviewed) before the part it covers ships to testers. Nothing here has been built or measured yet.
 
 ## Decision
