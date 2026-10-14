@@ -1,0 +1,15 @@
+{
+  "name": "now-architecture-check",
+  "private": true,
+  "description": "Throwaway prototype that tests the NOW system architecture. Not production code.",
+  "scripts": {
+    "test": "node run.mjs ./test-rules.mjs && node run.mjs ./test-signing.mjs && node test-ai-filters.mjs",
+    "test:visibility": "node run.mjs ./test-visibility.mjs",
+    "test:performance": "node run.mjs ./test-performance.mjs",
+    "repro:rv1-01": "node run.mjs ./repro/rv1-01-pending-place.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.5.9",
+    "@electric-sql/pglite-postgis": "0.2.9"
+  }
+}
