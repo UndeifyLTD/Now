@@ -267,6 +267,12 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-SEC-11 | Uploaded images are checked for type and size and re-encoded on the server before anyone sees them. | Must | Beta | Junior | Proposed |
 | NFR-SEC-12 | Sign-in never reveals whether an email or phone number already has an account. | Should | Beta | Junior | Proposed |
 | NFR-SEC-13 | Session tokens are short-lived and stored in the phone's secure storage (Android Keystore, iOS Keychain). | Must | Beta | Junior | Proposed |
+| NFR-SEC-14 | Sign-in codes are protected against code guessing and SMS pumping (limits per number, device and network; attempt limits). | Must | Beta | Threat model T-12 | Proposed |
+| NFR-SEC-15 | AI search filters posts by the asker's permissions before the AI model receives anything, and treats post text as data, never as instructions. | Must | Beta | Threat model T-06, T-07 | Proposed |
+| NFR-SEC-16 | Post, member and photo IDs exposed to the app are unguessable. | Must | Beta | Threat model T-01 | Proposed |
+| NFR-SEC-17 | Moderators see only reported or held items; looking up a member's real identity is limited to the founders and logged. | Must | Beta | Threat model T-21 | Proposed |
+| NFR-SEC-18 | Push notifications carry minimal content; the app fetches details only after a permission check. | Must | Beta | Threat model T-23 | Proposed |
+| NFR-SEC-19 | Limits against bulk copying: rate limits, no bulk endpoints, capped page sizes. | Should | Beta | Threat model T-20 | Proposed |
 
 ### 4.4 Privacy (NFR-PRIV)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -350,5 +356,6 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 - **Proposed targets** in section 4: Tolu confirms or changes them once the stack is chosen.
 
 ## 7. Change log
+- 2026-10-14, Junior for Isaac: added NFR-SEC-14 to 19 from the threat model. Now 108 functional and 58 non-functional requirements.
 - 2026-10-14, Junior for Isaac: review pass. Added FR-PROF-09 to 11, FR-PLC-10, FR-FEED-05, FR-NOT-04, FR-MOD-07, NFR-REL-04 and 05, NFR-SEC-11 to 13, NFR-PRIV-08 (photo location metadata); clarified FR-POST-07, FR-POST-13, FR-SRCH-02, FR-SET-03, NFR-SEC-03, NFR-PRIV-05. Now 108 functional and 52 non-functional requirements.
 - 2026-10-14, Junior for Isaac: v1, 101 functional requirements in 16 groups, 46 non-functional requirements in 11 groups, 10 out-of-scope items.

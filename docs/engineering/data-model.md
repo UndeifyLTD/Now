@@ -1,0 +1,56 @@
+# NOW data model and data map
+
+**Owner:** Tolu. **Status:** Draft v1 by Junior, 2026-10-14. Logical model only: tables, field names and storage come with the technical design once the stack is chosen. Lawful bases and retention periods are **proposals for the lawyer** (legal items 10, 12, 19). **Change control:** Isaac, Tolu or Junior only, via an approved pull request ([document register](../document-register.md)). Rule: any change that touches personal data updates this document in the same pull request (NFR-PRIV-01).
+
+## 1. Entities (logical)
+
+| Entity | Key fields | Personal data? | Who can see it |
+|---|---|---|---|
+| **Member** | member ID (unguessable), username, display name, photo, bio, home city, account type (public or private), "18 or over" flag, interests, created date, status (active, hidden for deletion, banned) | Yes | Profile fields per [following and friends](../product/following-and-friends.md) §4 |
+| **Sign-in method** | member ID, type (Google, Apple, email, phone; OQ E13), provider ID or email or phone | Yes | The member; founders only for support, logged |
+| **Session** | member ID, device, token reference, created, expires | Yes | Nobody (system) |
+| **Follow** | follower ID, followed ID, created | Yes | Per account type (FF §4) |
+| **Follow request** | requester ID, private account ID, created, state | Yes | The two members |
+| **Block / Mute** | member ID, other member ID, type, created | Yes | Only the member who set it |
+| **Audience list** | list ID, owner ID, name | Yes | Owner only |
+| **List member** | list ID, member ID, added date | Yes | Owner only (never other members, FR-AUD-05) |
+| **Place** | place ID, name, category, coordinates, area, source (Overture or member), Overture ID, status (live, pending approval, closed, merged into) | No (businesses); member-added pending places are linked to their adder | Public once live; pending: adder and their friends |
+| **Post** | post ID (unguessable), author ID, place ID, verdict (Worth it, Mid, No), price bucket (optional), vibe and practical tags, text (optional), audience (public, friends, list ID, picked, only me), publish time, created date, status (scheduled, live, held, removed) | Yes | Per audience (FF §3). Shown with date only |
+| **Picked audience** | post ID, member ID | Yes | Author only |
+| **Post photo** | photo ID, post ID, stored file reference (metadata stripped, NFR-PRIV-08), order | Yes (may show people) | Same as the post |
+| **Ranking comparison** | member ID, place A, place B, preferred, date | Yes | The member only (private ranked list) |
+| **Been here** | member ID, place ID, date | Yes | The member only; counted anonymously in totals |
+| **Save** | member ID, place ID, date, attached link (share-in) | Yes | The member only; total count public |
+| **Like / Comment** | member ID, post ID, text (comments), date, status | Yes | Anyone who can see the post |
+| **Report** | report ID, reporter ID, target (post, comment, photo, profile, place), reason, note, date, outcome | Yes | Moderators |
+| **Moderation action** | action ID, moderator ID, target, action, reason, date | Yes | Founders |
+| **Legal or government request** | request ID, from, date, what was asked, lawyer's view, action, member told (yes or no, and why) | Yes | Founders and the lawyer |
+| **Notification** | member ID, type, related item, created, read | Yes | The member |
+| **Push token** | member ID, device token | Yes | Nobody (system) |
+| **Analytics event** | pseudonymous member ID, event name, properties (no free text, no exact location), time | Pseudonymous | Founders (aggregates) |
+| **Place totals** | place ID, been count, post count, worth-it count, price bucket counts, save count | No (anonymous, shown only from 3) | Public |
+
+Location from the phone is used to centre the map and fetch nearby places. It is never stored against a member and never written to logs (NFR-PRIV-02).
+
+## 2. Data map (proposals for the lawyer)
+
+| Data | Why we keep it | Proposed lawful basis (NDPA) | Proposed retention |
+|---|---|---|---|
+| Account (username, profile fields, sign-in details, "18 or over") | To run the account | Contract | Until deletion, then a 30-day grace period |
+| Posts, photos, comments, likes | The service members asked for | Contract | Until the member deletes them or the account |
+| Follows, lists, blocks, mutes | Social features and safety | Contract | Until removed or account deletion |
+| Saves, "Been here", ranking comparisons | The member's own record | Contract | Until removed or account deletion |
+| Phone contacts (opt-in) | Finding friends | Consent | Matched in protected (hashed) form and not kept after matching |
+| Location from the phone | Centring the map | Consent (phone permission) | Not stored |
+| Reports and moderation actions | Safety, fair decisions, legal defence | Legitimate interests | 12 months after closing, longer if a legal matter is open |
+| Legal and government requests | Legal obligation and accountability | Legal obligation | 3 years |
+| Security logs (sign-ins, admin actions) | Security | Legitimate interests | 12 months |
+| Analytics events | Running the beta and improving NOW | Legitimate interests | 13 months, then aggregates only |
+| Beta participant sheet (names, numbers) | Running the beta | Consent | Deleted on the fixed date (legal item 2) |
+| Backups | Recovery | Legitimate interests | Rolling, 30 days |
+
+## 3. Open points
+- Where the data is hosted, and the transfer basis if outside Nigeria (legal item 12, OQ E1).
+- Which vendors process it (sign-in, maps, AI, analytics, storage) and their data agreements (legal item 24).
+- Whether members' quick verdicts without a post (from "Did you go?") need their own record or live inside Post.
+- The retention periods above, confirmed by the lawyer.

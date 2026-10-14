@@ -1,0 +1,5 @@
+# Every change needs review from Isaac or Tolu.
+# GitHub enforces this only when branch protection on main requires code-owner review.
+# Tolu's GitHub username is taken from his Git commits (Steezy7); confirm it before relying on this file.
+*       @isaaCecurity @Steezy7
+/docs/  @isaaCecurity @Steezy7
