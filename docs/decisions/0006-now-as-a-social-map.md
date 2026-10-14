@@ -27,6 +27,8 @@ NOW is a social app for places. People post about places they've been (photos, t
 | 16 | Name | "NOW" will change | None (matches 0005) |
 | 17 | Company focus | NOW goes first; Lingora continues but is on hold for now. **Isaac, 2026-10-14:** Lingora on hold until further notice, because there is no data yet on whether users need it; resume once that data arrives (expected end of 2026 or early 2027) | Company priority (accepted by Isaac) |
 | 18 | Price per head | Optional on every post. A place shows a price range only once at least 3 people have given one; team-seeded posts always include it | 0003 (price asked on every "Did you go?") |
+| 19 | Rating | Isaac, 2026-10-14: keep Worth it / Mid / No over star ratings (stars inflate and don't measure value for money); the wording may change later | None |
+| 20 | Sign-in method | **Open until Tolu decides.** Isaac proposes Google, Apple or email (one-time code), phone optional (open question E13) | 0003 (phone sign-in) |
 
 ## How the app works
 
@@ -50,7 +52,7 @@ NOW is a social app for places. People post about places they've been (photos, t
 ### Who sees a post
 1. **Public:** everyone, including people without an account.
 2. **Friends:** people who follow you and whom you follow back.
-3. **Selected friends:** names you tap.
+3. **Saved lists and Choose people** (added by Isaac 2026-10-14, like Snapchat's story picker): a named, reusable list of friends ("My people"), or a one-off pick with "Save as list". Friends only; members never see who else is on a list; removal ends access at once. Posts don't disappear after 24 hours. Full rules in [following and friends](../product/following-and-friends.md).
 4. **Only me:** a private diary of places on your own map; can be made public later.
 
 The first time someone posts, the app asks them to choose their default.

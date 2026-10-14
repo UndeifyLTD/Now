@@ -31,7 +31,7 @@
 ## 3. Signing up
 The app asks the user to sign up the moment they try to save, like, comment, follow, post or use AI search. After signing up, the action they tried completes.
 
-1. **Phone number**, then a **text-message code**.
+1. **Sign-in method: open until Tolu decides (open question E13).** Isaac proposes Google, Apple or email (a one-time code, no passwords), with phone optional. Until then the working assumption is a phone number and a text-message code.
 2. **Date of birth.** Under 18 can't continue (adults only at launch). **(Junior's proposal: ask for the date of birth, keep only "18 or over", don't store the date.)**
 3. **Username** (required, unique; letters, numbers, dot and underscore). **(Junior's proposal: can be changed, at most once every 30 days, so people can't hop names to dodge reports.)**
 4. Optional: **display name** (real name or not), **photo**, **bio**, **home city**.
@@ -53,11 +53,11 @@ The profile is created in steps 3–5 and edited any time from the Profile tab.
 ### Posting (the + button)
 1. **Pick the place:** nearby suggestions (if location is on) or search. If it's missing, **Add a new place**: name, category, drop a pin. A new place shows only to the person who added it and their friends until the team checks it. Users are told never to pin homes.
 2. **Photos:** 1–5, compressed on the phone before upload. People can be in them.
-3. **Worth it / Mid / No** (required).
+3. **Worth it / Mid / No** (required). Isaac kept this over star ratings on 2026-10-14; the wording may change later.
 4. **Price per head** (optional; "Skip" one tap away): under ₦10k, ₦10–20k, ₦20–35k, ₦35k+.
 5. **Tags:** vibe and practical.
 6. **Write something** (optional, with a length limit). Posts with risky words ("scam", "poison", "fraud", named staff) are held and checked; the user sees "Your post is being checked and will show soon."
-7. **Who sees it:** Public · Friends · Selected friends · Only me. The first time, the app asks for a default.
+7. **Who sees it** (like Snapchat's story picker): **Public** · **Friends** · **your saved lists** (for example "My people") · **Choose people** (a one-off pick, with "Save as list") · **Only me**. The first time, the app asks for a default. Rules for lists are in [following-and-friends.md](following-and-friends.md).
 8. **When it shows:** 1 hour later by default, or **Post now**. Posts show the date, never the time.
 9. The user can later **edit** the words and tags, **change who sees it**, or **delete** it.
 
@@ -66,7 +66,7 @@ The profile is created in steps 3–5 and edited any time from the Profile tab.
 - **Near you:** popular public posts around you.
 
 ### Likes and comments
-- Anyone who can see a post can like it and comment. Comments follow the same guardrails as posts. The poster can delete comments on their own post and turn comments off. **(Junior's proposal: comment controls.)**
+- Anyone who can see a post can like it and comment. Comments follow the same guardrails as posts. The poster can delete comments on their own post and turn comments off (accepted by Isaac 2026-10-14).
 
 ### Sharing a place out
 - **Share** on a place sends a link (WhatsApp, Instagram, anywhere). It opens a public web page with the photo, price and worth-it rate, and a "Get the app" button. The link says nothing about who shared it.
@@ -80,7 +80,7 @@ The profile is created in steps 3–5 and edited any time from the Profile tab.
 - New follower, follow request, "@x followed you back: you're now friends", likes, comments, "someone you follow posted near you", "Did you go?". Each type can be switched off. Lock-screen text never shows private details.
 
 ## 5. Settings, privacy and safety
-- **Account:** public or private; default post audience; contacts on or off; location on or off; notifications by type.
+- **Account:** public or private; default post audience; saved lists (create, rename, add or remove friends); contacts on or off; location on or off; notifications by type.
 - **People:** blocked and muted accounts; remove a follower; follow requests.
 - **Report:** any post, comment, photo ("I'm in this photo and didn't agree"), profile or place.
 - **Your data:** download your data; delete your account (inside the app, required by Apple, Google and the NDPA). **(Junior's proposal: a 30-day grace period before deletion is final, so a hijacked account can't be wiped instantly.)**
@@ -101,5 +101,5 @@ The profile is created in steps 3–5 and edited any time from the Profile tab.
 6. Accounts public by default, switchable.
 7. "Did you go?" prompt a few days after saving.
 8. "Been here" taps private, counted only in totals.
-9. Posters can delete comments on their posts and turn comments off.
+9. Posters can delete comments on their posts and turn comments off. **Accepted by Isaac 2026-10-14.**
 10. A 30-day grace period on account deletion.

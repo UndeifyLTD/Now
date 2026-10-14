@@ -22,14 +22,15 @@ The queue of NOW questions not yet decided, mapped on 2026-10-13 and updated on 
 
 - **P6. Team and tastemaker posts.** Beyond the "NOW team" label: will there be ambassadors or tastemakers, are they paid, and what are their rules under the trust rule? Owner: Isaac.
 - **P12. Do we use Lingora's review loop for NOW decisions** (at least three independent edge-case passes before a decision is locked)? Owner: Isaac.
-- **P13. Junior's proposals in the walkthrough and in following and friends.** Each is marked "Junior's proposal" in [product/user-walkthrough.md](product/user-walkthrough.md) and [product/following-and-friends.md](product/following-and-friends.md). Confirm or change them. Owner: Isaac, Tolu. Blocks: the beta build.
+- **P13. Junior's proposals in the walkthrough and in following and friends.** Each is marked "Junior's proposal" in [product/user-walkthrough.md](product/user-walkthrough.md) and [product/following-and-friends.md](product/following-and-friends.md). Confirm or change them. Accepted by Isaac on 2026-10-14: comment controls, the four visibility rules, saved lists (his addition). Owner: Isaac, Tolu. Blocks: the beta build.
 - **P14. Can people follow venues?** Venues don't have accounts until money starts (0006). Decide whether a venue gets a followable profile later. Owner: Isaac, Tolu.
 
 ## 3. Platform and engineering (before the beta)
 
 - **E1. Tech stack and hosting region.** One codebase for Android and iOS, or two? Hosting outside Nigeria is a cross-border transfer under the NDPA (legal item 12). Owner: Tolu.
 - **E2. Map provider and cost.** The map is now the home screen (0006), so map loads happen on every open. Compare Google Maps Platform, Mapbox and self-hosted open tiles on cost per user and data use. Owner: Tolu.
-- **E3. SMS sign-in provider and cost per code.** Compare Nigerian SMS providers. Also: a WhatsApp code as a cheaper channel? Owner: Tolu.
+- **E3. SMS sign-in provider and cost per code.** Compare Nigerian SMS providers. Also: a WhatsApp code as a cheaper channel? Depends on E13. Owner: Tolu.
+- **E13. Sign-in method.** Isaac proposes Google, Apple or email (a one-time code, no passwords), with phone optional: free, no SIM-swap risk, and Apple requires a private option such as Sign in with Apple when Google sign-in is offered on iPhone. Trade-off: weaker brake on fake accounts (the 0003 anti-gaming rules carry it). Open until Tolu decides. Owner: Tolu.
 - **E4. Account recovery that survives a SIM swap.** Owner: Tolu.
 - **E5. Place data pipeline.** Import Overture for the chosen area, merge duplicates, attribute per `data/NOTICE.md`, re-check the licence each release, and handle places users add (private until checked, 0006). Owner: Tolu.
 - **E6. Public place pages and share previews.** What the page and the WhatsApp preview show, caching, and that nothing about the sharer or any poster's private details leaks. Owner: Tolu.

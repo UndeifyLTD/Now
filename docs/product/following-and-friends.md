@@ -8,7 +8,8 @@
 - **Following:** the people you follow.
 - **Friend:** two people who **follow each other**. Friendship is never one-sided and never automatic.
 - **Suggestion:** "Followed by @tobi and 3 others you follow." Sharing people you follow with someone does **not** make you friends; it is only a reason the app suggests them.
-- **Selected friends:** specific friends you tap by name when you post.
+- **Saved list:** a named group of your friends you pick once and reuse, like Snapchat's private stories or Instagram's Close Friends (for example "My people"). You can have several. Added by Isaac 2026-10-14.
+- **Choose people:** a one-off pick of friends for one post, with "Save as list".
 
 ## 2. Every possible relationship
 
@@ -30,14 +31,16 @@ When someone follows you back, both of you get: "@ada followed you back: you're 
 | **Public** (public account) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **Public** (private account) | ❌ | ❌ | ✅ (approved follower) | ❌ | ✅ | ✅ | ✅ |
 | **Friends** | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| **Selected friends** | ❌ | ❌ | ❌ | ❌ | Only if picked | ✅ | ✅ |
+| **A saved list, or Choose people** | ❌ | ❌ | ❌ | ❌ | Only if on the list or picked | ✅ | ✅ |
 | **Only me** | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
 
-Rules behind the table:
-- **Selected friends are chosen from your friends only.** If one of them stops being your friend, they lose access to those posts at once. **(Junior's proposal.)**
-- **A private account's posts never become public pins** on other people's maps. **(Junior's proposal.)**
-- **Every audience counts anonymously in a place's totals** ("56 have been · 18 say worth it"), but only once at least 3 people have contributed, so a small number can't point to one person. The app tells you this when you post. **(Junior's proposal.)**
-- **"3 people you follow went"** only counts posts *you* are allowed to see. Otherwise the line would leak friends-only and private posts. **(Junior's proposal; a security rule.)**
+Rules behind the table (accepted by Isaac 2026-10-14):
+- **Lists and picks hold friends only.** If someone stops being your friend, or you remove them from a list, they lose access at once to every post shared to that list or pick, old ones included.
+- **List members never see who else is on a list,** and nobody is told when they're added or removed. A post shared to a list shows its viewers a small "shared with a list" label.
+- **Posts stay up.** NOW's audience picker works like Snapchat's, but posts don't disappear after 24 hours; they are the map's memory.
+- **A private account's posts never become public pins** on other people's maps.
+- **Every audience counts anonymously in a place's totals** ("56 have been · 18 say worth it"), but only once at least 3 people have contributed, so a small number can't point to one person. The app tells you this when you post.
+- **"3 people you follow went"** only counts posts *you* are allowed to see. Otherwise the line would leak friends-only and private posts.
 
 ## 4. What each profile shows
 
@@ -55,10 +58,10 @@ No public rank, no streak, and no "who viewed your profile".
 
 ## 5. What following and friendship give you
 - **Following someone:** their posts in your Following feed; their pins when the map switch is on "People I follow"; "people you follow went" on place cards.
-- **Being friends adds:** their Friends posts; they can pick you for Selected-friends posts; "@ada (friend) went" shown first on place cards. **(Junior's proposal: friends listed before other people you follow.)**
+- **Being friends adds:** their Friends posts; they can add you to their saved lists or pick you for a post; "@ada (friend) went" shown first on place cards. **(Junior's proposal: friends listed before other people you follow.)**
 
 ## 6. Controls
-- **Unfollow:** you stop seeing their posts; if you were friends, the friendship ends and you lose Friends and Selected-friends posts at once.
+- **Unfollow:** you stop seeing their posts; if you were friends, the friendship ends, you drop off their lists, and you lose Friends and list posts at once.
 - **Remove a follower:** they stop following you without being told; if you were friends, the friendship ends.
 - **Private account:** switch any time. Existing followers stay; new ones must request. **(Junior's proposal: switching to private does not remove existing followers.)**
 - **Block:** neither can find, follow, see or comment on the other; existing follows in both directions are removed; their comments on your posts disappear. The blocked person isn't told.
@@ -72,14 +75,15 @@ No public rank, no streak, and no "who viewed your profile".
 - An invite link or QR code from the profile.
 
 ## 8. Anti-abuse and safety
-- **Follow limits:** a cap on follows per day and on follow-unfollow churn, to stop spam accounts. **(Junior's proposal: numbers set during the build.)**
-- New accounts are phone-verified (one account per number).
+- **Follow limits:** a cap on how fast someone follows (per day) and on follow-unfollow churn, never on the total number followed. They stop spam bots mass-following for attention, follow-for-follow games that fake follower counts, harassment by repeated follow-unfollow, and scripts copying posts. Set high enough that real people never notice. **(Junior's proposal; numbers set during the build.)**
+- Sign-in method is open until Tolu decides (open question E13). If phone numbers are not required, the anti-gaming rules in 0003 carry the load against fake accounts, and a phone check before ratings count publicly can be added if fakes appear.
 - Following never reveals where anyone is right now. No live location; posts show the date, never the time, and appear 1 hour later by default.
 - Venues never see phone numbers or real identities; usernames are public.
 
 ## 9. Tests the build must pass before the beta
 - A follower who isn't a friend can't read Friends posts, through the app or any endpoint.
-- A picked friend who stops being a friend loses access at once.
+- A friend removed from a list, or who stops being a friend, loses access at once to every post shared to that list or pick.
+- List members can't find out who else is on a list, through the app or any endpoint.
 - "Only me" posts are readable only by their owner.
 - A private account's posts never appear on public maps, place pages, search or share pages.
 - "People you follow went" never counts a post the viewer can't see.
@@ -88,10 +92,9 @@ No public rank, no streak, and no "who viewed your profile".
 - Saved places and "Been here" taps are never visible to anyone else.
 
 ## Junior's proposals in this document (to confirm, P13)
-1. Selected friends are picked from friends only, and lose access when the friendship ends.
-2. A private account's posts never become public pins.
-3. Every audience counts anonymously in totals, from 3 contributors, and the poster is told.
-4. "People you follow went" counts only posts the viewer can see.
+Accepted by Isaac on 2026-10-14: lists and picks hold friends only (with the list rules above); a private account's posts never become public pins; anonymous totals from 3 contributors; "people you follow went" counts only visible posts.
+
+Still open:
 5. Friends listed before other people you follow on place cards.
 6. Switching to private keeps existing followers.
 7. Daily follow limits and churn limits.
