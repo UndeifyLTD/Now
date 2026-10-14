@@ -9,6 +9,7 @@
 | **Member** | member ID (unguessable), username, display name, photo, bio, home city, account type (public or private), "18 or over" flag, interests, created date, status (active, hidden for deletion, banned) | Yes | Profile fields per [following and friends](../product/following-and-friends.md) §4 |
 | **Sign-in method** | member ID, type (Google, Apple, email, phone; OQ E13), provider ID or email or phone | Yes | The member; founders only for support, logged |
 | **Session** | member ID, device, token reference, created, expires | Yes | Nobody (system) |
+| **Abuse signal** | member ID, IP address, device ID, rating time, place ID (FR-POST-17) | Yes | Moderators only through held items; founders for investigations, logged |
 | **Follow** | follower ID, followed ID, created | Yes | Per account type (FF §4) |
 | **Follow request** | requester ID, private account ID, created, state | Yes | The two members |
 | **Block / Mute** | member ID, other member ID, type, created | Yes | Only the member who set it |
@@ -38,6 +39,7 @@ Location from the phone is used to centre the map and fetch nearby places. It is
 |---|---|---|---|
 | Account (username, profile fields, sign-in details, "18 or over") | To run the account | Contract | Until deletion, then a 30-day grace period |
 | Posts, photos, comments, likes | The service members asked for | Contract | Until the member deletes them or the account |
+| Abuse signals (IP address, device ID, rating times) | Detecting fake and coordinated ratings, only (NFR-PRIV-09) | Legitimate interest | Set by both founders before the beta |
 | Follows, lists, blocks, mutes | Social features and safety | Contract | Until removed or account deletion |
 | Saves, "Been here", ranking comparisons | The member's own record | Contract | Until removed or account deletion |
 | Phone contacts (opt-in) | Finding friends | Consent | Matched in protected (hashed) form and not kept after matching |
@@ -48,9 +50,12 @@ Location from the phone is used to centre the map and fetch nearby places. It is
 | Analytics events | Running the beta and improving NOW | Legitimate interests | 13 months, then aggregates only |
 | Beta participant sheet (names, numbers) | Running the beta | Consent | Deleted on the fixed date (legal item 2) |
 | Backups | Recovery | Legitimate interests | Rolling, 30 days |
+| Sent to OpenFreeMap (map tiles, D0008) | Showing the map: the member's IP address and the map area viewed, sent by the phone with each tile request; no account data | Legitimate interests | OpenFreeMap's own policy (check, legal item 24) |
+| Sent to Cloudflare (public place pages, D0008) | Serving share pages: the viewer's IP address and the page viewed; no account data | Legitimate interests | Cloudflare's own policy (check, legal item 24) |
+| Sent to Anthropic (AI search, D0008) | Answering a member's question: the question text and the public posts retrieved for it, with no member identity | Contract | Anthropic's API retention (check, legal item 24) |
 
 ## 3. Open points
-- Where the data is hosted, and the transfer basis if outside Nigeria (legal item 12, OQ E1).
+- Where the data is hosted, and the transfer basis if outside Nigeria (legal item 12, OQ E1). Proposed: Supabase London (D0008), provisional.
 - Which vendors process it (sign-in, maps, AI, analytics, storage) and their data agreements (legal item 24).
 - Whether members' quick verdicts without a post (from "Did you go?") need their own record or live inside Post.
 - The retention periods above, confirmed by the lawyer.

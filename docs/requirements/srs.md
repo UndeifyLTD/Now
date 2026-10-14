@@ -50,7 +50,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 - No paid ads; free or cheap services first.
 
 ### 2.4 Assumptions and dependencies
-- The tech stack, map provider, sign-in method and AI provider are not chosen yet (OQ E1–E3, E10, E13).
+- The tech stack, map provider and AI provider are proposed in decision 0008 (Tolu, waiting for Isaac; accepted with conditions once Isaac agrees). The sign-in method was decided on 2026-10-14 (OQ E13, 0006 row 20).
 - The team seeds about 40 places in one area before the beta (BP).
 - The two founders moderate daily during the beta (OQ O1).
 
@@ -61,10 +61,10 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 |---|---|---|---|---|---|
 | FR-AUTH-01 | Let guests browse the public map, place pages, public posts and public profiles without an account. | Must | Beta | WT §2 | Accepted |
 | FR-AUTH-02 | Ask a guest to sign up when they try to save, like, comment, follow, post or use AI search, then complete that action after sign-up. | Must | Beta | WT §3 | Accepted |
-| FR-AUTH-03 | Offer sign-in by Google, Apple or email one-time code, with phone optional (working assumption until decided: phone number and text-message code). | Must | Beta | D0006 row 20, OQ E13 | Open |
-| FR-AUTH-04 | Offer Sign in with Apple (or an equivalent private option) on iPhone whenever Google sign-in is offered. | Must | Beta | Apple guideline 4.8, OQ E13 | Open |
-| FR-AUTH-05 | Use one-time codes for email sign-in and store no passwords. | Should | Beta | OQ E13 | Open |
-| FR-AUTH-06 | Let a member link several sign-in methods to one account. | Should | Launch | OQ E13 | Open |
+| FR-AUTH-03 | Offer sign-in by Google, Apple or email one-time code, with phone optional. | Must | Beta | D0006 row 20, OQ E13 | Accepted |
+| FR-AUTH-04 | Offer Sign in with Apple (or an equivalent private option) on iPhone whenever Google sign-in is offered. | Must | Beta | Apple guideline 4.8, OQ E13 | Accepted |
+| FR-AUTH-05 | Use one-time codes for email sign-in and store no passwords. | Should | Beta | OQ E13 | Accepted |
+| FR-AUTH-06 | Let a member link several sign-in methods to one account. | Should | Launch | OQ E13 | Accepted |
 | FR-AUTH-07 | Ask for date of birth at sign-up, stop anyone under 18, and keep only "18 or over" (not the date). | Must | Beta | D0006, WT §3 | Accepted |
 | FR-AUTH-08 | Let a member log out of all devices. | Should | Beta | WT §5 | Accepted |
 | FR-AUTH-09 | Provide account recovery that survives a SIM swap. | Must | Beta | OQ E4 | Open |
@@ -114,6 +114,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-MAP-09 | Offer a list view of the same results. | Must | Beta | WT §2 | Accepted |
 | FR-MAP-10 | Never show a private account's posts as public pins. | Must | Beta | FF §3 | Accepted |
 | FR-MAP-11 | Hand off directions to Google Maps or Apple Maps. | Must | Beta | WT §2 | Accepted |
+| FR-MAP-12 | Show how many ratings a verdict rests on, and show "Not enough ratings yet" instead of a verdict when a place has fewer than 3. | Must | Beta | OQ E13 | Accepted |
 
 ### 3.5 Places (FR-PLC)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -146,7 +147,10 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-POST-12 | Count a new account's ratings at half weight until it is 14 days old and has rated 3 different places. | Must | Beta | D0003 anti-gaming | Accepted |
 | FR-POST-13 | Hold for review more than 5 ratings on one place within 24 hours from accounts under 14 days old. | Must | Beta | D0003 anti-gaming | Accepted |
 | FR-POST-14 | Accept no receipt uploads. | Won't | — | D0003 | Accepted |
-| FR-POST-15 | Allow posts about past visits from the last 3 months, showing "visited [month]" instead of the posting date. | Must | Beta | D0007 | Proposed |
+| FR-POST-15 | Allow posts about past visits from the last 3 months, showing "visited [month]" instead of the posting date. | Must | Beta | D0007 | Accepted |
+| FR-POST-16 | Keep ratings held for review out of every displayed total, verdict and ranking until a moderator clears them. | Must | Beta | OQ E13 | Accepted |
+| FR-POST-17 | Hold coordinated rating bursts for review using several signals together (account ages, accounts created close together, shared device or network, many ratings on one place in a short window), for accounts of any age; never act on one signal alone. | Must | Beta | OQ E13 | Accepted |
+| FR-POST-18 | Let rating influence grow gradually with sustained normal behaviour over time, never with posting volume alone. | Should | Launch | OQ E13 | Accepted |
 
 ### 3.7 Audiences and lists (FR-AUD)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -206,6 +210,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-MOD-05 | Log every government or legal notice and the action taken. | Should | Launch | D0004 R9, LG32 | Accepted |
 | FR-MOD-06 | Let the team approve or reject member-added places. | Must | Beta | D0006 row 14 | Accepted |
 | FR-MOD-07 | Let anyone report a member as under 18; the team removes the account on evidence. | Must | Beta | D0006, LG8 | Proposed |
+| FR-MOD-08 | Let moderators temporarily restrict a suspicious account's rating or ask it for an extra verification step; a phone number is one option, never the only way to clear a flag. Manual in the beta, automatic later. | Must | Beta | OQ E13 | Accepted |
 
 ### 3.14 Settings and data (FR-SET)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -219,7 +224,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 |---|---|---|---|---|---|
 | FR-TEAM-01 | Let team accounts post seeded content with the "NOW team" label. | Must | Beta | D0006 | Accepted |
 | FR-TEAM-02 | Record the events needed for the beta's six measures (activation, posting, following, saves, repeat use, referral). | Must | Beta | BP | Accepted |
-| FR-TEAM-03 | Mark founding posters' and team accounts so they are left out of every beta measure. | Must | Beta | D0007 | Proposed |
+| FR-TEAM-03 | Mark founding posters' and team accounts so they are left out of every beta measure. | Must | Beta | D0007 | Accepted |
 
 ### 3.16 Venues (later) (FR-VEN)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -252,6 +257,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-REL-03 | Monthly availability of 99.5% or better after public launch (best effort during the beta). | Should | Launch | Junior | Proposed |
 | NFR-REL-04 | Errors, crashes and downtime are monitored, with an alert to the founders. | Must | Beta | Junior | Proposed |
 | NFR-REL-05 | Saved places and recently viewed places stay readable offline. | Could | Launch | Junior | Proposed |
+| NFR-REL-06 | When map tiles fail to load, discovery still works through the list view and search; places and coordinates never depend on the map provider. | Must | Beta | D0008 | Proposed |
 
 ### 4.3 Security (NFR-SEC)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -275,6 +281,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-SEC-17 | Moderators see only reported or held items; looking up a member's real identity is limited to the founders and logged. | Must | Beta | Threat model T-21 | Proposed |
 | NFR-SEC-18 | Push notifications carry minimal content; the app fetches details only after a permission check. | Must | Beta | Threat model T-23 | Proposed |
 | NFR-SEC-19 | Limits against bulk copying: rate limits, no bulk endpoints, capped page sizes. | Should | Beta | Threat model T-20 | Proposed |
+| NFR-SEC-20 | Staging and production are separate Supabase projects; production credentials never appear in test or development configuration; access-control tests are written with each database permission rule. | Must | Beta | D0008 | Proposed |
 
 ### 4.4 Privacy (NFR-PRIV)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -287,6 +294,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-PRIV-06 | Hosting location and transfer basis documented. | Must | Launch | LG12 | Accepted |
 | NFR-PRIV-07 | Beta participant data deleted on a fixed date. | Must | Beta | BP, LG2 | Accepted |
 | NFR-PRIV-08 | Location and time metadata (EXIF GPS and timestamps) is stripped from every photo on the phone before upload, and again on the server. A phone photo can carry the exact spot and minute it was taken, which would defeat "date, never time" and expose homes. | Must | Beta | D0002 §5, D0006 | Proposed |
+| NFR-PRIV-09 | Signals used for abuse detection (IP address, device ID) are listed in the data map, used only for abuse detection, and deleted after a retention limit the founders set there before the beta. | Must | Beta | OQ E13, FR-POST-17 | Proposed |
 
 ### 4.5 Safety (NFR-SAFE)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -307,7 +315,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 |---|---|---|---|---|---|
 | NFR-COMP-01 | Runs on Android and iOS from the beta. | Must | Beta | D0006 row 11 | Accepted |
 | NFR-COMP-02 | Runs well on low-end Android phones with 3–4 GB RAM. | Must | Beta | Research | Accepted |
-| NFR-COMP-03 | Minimum Android and iOS versions are set with the tech stack. | Must | Beta | OQ E1 | Open |
+| NFR-COMP-03 | Minimum Android and iOS versions are set at project setup from the chosen Expo SDK and MapLibre (MapLibre React Native needs Android 6.0 or later; the Expo SDK default may be higher). | Must | Beta | OQ E1, D0008 | Open |
 | NFR-COMP-04 | Meets Apple and Google rules for user-generated content, account deletion and sign-in options. | Must | Launch | LG22, LG25 | Accepted |
 
 ### 4.8 AI search (NFR-AI)
@@ -315,6 +323,9 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 |---|---|---|---|---|---|
 | NFR-AI-01 | AI answers come only from NOW posts and never invent a place, opening hours or a price; a test set of questions passes before the beta. | Must | Beta | D0006 | Accepted |
 | NFR-AI-02 | AI search is capped per member per day to control cost. | Should | Beta | Junior | Proposed |
+| NFR-AI-03 | In the beta, AI search uses public posts only. (Narrows FR-SRCH-02 for the beta; FR-SRCH-02 is unchanged.) | Must | Beta | D0008 | Proposed |
+| NFR-AI-04 | The AI model returns place and post IDs only; the server checks every ID against the retrieved results and shows names, prices, links and other facts from the database, never from the model's text. | Must | Beta | D0008 | Proposed |
+| NFR-AI-05 | AI search stays switched off until the NFR-AI-01 test set passes; if it fails, the beta launches without AI search, and the test set is never weakened to meet a date. | Must | Beta | D0008 | Proposed |
 
 ### 4.9 Cost (NFR-COST)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -351,13 +362,15 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | OUT-10 | Disappearing (24-hour) posts | FF §3 | Dropped |
 
 ## 6. Open items affecting requirements
-- **Sign-in method** (FR-AUTH-03 to 06): Tolu decides, OQ E13.
+- **Retention of abuse-detection signals** (NFR-PRIV-09): both founders set it in the data map before the beta.
 - **SIM-swap-proof recovery** (FR-AUTH-09): OQ E4.
 - **Welcome screen** (one screen, no slideshow): Tolu decides, OQ P13.
-- **Minimum OS versions** (NFR-COMP-03): with the stack, OQ E1.
+- **Minimum OS versions** (NFR-COMP-03): at project setup, D0008.
 - **Proposed targets** in section 4: Tolu confirms or changes them once the stack is chosen.
 
 ## 7. Change log
+- 2026-10-14, Junior for Tolu: decision 0008 (tech stack, proposed): added NFR-REL-06, NFR-SEC-20, NFR-AI-03 to 05; NFR-COMP-03 reworded (still Open). NFR-AI-03 narrows FR-SRCH-02 for the beta without changing it. Now 115 functional and 64 non-functional requirements.
+- 2026-10-14, Junior for Tolu: sign-in decided (OQ E13; FR-AUTH-03 to 06 accepted); 0007 accepted (FR-POST-15, FR-TEAM-03 accepted); rating integrity without a required phone: added FR-POST-16 to 18, FR-MAP-12, FR-MOD-08, NFR-PRIV-09. Now 115 functional and 59 non-functional requirements.
 - 2026-10-14, Junior for Isaac: added FR-POST-15 (past visits) and FR-TEAM-03 (founding posters excluded from measures) from decision 0007 (proposed). Now 110 functional and 58 non-functional requirements.
 - 2026-10-14, Junior for Isaac: added NFR-SEC-14 to 19 from the threat model. Now 108 functional and 58 non-functional requirements.
 - 2026-10-14, Junior for Isaac: review pass. Added FR-PROF-09 to 11, FR-PLC-10, FR-FEED-05, FR-NOT-04, FR-MOD-07, NFR-REL-04 and 05, NFR-SEC-11 to 13, NFR-PRIV-08 (photo location metadata); clarified FR-POST-07, FR-POST-13, FR-SRCH-02, FR-SET-03, NFR-SEC-03, NFR-PRIV-05. Now 108 functional and 52 non-functional requirements.

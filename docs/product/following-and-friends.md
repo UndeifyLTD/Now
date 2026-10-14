@@ -76,7 +76,7 @@ No public rank, no streak, and no "who viewed your profile".
 
 ## 8. Anti-abuse and safety
 - **Follow limits:** a cap on how fast someone follows (per day) and on follow-unfollow churn, never on the total number followed. They stop spam bots mass-following for attention, follow-for-follow games that fake follower counts, harassment by repeated follow-unfollow, and scripts copying posts. Set high enough that real people never notice. (Accepted by Isaac 2026-10-14; numbers set during the build.)
-- Sign-in method is open until Tolu decides (open question E13). If phone numbers are not required, the anti-gaming rules in 0003 carry the load against fake accounts, and a phone check before ratings count publicly can be added if fakes appear.
+- Sign-in (decided by Tolu, 2026-10-14): Google, Apple or email one-time code, phone optional. Phone verification is optional. Rating integrity relies on new-account weighting, per-account rating limits, coordinated-activity detection and review of suspicious rating bursts. These controls reduce abuse risk but do not eliminate it. A suspicious account can be asked for an extra check, with phone as one option (FR-MOD-08).
 - Following never reveals where anyone is right now. No live location; posts show the date, never the time, and appear 1 hour later by default.
 - Venues never see phone numbers or real identities; usernames are public.
 

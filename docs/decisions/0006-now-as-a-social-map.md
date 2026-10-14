@@ -28,7 +28,7 @@ NOW is a social app for places. People post about places they've been (photos, t
 | 17 | Company focus | NOW goes first; Lingora continues but is on hold for now. **Isaac, 2026-10-14:** Lingora on hold until further notice, because there is no data yet on whether users need it; resume once that data arrives (expected end of 2026 or early 2027) | Company priority (accepted by Isaac) |
 | 18 | Price per head | Optional on every post. A place shows a price range only once at least 3 people have given one; team-seeded posts always include it | 0003 (price asked on every "Did you go?") |
 | 19 | Rating | Isaac, 2026-10-14: keep Worth it / Mid / No over star ratings (stars inflate and don't measure value for money); the wording may change later | None |
-| 20 | Sign-in method | **Open until Tolu decides.** Isaac proposes Google, Apple or email (one-time code), phone optional (open question E13) | 0003 (phone sign-in) |
+| 20 | Sign-in method | **Decided by Tolu, 2026-10-14:** Google, Apple or email (one-time code, no passwords), phone optional, as Isaac proposed. Phone verification is optional. Rating integrity relies on new-account weighting, per-account rating limits, coordinated-activity detection and review of suspicious rating bursts. These controls reduce abuse risk but do not eliminate it. | 0003 (phone sign-in) |
 
 ## How the app works
 
@@ -64,7 +64,7 @@ The first time someone posts, the app asks them to choose their default.
 4. **Tap a pin:** name, area, best photo, "56 people have been · 23 posts · 18 say worth it · 80 saved", the usual price per head, top tags, "3 people you follow went". Buttons: Save · Share · Open.
 5. **Place page:** photo grid, summary (worth-it %, price, tags), posts (people you follow first, then newest or most liked), venue replies clearly labelled, Directions (opens Google Maps), Report.
 6. **Tap a post:** photos, words, likes, comments, the poster's profile and a Follow button.
-7. **Sign-up** (when the user tries to save, like, follow or post): phone number and a text-message code; confirm 18 or over; choose a username; then optional display name, photo, bio, "follow a few people" suggestions and interests.
+7. **Sign-up** (when the user tries to save, like, follow or post): Google, Apple or an email one-time code, phone optional (row 20); confirm 18 or over; choose a username; then optional display name, photo, bio, "follow a few people" suggestions and interests.
 8. **Posting (+):** pick the place (nearby suggestions or search; "Add a new place" if missing) → 1–5 photos, compressed on the phone → Worth it / Mid / No → price bucket (optional, "Skip" one tap away) → tags → optional text → who sees it → when it shows (1 hour later by default, or "post now"). Posts show the **date, never the time**.
 9. **Feed:** Following (newest first) and Near you (popular public posts nearby).
 10. **Profile:** username, photo, bio, followers, following, places been; Posts, Map and Saved (private) tabs; privacy settings.
@@ -91,7 +91,7 @@ A venue claims its page, replies once per post, and reports factual errors or fa
 ## Kept from earlier decisions
 - The trust rule (0002), for when visibility sales start.
 - Price per head, Worth it / Mid / No, practical tags, outing spots and the "Free or cheap" chip (0002, 0003).
-- Anti-gaming: phone sign-in, one rating per place per 30 days, new accounts count half, price as buckets, bursts held for review, no receipts from users (0003).
+- Anti-gaming: one rating per place per 30 days, new accounts count half, price as buckets, coordinated rating bursts held for review and kept out of totals, no verdict under 3 ratings, extra checks for suspicious accounts, no receipts from users (0003; FR-POST-11 to 13 and 16 to 18, FR-MAP-12, FR-MOD-08). Phone verification is optional. Rating integrity relies on new-account weighting, per-account rating limits, coordinated-activity detection and review of suspicious rating bursts. These controls reduce abuse risk but do not eliminate it.
 - Honesty labels on team-seeded places ("NOW team · visited [date]") and no percentages until 3 people have rated (0003).
 - No live location in the first release, no home pins, date never time, 18+ at launch (0002, 0006).
 - Groups, voting and chat out of the first release; a plain Share link stays (0003, Isaac's changes).

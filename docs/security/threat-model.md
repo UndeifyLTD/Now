@@ -47,11 +47,11 @@ Mobile apps · the API · public share pages · AI search · photo upload · sha
 | T-08 | Photo metadata reveals a home or the exact time | A1 | Metadata stripped on the phone and on the server (NFR-PRIV-08) | Upload a real geotagged photo; check the stored file |
 | T-09 | Posting time reveals someone is at a place right now | A1 | 1-hour default delay; date never time (FR-POST-07, FR-POST-08) | Functional tests |
 | T-10 | A home is pinned as a place | A1 | Member-added places private until approved (FR-PLC-07) | Functional and moderation checks |
-| T-11 | Account taken over by SIM swap or phishing | A5 | Recovery that survives SIM swap (FR-AUTH-09); Google, Apple or email sign-in if chosen (OQ E13); log out everywhere | Recovery walkthrough before the beta |
+| T-11 | Account taken over by SIM swap or phishing | A5 | Recovery that survives SIM swap (FR-AUTH-09); Google, Apple or email sign-in, phone optional (OQ E13, decided); log out everywhere | Recovery walkthrough before the beta |
 | T-12 | Codes requested for thousands of numbers to run up our SMS bill ("SMS pumping") or to guess codes | A9, A5 | Rate limits per number, device and network; code attempt limits; spending cap and alert (NFR-SEC-06, NFR-SEC-14, NFR-COST-02) | Rate-limit tests |
 | T-13 | Sign-in reveals whether an email or number has an account | A1, A4 | Same response either way (NFR-SEC-12) | API test |
 | T-14 | A stolen session token from a lost or infected phone | A5 | Short-lived tokens in secure storage; log out everywhere (NFR-SEC-13, FR-AUTH-08) | Security review |
-| T-15 | Fake accounts rate a place up or down | A2, A3 | One rating per place per 30 days; new accounts at half weight; bursts held (FR-POST-11 to 13) | Unit tests; beta monitoring |
+| T-15 | Fake accounts rate a place up or down | A2, A3 | One rating per place per 30 days; new accounts at half weight; coordinated bursts held on several signals and kept out of totals; no verdict under 3 ratings; extra checks for suspicious accounts (FR-POST-11 to 13, 16 to 18, FR-MAP-12, FR-MOD-08) | Unit tests; beta monitoring |
 | T-16 | A venue mass-reports honest reviews to get them removed | A2 | Reports never remove anything automatically; a person decides ([moderation playbook](../operations/moderation-playbook.md)) | Moderation drill |
 | T-17 | Bots mass-follow for attention or fake influence | A4 | Follow speed and churn limits (FR-SOC-10) | Rate-limit tests |
 | T-18 | A malformed or oversized file uploaded as a "photo" | A4 | Type and size checks, re-encoding on the server (NFR-SEC-11) | Upload tests with bad files |

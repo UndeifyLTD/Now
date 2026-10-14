@@ -31,7 +31,7 @@
 ## 3. Signing up
 The app asks the user to sign up the moment they try to save, like, comment, follow, post or use AI search. After signing up, the action they tried completes.
 
-1. **Sign-in method: open until Tolu decides (open question E13).** Isaac proposes Google, Apple or email (a one-time code, no passwords), with phone optional. Until then the working assumption is a phone number and a text-message code.
+1. **Sign-in method (decided by Tolu, 2026-10-14):** Google, Apple or email (a one-time code, no passwords), phone optional (0006 row 20).
 2. **Date of birth.** Under 18 can't continue (adults only at launch). **(Accepted by Isaac 2026-10-14: ask for the date of birth, keep only "18 or over", don't store the date.)**
 3. **Username** (required, unique; letters, numbers, dot and underscore). **(Accepted by Isaac 2026-10-14: can be changed, at most once every 30 days, so people can't hop names to dodge reports.)**
 4. Optional: **display name** (real name or not), **photo**, **bio**, **home city**.

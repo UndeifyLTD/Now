@@ -12,8 +12,8 @@ Read this section first. It says what is happening now and what to do next. If s
 - **The test:** a 4-week private beta of the real app on Android and iOS ([validation/beta-plan.md](validation/beta-plan.md)), replacing the WhatsApp concierge test. Because the beta is a real app, **the tech stack comes first**.
 - **Next actions, in order:**
   1. Tolu leads the tech stack choices: E1–E5, E9–E11 in [open questions](open-questions.md). Owner: Tolu, with Isaac.
-  2. Both founders lock the beta pass marks (Junior's draft in the beta plan) (T14); Tolu decides sign-in (E13) and the welcome screen (P13). Owner: Isaac, Tolu.
-  3. Capacity, area and seed budget (T1–T3). Owner: Isaac, Tolu.
+  2. Both founders lock the beta pass marks (Junior's draft in the beta plan) (T14); Tolu decides the welcome screen (P13); sign-in decided 2026-10-14 (E13). Owner: Isaac, Tolu.
+  3. Capacity and area (T1, T2); seed budget decided by 0007. Owner: Isaac, Tolu.
   4. Junior drafts the participant notice (legal item 1), the community rules and the interview script. Owner: Junior.
 - **Waiting on:** Tolu (stack), both founders (pass marks, T1–T4), Isaac (T9, T11).
 - **Where things live:** requirements in [requirements/srs.md](requirements/srs.md) and risks in [requirements/risk-register.md](requirements/risk-register.md); decisions in [decisions/](decisions/); the beta in [validation/beta-plan.md](validation/beta-plan.md); product detail in [product/](product/); undecided questions in [open-questions.md](open-questions.md); legal items in the [legal action list](legal/legal-action-list.md); research in [research/](research/).
@@ -36,17 +36,17 @@ Read this section first. It says what is happening now and what to do next. If s
 | Concept research | ✅ | 2026-10-13 | Update when facts change | Junior | [research/2026-10-13-concept-research.md](research/2026-10-13-concept-research.md) |
 | ChatGPT report review | ✅ | 2026-10-13 | History only | Junior | Concept research, addendum |
 | Tolu's brief review | ✅ | 2026-10-13 | History only | Junior | [research/2026-10-13-tolu-brief-review.md](research/2026-10-13-tolu-brief-review.md) |
-| Drop LIFE, focus on NOW (0001) | 🟡 | 2026-10-13 | Tolu accepts or challenges (0006 assumes it) | Tolu | [decisions/0001](decisions/0001-drop-life-focus-on-now.md) |
+| Drop LIFE, focus on NOW (0001) | ✅ | 2026-10-14 | Accepted by Tolu | Tolu | [decisions/0001](decisions/0001-drop-life-focus-on-now.md) |
 | Trust rule, area, safety (0002) | ✅ | 2026-10-14 | Accepted as amended by 0006 | Both | [decisions/0002](decisions/0002-content-trust-rule-and-launch-zone.md) |
 | Home screen (0003) | ✅ | 2026-10-14 | Decided by 0006: map home with a "This weekend near you" strip | Both | [decisions/0003](decisions/0003-home-screen.md) |
 | Rating rules and venue complaints (0004) | ✅ | 2026-10-14 | Accepted as amended by 0006 (free text allowed); lawyer reviews before launch | Both | [decisions/0004](decisions/0004-rating-rules-and-venue-complaints.md) |
-| Working name and public copy (0005) | 🟡 | 2026-10-13 | Tolu agreed the name will change; tagline part still his to accept | Tolu | [decisions/0005](decisions/0005-working-name-and-public-copy.md) |
+| Working name and public copy (0005) | ✅ | 2026-10-14 | Accepted by Tolu, both parts | Tolu | [decisions/0005](decisions/0005-working-name-and-public-copy.md) |
 | NOW as a social map (0006) | ✅ | 2026-10-14 | Accepted by Isaac | Both | [decisions/0006](decisions/0006-now-as-a-social-map.md) |
 | User walkthrough | ✅ | 2026-10-14 | Junior's proposals accepted by Isaac; welcome screen is Tolu's call (P13) | Both | [product/user-walkthrough.md](product/user-walkthrough.md) |
 | Following and friends | ✅ | 2026-10-14 | Accepted by Isaac, with saved audience lists | Both | [product/following-and-friends.md](product/following-and-friends.md) |
 | Concierge test plan | ⏸️ | 2026-10-14 | Superseded by the beta; history only | — | [validation/test-plan.md](validation/test-plan.md) |
 | Beta plan | ✅ | 2026-10-14 | Accepted; pass marks still to lock (T14) | Both | [validation/beta-plan.md](validation/beta-plan.md) |
-| Tech stack | 🟡 | 2026-10-14 | Now before the beta (E1–E5, E9–E11) | Tolu | Track D below |
+| Tech stack | 🟡 | 2026-10-14 | Proposed in decision 0008 (Tolu), waiting for Isaac; conditions before testers | Tolu | Track D below |
 | Beta build | ⛔ | — | Blocked by the tech stack | Tolu | Track D below |
 | Place data (Overture extract) | ✅ | 2026-10-13 | Merge duplicates before seeding | Tolu | [data/](../data/) |
 | Open questions map | ✅ | 2026-10-14 | Answer and delete one by one | Everyone | [open-questions.md](open-questions.md) |
@@ -67,7 +67,7 @@ Read this section first. It says what is happening now and what to do next. If s
 | 3. Validation (private beta) | 🟡 | Beta accepted; pass marks, area and budget open; needs the build. **The critical gap** |
 | 4. Business model and pricing | ⏸️ | Trust rule set; money deferred until users are proven |
 | 5. Place data | 🔄 | Overture extract done; duplicates open |
-| 6. Seeded content | ⬜ | Budget and the no-freebies rule first (T3, T4) |
+| 6. Seeded content | ⬜ | Budget decided (0007); the no-freebies rule first (T4) |
 | 7. Product strategy | ✅ | 0006 accepted |
 | 8. MVP scope | 🔄 | Scope in 0006 and the walkthrough; release criteria after the beta |
 | 9. Brand and UX | ⬜ | Own visual identity; real name before going public |
@@ -115,11 +115,12 @@ The plan, measures and draft pass marks are in the [beta plan](validation/beta-p
 
 **Before day 1:**
 - ⬜ Tech stack chosen and the beta built (Track D). Owner: Tolu.
-- ⬜ Capacity and owners (T1), area (T2), seed budget (T3), no-freebies rule (T4). Owner: Isaac, Tolu.
+- ⬜ Capacity and owners (T1), area (T2), no-freebies rule (T4). Seed budget decided (0007). Owner: Isaac, Tolu.
 - ⬜ Pass marks locked (T14). Owner: Isaac, Tolu.
 - ⬜ Participant notice and deletion date (legal items 1, 2); participant sheet (T9). Owner: Junior, Isaac.
 - ⬜ 20–30 behaviour interviews. Owner: Isaac, Tolu.
-- ⬜ Recruit 8–12 friend groups; seed the area with the low-cost plan (decision 0007, proposed, waiting for Tolu): about 40–80 posts. Owner: Isaac, Tolu.
+- ⬜ Recruit 5–10 founding posters **at least 14 days before day 1**, so their ratings count in full by day 1 (0007, T16). Owner: Isaac, Tolu.
+- ⬜ Recruit 8–12 friend groups; seed the area with the low-cost plan (decision 0007, accepted): about 40–80 posts. Owner: Isaac, Tolu.
 - ⬜ Start date: set once the build date is known (T15). Owner: Isaac.
 
 **Gate:** the beta plan's decision rule: continue (4+ pass, including posting and repeat use), change (2–3 pass), or kill. Signed by both founders (T13).
@@ -153,7 +154,7 @@ The plan, measures and draft pass marks are in the [beta plan](validation/beta-p
 ### Stage 7. Product strategy
 
 - ✅ NOW as a social map ([0006](decisions/0006-now-as-a-social-map.md)); 0002–0004 accepted as amended.
-- 🟡 0001 and the tagline part of 0005, waiting for Tolu.
+- ✅ 0001 and the tagline part of 0005, accepted by Tolu on 2026-10-14.
 
 ### Stage 8. MVP scope
 
@@ -173,8 +174,9 @@ The plan, measures and draft pass marks are in the [beta plan](validation/beta-p
 
 ### Stages 10–12. Technical planning, build, testing and security
 
-- 🟡 Stack and hosting (E1), maps (E2), SMS codes (E3), SIM-swap recovery (E4), place data (E5), share-in (E9), AI search (E10), store accounts (E11). Owner: Tolu.
-- ⛔ Beta build: map, pins, place pages, posts with free text, follow and friends, Saved, "Been here", share link, share-in, AI search, reports and the moderation queue. Blocked by the stack.
+- 🟡 Stack proposed in [decision 0008](decisions/0008-tech-stack.md) (Tolu, waiting for Isaac): E1, E2, E5, E6, E9, E10; SMS (E3, E4) after the beta; store accounts (E11, Isaac). Owner: Tolu.
+- ⬜ Week-1 spike (0008 conditions 1, 4, 9): real Tecno or Infinix phone test (map, photo scrolling, place pages, navigation); tile-failure test with the list view; share-in on Android and iOS. Owner: Tolu.
+- ⛔ Beta build: map, pins, place pages, posts with free text, follow and friends, Saved, "Been here", share link, share-in, AI search, reports and the moderation queue. Blocked until 0008 is accepted.
 - ⛔ The access-control tests in [0002 section 6](decisions/0002-content-trust-rule-and-launch-zone.md) and [following and friends](product/following-and-friends.md), automated before the beta.
 - ⛔ Security review before the beta goes to testers.
 - ⏸️ Groups, voting, chat and live location: deferred (0003, 0006).
