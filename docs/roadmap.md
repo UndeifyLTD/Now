@@ -16,7 +16,7 @@ Read this section first. It says what is happening now and what to do next. If s
   3. Capacity, area and seed budget (T1–T3). Owner: Isaac, Tolu.
   4. Junior drafts the participant notice (legal item 1), the community rules and the interview script. Owner: Junior.
 - **Waiting on:** Tolu (stack), both founders (pass marks, T1–T4), Isaac (T9, T11).
-- **Where things live:** decisions in [decisions/](decisions/); the beta in [validation/beta-plan.md](validation/beta-plan.md); product detail in [product/](product/); undecided questions in [open-questions.md](open-questions.md); legal items in the [legal action list](legal/legal-action-list.md); research in [research/](research/).
+- **Where things live:** requirements in [requirements/srs.md](requirements/srs.md) and risks in [requirements/risk-register.md](requirements/risk-register.md); decisions in [decisions/](decisions/); the beta in [validation/beta-plan.md](validation/beta-plan.md); product detail in [product/](product/); undecided questions in [open-questions.md](open-questions.md); legal items in the [legal action list](legal/legal-action-list.md); research in [research/](research/).
 
 ### Status key
 
@@ -50,6 +50,8 @@ Read this section first. It says what is happening now and what to do next. If s
 | Beta build | ⛔ | — | Blocked by the tech stack | Tolu | Track D below |
 | Place data (Overture extract) | ✅ | 2026-10-13 | Merge duplicates before seeding | Tolu | [data/](../data/) |
 | Open questions map | ✅ | 2026-10-14 | Answer and delete one by one | Everyone | [open-questions.md](open-questions.md) |
+| Requirements (SRS) | ✅ | 2026-10-14 | 101 functional, 46 non-functional; Tolu confirms the Proposed targets with the stack | Tolu, Isaac | [requirements/srs.md](requirements/srs.md) |
+| Risk register | ✅ | 2026-10-14 | 28 risks, 5 High; review weekly | Isaac | [requirements/risk-register.md](requirements/risk-register.md) |
 | Legal action list (34 items) | 🔄 | 2026-10-14 | Do the V items before the beta | Isaac | [legal/legal-action-list.md](legal/legal-action-list.md) |
 | Lawyer engaged | ⬜ | — | Book one before public launch; items 3, 6 and 34 first | Isaac | Legal list, section 2 |
 | Real name | ⬜ | — | "NOW" is the working name; shortlist before going public | Junior, Isaac | [decisions/0005](decisions/0005-working-name-and-public-copy.md) |

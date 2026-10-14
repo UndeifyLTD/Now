@@ -5,7 +5,7 @@ NOW is a social map of places, starting in Lagos. People post about places they'
 **Status:** design, moving to the build of a private beta, as of 2026-10-14. No product code yet. Private repo.
 
 ## Start here
-`docs/roadmap.md` is the master plan and progress tracker: what is happening now, what comes next and who owns it. Everything still undecided is in `docs/open-questions.md`, and every legal item is in `docs/legal/legal-action-list.md`.
+`docs/roadmap.md` is the master plan and progress tracker: what is happening now, what comes next and who owns it. Everything still undecided is in `docs/open-questions.md`, and every legal item is in `docs/legal/legal-action-list.md`. Every requirement is tracked in `docs/requirements/srs.md` and every risk in `docs/requirements/risk-register.md`.
 
 ## Read in this order
 1. `docs/decisions/0006-now-as-a-social-map.md`: **what NOW is now.** Proposed by Tolu, accepted by Isaac on 2026-10-14. Where it conflicts with earlier decisions, it wins.

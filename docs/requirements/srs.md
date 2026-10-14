@@ -1,0 +1,339 @@
+# NOW Software Requirements Specification (SRS)
+
+**Status:** Living document, v1 written by Junior on 2026-10-14 for Isaac and Tolu. Built from the accepted decisions (0002–0006), [user walkthrough](../product/user-walkthrough.md), [following and friends](../product/following-and-friends.md), the [beta plan](../validation/beta-plan.md) and the [legal action list](../legal/legal-action-list.md). Risks are tracked separately in the [risk register](risk-register.md).
+
+## 1. Introduction
+
+### 1.1 Purpose
+This document lists everything NOW must do (functional requirements) and how well it must do it (non-functional requirements), in one trackable place. It is the checklist Tolu builds against, the list the beta is tested against, and the record of what was agreed.
+
+### 1.2 Scope
+NOW (working name) is a social map of places, starting in Lagos. Users post about places they've been (photos, their own words, Worth it / Mid / No, an optional price per head), follow each other by username, and open a map of public pins. It runs on Android and iOS. This version covers the **private beta** and the **first public launch**; later features are listed in section 5 so nothing is lost.
+
+### 1.3 How to read the tables
+
+| Column | Meaning |
+|---|---|
+| **ID** | Permanent. Never reused or renumbered, even if the requirement is dropped. |
+| **Priority** | **Must** (the release fails without it), **Should** (important; can slip one release), **Could** (nice to have), **Won't** (agreed out of scope for now). |
+| **Release** | **Beta** (needed for the private beta), **Launch** (needed before public launch), **Later**. |
+| **Source** | Where it was agreed: D0006 = decision 0006, WT = user walkthrough, FF = following and friends, BP = beta plan, LG12 = legal item 12, OQ E13 = open question E13. |
+| **Status** | **Accepted** (agreed by the founders), **Proposed** (Junior's suggestion, needs a founder's OK), **Open** (waiting on a named open question), **Built**, **Verified** (tested and passing), **Deferred**, **Dropped**. |
+
+### 1.4 How to add or change a requirement
+1. Add a row at the end of the right table with the next free ID in that group (for example FR-POST-16).
+2. Write it as "The app/system shall…": one testable thing per row.
+3. Set Priority, Release and Source, and Status **Proposed** until a founder agrees.
+4. If a decision changes a requirement, edit the row, keep the ID, and add a line to the change log (section 7) in the same commit.
+5. Never delete a row; set Status to **Dropped** with a one-line reason.
+
+## 2. Overall description
+
+### 2.1 Users
+| User | Description |
+|---|---|
+| Guest | Opens the app without an account. Can browse the public map, places, public posts and public profiles, and use normal search. |
+| Member | Signed-in adult (18+). Posts, saves, follows, comments, uses AI search. Account public or private. |
+| NOW team | Founders and helpers. Seed places with labelled posts, approve user-added places, moderate. |
+| Venue (later) | A business that claims its page, replies to posts and, once money starts, buys labelled promotion. |
+
+### 2.2 Operating environment
+- Android and iOS apps from the beta (D0006). Most Nigerian phones are low-end Android (Tecno, Infinix; 3–4 GB RAM).
+- Mobile data costs about ₦430–640 per GB; many users are on patchy 3G/4G.
+- A public web page for shared place links (no app needed to view).
+
+### 2.3 Constraints
+- Nigeria Data Protection Act 2023 and GAID 2025: DPIA, NDPC registration, privacy notice, transfer basis (LG7, LG12, LG15, LG16).
+- Apple and Google store rules: user-generated content controls, in-app account deletion, sign-in options (LG22, LG25).
+- Overture Maps licences: attribution required (LG23).
+- Meta's ban on AI-first WhatsApp Business API bots (LG27); TikTok and Instagram terms for links (LG26).
+- No paid ads; free or cheap services first.
+
+### 2.4 Assumptions and dependencies
+- The tech stack, map provider, sign-in method and AI provider are not chosen yet (OQ E1–E3, E10, E13).
+- The team seeds about 40 places in one area before the beta (BP).
+
+## 3. Functional requirements
+
+### 3.1 Accounts and sign-in (FR-AUTH)
+| ID | The app/system shall… | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| FR-AUTH-01 | Let guests browse the public map, place pages, public posts and public profiles without an account. | Must | Beta | WT §2 | Accepted |
+| FR-AUTH-02 | Ask a guest to sign up when they try to save, like, comment, follow, post or use AI search, then complete that action after sign-up. | Must | Beta | WT §3 | Accepted |
+| FR-AUTH-03 | Offer sign-in by Google, Apple or email one-time code, with phone optional (working assumption until decided: phone number and text-message code). | Must | Beta | D0006 row 20, OQ E13 | Open |
+| FR-AUTH-04 | Offer Sign in with Apple (or an equivalent private option) on iPhone whenever Google sign-in is offered. | Must | Beta | Apple guideline 4.8, OQ E13 | Open |
+| FR-AUTH-05 | Use one-time codes for email sign-in and store no passwords. | Should | Beta | OQ E13 | Open |
+| FR-AUTH-06 | Let a member link several sign-in methods to one account. | Should | Launch | OQ E13 | Open |
+| FR-AUTH-07 | Ask for date of birth at sign-up, stop anyone under 18, and keep only "18 or over" (not the date). | Must | Beta | D0006, WT §3 | Accepted |
+| FR-AUTH-08 | Let a member log out of all devices. | Should | Beta | WT §5 | Accepted |
+| FR-AUTH-09 | Provide account recovery that survives a SIM swap. | Must | Beta | OQ E4 | Open |
+| FR-AUTH-10 | Require members to accept the community rules at sign-up. | Must | Beta | D0006 | Accepted |
+
+### 3.2 Profiles (FR-PROF)
+| ID | The app/system shall… | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| FR-PROF-01 | Require a unique username (letters, numbers, dot, underscore). | Must | Beta | WT §3 | Accepted |
+| FR-PROF-02 | Allow a username change at most once every 30 days. | Should | Beta | WT §3 | Accepted |
+| FR-PROF-03 | Let members add an optional display name, photo, bio and home city. | Must | Beta | WT §3 | Accepted |
+| FR-PROF-04 | Make accounts public by default, with a switch to private at any time. | Must | Beta | WT §3, FF §6 | Accepted |
+| FR-PROF-05 | Show on a profile: username, display name, photo, bio, home city, follower and following counts, places been; posts and map only as the visibility rules allow. | Must | Beta | FF §4 | Accepted |
+| FR-PROF-06 | Give the owner Posts, Map and Saved tabs; Saved is visible only to the owner. | Must | Beta | WT §4 | Accepted |
+| FR-PROF-07 | Show no public rank, streak or "who viewed your profile". | Must | Beta | D0006, FF §4 | Accepted |
+| FR-PROF-08 | Provide an invite link and QR code on the profile. | Should | Beta | FF §7 | Accepted |
+
+### 3.3 Following and friends (FR-SOC)
+| ID | The app/system shall… | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| FR-SOC-01 | Let members follow and unfollow others (one-way). | Must | Beta | FF §1 | Accepted |
+| FR-SOC-02 | Treat two members who follow each other as friends, and tell both "you're now friends". | Must | Beta | FF §2 | Accepted |
+| FR-SOC-03 | Send follow requests to private accounts, which the owner accepts or declines. | Must | Beta | FF §2 | Accepted |
+| FR-SOC-04 | Let a member remove a follower without telling them; this ends any friendship. | Must | Beta | FF §6 | Accepted |
+| FR-SOC-05 | Keep existing followers when an account switches to private. | Should | Beta | FF §6 | Accepted |
+| FR-SOC-06 | Block: neither member can find, follow, see or comment on the other; follows both ways are removed; the blocked member's comments on the blocker's posts are hidden; the blocked member isn't told. | Must | Beta | FF §6 | Accepted |
+| FR-SOC-07 | Let a member mute another without unfollowing. | Should | Beta | FF §6 | Accepted |
+| FR-SOC-08 | Suggest people: "followed by people you follow", people posting near you, places in common (public posts only). | Should | Beta | FF §7 | Accepted |
+| FR-SOC-09 | Match phone contacts only if the member opts in, hashed, never storing raw numbers. | Could | Beta | FF §7, LG9 | Accepted |
+| FR-SOC-10 | Limit how fast a member can follow (per day) and repeated follow-unfollow, never the total number followed. | Should | Beta | FF §8 | Accepted |
+| FR-SOC-11 | Hide a private account's follower and following lists from anyone not approved. | Must | Beta | FF §4 | Accepted |
+
+### 3.4 Map (FR-MAP)
+| ID | The app/system shall… | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| FR-MAP-01 | Open on the map as the home screen. | Must | Beta | D0006 row 1 | Accepted |
+| FR-MAP-02 | Explain why before asking for location; if refused, let the member pick an area by hand; never show anyone's location to others. | Must | Beta | WT §2 | Accepted |
+| FR-MAP-03 | Pin only places with at least one visible post with a photo; other places are searchable but unpinned. | Must | Beta | WT §2 | Accepted |
+| FR-MAP-04 | Rank pins by popularity (worth-it rate, posts, saves over the last 90 days), show the top ones when zoomed out, and group dense pins into a count bubble. | Must | Beta | WT §2, OQ E12 | Accepted |
+| FR-MAP-05 | Label each pin with a category icon and a line such as "₦15–25k · 8 of 10 worth it". | Must | Beta | WT §2 | Accepted |
+| FR-MAP-06 | Filter by category: All, Eat, Drinks, Cafés, Go out, Outdoors, Free or cheap. | Must | Beta | WT §2 | Accepted |
+| FR-MAP-07 | Switch between Everyone and People I follow (members only). | Must | Beta | WT §2 | Accepted |
+| FR-MAP-08 | Show a "Tonight near you" (Monday–Wednesday) or "This weekend near you" (Thursday–Sunday) strip of top recent public posts. | Should | Beta | D0006 row 1, WT §2 | Accepted |
+| FR-MAP-09 | Offer a list view of the same results. | Must | Beta | WT §2 | Accepted |
+| FR-MAP-10 | Never show a private account's posts as public pins. | Must | Beta | FF §3 | Accepted |
+| FR-MAP-11 | Hand off directions to Google Maps or Apple Maps. | Must | Beta | WT §2 | Accepted |
+
+### 3.5 Places (FR-PLC)
+| ID | The app/system shall… | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| FR-PLC-01 | Import place records from Overture Maps for the chosen area, merge duplicates, and show attribution in the app. | Must | Beta | OQ E5, LG23 | Accepted |
+| FR-PLC-02 | Show a preview card on pin tap: name, area, best photo, been/posts/worth-it/saved counts, usual price, top tags, people you follow who went; Save, Share, Open. | Must | Beta | WT §2 | Accepted |
+| FR-PLC-03 | Show a place page: photo grid, summary (worth-it %, price, vibe and practical tags), posts (people you follow first, then newest or most liked), Directions, Report. | Must | Beta | WT §2 | Accepted |
+| FR-PLC-04 | Count every post and "Been here" anonymously in a place's totals, whatever its audience, and show a total or price range only once at least 3 people contributed. | Must | Beta | FF §3 | Accepted |
+| FR-PLC-05 | Count in "people you follow went" only posts the viewer is allowed to see, listing friends first. | Must | Beta | FF §3, §5 | Accepted |
+| FR-PLC-06 | Label team-seeded posts "NOW team · visited [date]". | Must | Beta | D0003, D0006 | Accepted |
+| FR-PLC-07 | Let members add a missing place (name, category, pin), visible only to them and their friends until the team approves it; tell them never to pin homes. | Must | Beta | D0006 row 14 | Accepted |
+| FR-PLC-08 | Show how many people saved a place, never who. | Must | Beta | D0006 | Accepted |
+| FR-PLC-09 | Summarise practical tags on the place page (dress code, parking, noise, group size). | Should | Beta | D0002, D0003 | Accepted |
+
+### 3.6 Posts and ratings (FR-POST)
+| ID | The app/system shall… | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| FR-POST-01 | Let a member post about a place with 1–5 photos, compressed on the phone before upload. | Must | Beta | WT §4 | Accepted |
+| FR-POST-02 | Require Worth it / Mid / No on every post (wording may change). | Must | Beta | D0006 row 19 | Accepted |
+| FR-POST-03 | Offer an optional price-per-head bucket (under ₦10k, ₦10–20k, ₦20–35k, ₦35k+) with a one-tap Skip. | Must | Beta | D0006 rows 8, 18 | Accepted |
+| FR-POST-04 | Offer vibe tags and practical tags. | Should | Beta | WT §4 | Accepted |
+| FR-POST-05 | Allow optional text with a length limit. | Must | Beta | D0006 row 3 | Accepted |
+| FR-POST-06 | Hold posts and comments containing risky words ("scam", "poison", "fraud", named staff) for review, telling the poster "Your post is being checked." | Must | Beta | D0006 | Accepted |
+| FR-POST-07 | Publish posts 1 hour later by default, with a "Post now" option. | Must | Beta | D0006 row 13 | Accepted |
+| FR-POST-08 | Show a post's date, never its time. | Must | Beta | D0006 | Accepted |
+| FR-POST-09 | Let the poster edit text and tags, change the audience, or delete the post. | Must | Beta | WT §4 | Accepted |
+| FR-POST-10 | Offer an optional "better or worse than [another place you called worth it]?" step that builds the member's private ranked list. | Could | Beta | D0003 change 3 | Accepted |
+| FR-POST-11 | Allow one rating per account per place every 30 days. | Must | Beta | D0003 anti-gaming | Accepted |
+| FR-POST-12 | Count a new account's ratings at half weight until it is 14 days old and has rated 3 different places. | Must | Beta | D0003 anti-gaming | Accepted |
+| FR-POST-13 | Hold for review more than 5 ratings on one place within 24 hours from young accounts. | Must | Beta | D0003 anti-gaming | Accepted |
+| FR-POST-14 | Accept no receipt uploads. | Won't | — | D0003 | Accepted |
+
+### 3.7 Audiences and lists (FR-AUD)
+| ID | The app/system shall… | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| FR-AUD-01 | Offer post audiences: Public, Friends, the member's saved lists, Choose people, Only me; ask for a default on the first post. | Must | Beta | D0006, FF §3 | Accepted |
+| FR-AUD-02 | Let members create, name, rename and edit several saved lists of friends. | Must | Beta | FF §1 | Accepted |
+| FR-AUD-03 | Allow only friends on lists and in one-off picks. | Must | Beta | FF §3 | Accepted |
+| FR-AUD-04 | Remove access immediately, to every post shared to a list or pick (old ones included), when someone is removed from the list or stops being a friend. | Must | Beta | FF §3 | Accepted |
+| FR-AUD-05 | Never show list members who else is on a list, never notify adds or removals, and label list posts "shared with a list" for viewers. | Must | Beta | FF §3 | Accepted |
+| FR-AUD-06 | Offer "Choose people" as a one-off pick with "Save as list". | Must | Beta | FF §1 | Accepted |
+| FR-AUD-07 | Show "Only me" posts to their owner only, with an option to change the audience later. | Must | Beta | D0006 | Accepted |
+| FR-AUD-08 | Keep posts up permanently (no 24-hour expiry). | Must | Beta | FF §3 | Accepted |
+
+### 3.8 Saving and "Been here" (FR-SAVE)
+| ID | The app/system shall… | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| FR-SAVE-01 | Let members save a place to a private Saved list. | Must | Beta | WT §4 | Accepted |
+| FR-SAVE-02 | Offer a one-tap "Been here" that is private and counts only in totals. | Must | Beta | WT §4 | Accepted |
+| FR-SAVE-03 | Ask once, a few days after a save, "Did you go to [place]?"; yes records "Been here" and an optional verdict. | Should | Beta | WT §4 | Accepted |
+
+### 3.9 Feed, likes and comments (FR-FEED)
+| ID | The app/system shall… | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| FR-FEED-01 | Show a Following tab: visible posts from people the member follows, newest first. | Must | Beta | WT §4 | Accepted |
+| FR-FEED-02 | Show a Near you tab: popular public posts nearby. | Must | Beta | WT §4 | Accepted |
+| FR-FEED-03 | Let anyone who can see a post like it and comment, with the same guardrails as posts. | Must | Beta | WT §4 | Accepted |
+| FR-FEED-04 | Let a poster delete comments on their posts and turn comments off. | Should | Beta | WT §4 | Accepted |
+
+### 3.10 Sharing (FR-SHR)
+| ID | The app/system shall… | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| FR-SHR-01 | Share a place as a link to a public web page (photo, price, worth-it rate, "Get the app") that carries nothing about the sharer. | Must | Beta | D0003, WT §4 | Accepted |
+| FR-SHR-02 | Receive shares from TikTok and Instagram, suggest places from a TikTok caption (via TikTok's official lookup only), let the member pick the place, and save it privately with the link; never download media. | Should | Beta | D0006 row 4, OQ E9 | Accepted |
+
+### 3.11 Search (FR-SRCH)
+| ID | The app/system shall… | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| FR-SRCH-01 | Search places, areas and usernames, for guests and members. | Must | Beta | WT §2 | Accepted |
+| FR-SRCH-02 | Offer plain-English AI search to members only, answering only from real NOW posts, and saying so when nothing matches. | Must | Beta | D0006 row 12, OQ E10 | Accepted |
+
+### 3.12 Notifications (FR-NOT)
+| ID | The app/system shall… | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| FR-NOT-01 | Notify: new follower, follow request, follow-back (friends), likes, comments, someone you follow posted near you, "Did you go?". | Must | Beta | WT §4 | Accepted |
+| FR-NOT-02 | Let members switch each notification type off. | Must | Beta | WT §4 | Accepted |
+| FR-NOT-03 | Never show private details in lock-screen text. | Must | Beta | D0002 §6 | Accepted |
+
+### 3.13 Safety and moderation (FR-MOD)
+| ID | The app/system shall… | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| FR-MOD-01 | Let anyone report a post, comment, photo, profile or place. | Must | Beta | WT §5 | Accepted |
+| FR-MOD-02 | Remove a photo on a valid "I'm in this photo and didn't agree" report. | Must | Beta | D0006 | Accepted |
+| FR-MOD-03 | Give the team a moderation queue: held posts and comments, reports, photo complaints, new places, suspicious ratings. | Must | Beta | OQ E7 | Accepted |
+| FR-MOD-04 | Let the team ban accounts (for example for demanding freebies in exchange for ratings). | Must | Beta | D0004 R8 | Accepted |
+| FR-MOD-05 | Log every government or legal notice and the action taken. | Should | Launch | D0004 R9, LG32 | Accepted |
+| FR-MOD-06 | Let the team approve or reject member-added places. | Must | Beta | D0006 row 14 | Accepted |
+
+### 3.14 Settings and data (FR-SET)
+| ID | The app/system shall… | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| FR-SET-01 | Provide settings for account type, default audience, saved lists, contacts, location, notifications, blocked and muted accounts, follow requests. | Must | Beta | WT §5 | Accepted |
+| FR-SET-02 | Let members download their data. | Should | Beta | WT §5, LG22 | Accepted |
+| FR-SET-03 | Let members delete their account in the app, final after a 30-day grace period. | Must | Beta | WT §5, LG22 | Accepted |
+
+### 3.15 Team and measurement (FR-TEAM)
+| ID | The app/system shall… | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| FR-TEAM-01 | Let team accounts post seeded content with the "NOW team" label. | Must | Beta | D0006 | Accepted |
+| FR-TEAM-02 | Record the events needed for the beta's six measures (activation, posting, following, saves, repeat use, referral). | Must | Beta | BP | Accepted |
+
+### 3.16 Venues (later) (FR-VEN)
+| ID | The app/system shall… | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| FR-VEN-01 | Let a venue claim its page after verification. | Should | Later | D0004 R7, OQ P7 | Deferred |
+| FR-VEN-02 | Let a venue reply once per post, labelled "Venue reply". | Should | Later | D0002, D0004 R7 | Deferred |
+| FR-VEN-03 | Sell a clearly labelled Promoted pin or card that still shows the place's real rating. | Should | Later | D0002 | Deferred |
+| FR-VEN-04 | Never let a venue remove posts or buy ratings. | Must | Later | D0002 | Accepted |
+| FR-VEN-05 | Never show venues members' phone numbers or real identities. | Must | Later | D0004 R1 | Accepted |
+
+## 4. Non-functional requirements
+
+Targets marked **Proposed** are Junior's starting numbers, to be confirmed by Tolu once the stack is chosen.
+
+### 4.1 Performance and data use (NFR-PERF)
+| ID | Requirement | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| NFR-PERF-01 | The map home is usable within 3 seconds of opening on a 3–4 GB RAM Android phone on 4G. | Should | Beta | Junior | Proposed |
+| NFR-PERF-02 | A place preview opens within 1 second of tapping a pin on 4G. | Should | Beta | Junior | Proposed |
+| NFR-PERF-03 | Photos are compressed on the phone to about 200 KB each before upload. | Must | Beta | WT §4 | Proposed |
+| NFR-PERF-04 | Stills by default; no autoplay video. | Must | Beta | D0002, D0003 | Accepted |
+| NFR-PERF-05 | A typical 5-minute session uses under 10 MB of data. | Should | Beta | Junior | Proposed |
+| NFR-PERF-06 | Map tiles and recently viewed places are cached on the phone. | Should | Beta | Junior | Proposed |
+
+### 4.2 Reliability (NFR-REL)
+| ID | Requirement | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| NFR-REL-01 | A post made on a weak connection is queued and retried without creating duplicates. | Must | Beta | Junior | Proposed |
+| NFR-REL-02 | Daily backups, with a restore tested before public launch. | Must | Launch | Junior | Proposed |
+| NFR-REL-03 | Monthly availability of 99.5% or better after public launch (best effort during the beta). | Should | Launch | Junior | Proposed |
+
+### 4.3 Security (NFR-SEC)
+| ID | Requirement | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| NFR-SEC-01 | Every permission is enforced on the server or database, never only in the app. | Must | Beta | D0002 §6 | Accepted |
+| NFR-SEC-02 | Automated access-control tests (0002 §6 and following-and-friends §9) pass before the beta and before every release. | Must | Beta | D0002 §6, FF §9 | Accepted |
+| NFR-SEC-03 | No secrets in the app bundle or the repo; a secret-scan hook is installed on every clone. | Must | Beta | Roadmap, vault SR-007 | Accepted |
+| NFR-SEC-04 | All traffic over HTTPS; personal data encrypted at rest. | Must | Beta | Junior | Proposed |
+| NFR-SEC-05 | The server never fetches a member-supplied URL; only allowlisted official endpoints (SSRF protection). | Must | Beta | D0002 §6, D0006 | Accepted |
+| NFR-SEC-06 | Rate limits on sign-in codes, posts, comments, follows and AI search. | Must | Beta | FF §8, Junior | Proposed |
+| NFR-SEC-07 | Team and admin accounts use multi-factor sign-in and only the permissions they need. | Must | Beta | Junior | Proposed |
+| NFR-SEC-08 | Dependencies are scanned; known critical vulnerabilities are fixed before a release. | Should | Beta | Junior | Proposed |
+| NFR-SEC-09 | Security-relevant actions (sign-ins, admin actions, staff data access) are logged, without post content or personal details in the logs. | Should | Beta | Junior | Proposed |
+| NFR-SEC-10 | A security review is done before the beta and before public launch. | Must | Beta | Roadmap | Accepted |
+
+### 4.4 Privacy (NFR-PRIV)
+| ID | Requirement | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| NFR-PRIV-01 | Collect the minimum data; keep a data map current, updated in the same change as any feature touching personal data. | Must | Beta | LG19, Junior | Proposed |
+| NFR-PRIV-02 | Location is used only to centre the map and is never stored with a member's identity or shown to anyone. | Must | Beta | WT §2 | Accepted |
+| NFR-PRIV-03 | Saved places and "Been here" taps are never visible to anyone but their owner. | Must | Beta | FF §4 | Accepted |
+| NFR-PRIV-04 | Phone and real identity are disclosed only on a Nigerian court order or a lawyer-checked request; the member is told unless the law forbids it. | Must | Beta | D0004 R1 | Accepted |
+| NFR-PRIV-05 | Privacy notice live before the beta; DPIA done before public launch. | Must | Beta | LG1, LG7, LG16 | Accepted |
+| NFR-PRIV-06 | Hosting location and transfer basis documented. | Must | Launch | LG12 | Accepted |
+| NFR-PRIV-07 | Beta participant data deleted on a fixed date. | Must | Beta | BP, LG2 | Accepted |
+
+### 4.5 Safety (NFR-SAFE)
+| ID | Requirement | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| NFR-SAFE-01 | No live location for individuals in the first release. | Must | Beta | D0006 row 5 | Accepted |
+| NFR-SAFE-02 | No homes on the public map: member-added places stay private until approved. | Must | Beta | D0006 row 14 | Accepted |
+| NFR-SAFE-03 | Adults only (18+) at launch. | Must | Beta | D0006 | Accepted |
+
+### 4.6 Usability and accessibility (NFR-USE)
+| ID | Requirement | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| NFR-USE-01 | A post with only the required parts (place, one photo, verdict) takes under 30 seconds. | Should | Beta | Junior | Proposed |
+| NFR-USE-02 | The app is in English. | Must | Beta | D0006 row 10 | Accepted |
+| NFR-USE-03 | Text follows the phone's font size; key actions have screen-reader labels; pin meaning never relies on colour alone. | Should | Launch | Junior | Proposed |
+
+### 4.7 Compatibility (NFR-COMP)
+| ID | Requirement | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| NFR-COMP-01 | Runs on Android and iOS from the beta. | Must | Beta | D0006 row 11 | Accepted |
+| NFR-COMP-02 | Runs well on low-end Android phones with 3–4 GB RAM. | Must | Beta | Research | Accepted |
+| NFR-COMP-03 | Minimum Android and iOS versions are set with the tech stack. | Must | Beta | OQ E1 | Open |
+| NFR-COMP-04 | Meets Apple and Google rules for user-generated content, account deletion and sign-in options. | Must | Launch | LG22, LG25 | Accepted |
+
+### 4.8 AI search (NFR-AI)
+| ID | Requirement | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| NFR-AI-01 | AI answers come only from NOW posts and never invent a place, opening hours or a price; a test set of questions passes before the beta. | Must | Beta | D0006 | Accepted |
+| NFR-AI-02 | AI search is capped per member per day to control cost. | Should | Beta | Junior | Proposed |
+
+### 4.9 Cost (NFR-COST)
+| ID | Requirement | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| NFR-COST-01 | Monthly cost per active member (maps, sign-in codes, AI, hosting, storage) is measured during the beta. | Must | Beta | Roadmap stage 4 | Accepted |
+| NFR-COST-02 | A spending alert fires when any paid service passes a set monthly cap. | Must | Beta | Junior | Proposed |
+
+### 4.10 Maintainability and measurement (NFR-MAINT)
+| ID | Requirement | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| NFR-MAINT-01 | Risky features (share-in, AI search) can be switched off without an app update. | Should | Beta | Tolu's brief doc 06 | Proposed |
+| NFR-MAINT-02 | Analytics and crash reports carry no personal details and use no third-party ad trackers. | Must | Beta | Junior | Proposed |
+| NFR-MAINT-03 | Any decision that changes a requirement updates this SRS in the same commit. | Must | Beta | Junior | Proposed |
+
+### 4.11 Legal (NFR-LEG)
+| ID | Requirement | Priority | Release | Source | Status |
+|---|---|---|---|---|---|
+| NFR-LEG-01 | Overture attribution shown in the app; licence re-checked on each data release. | Must | Beta | LG23 | Accepted |
+| NFR-LEG-02 | No creator media downloaded or reposted from TikTok or Instagram. | Must | Beta | D0006, LG26 | Accepted |
+| NFR-LEG-03 | Community rules and terms cover users' posts and photos before the beta. | Must | Beta | LG11, LG17 | Accepted |
+
+## 5. Out of scope for the first release (Won't, for now)
+| ID | Item | Source | Status |
+|---|---|---|---|
+| OUT-01 | Live location sharing (if ever built: off by default, chosen friends, auto-expiry, adults only) | D0006 | Deferred |
+| OUT-02 | Chat and direct messages | D0006 | Deferred |
+| OUT-03 | Groups, in-app plans and voting | D0003, D0006 | Deferred |
+| OUT-04 | Events, tickets and bookings | D0006 | Deferred |
+| OUT-05 | Money from venues (promotion, insights) | D0006 row 15 | Deferred |
+| OUT-06 | Public ranks, streaks and leaderboards | D0003, D0006 | Dropped |
+| OUT-07 | Autoplay video | D0003 | Dropped |
+| OUT-08 | A WhatsApp Business API bot | D0003, LG27 | Dropped |
+| OUT-09 | Receipt uploads from users | D0003 | Dropped |
+| OUT-10 | Disappearing (24-hour) posts | FF §3 | Dropped |
+
+## 6. Open items affecting requirements
+- **Sign-in method** (FR-AUTH-03 to 06): Tolu decides, OQ E13.
+- **SIM-swap-proof recovery** (FR-AUTH-09): OQ E4.
+- **Welcome screen** (one screen, no slideshow): Tolu decides, OQ P13.
+- **Minimum OS versions** (NFR-COMP-03): with the stack, OQ E1.
+- **Proposed targets** in section 4: Tolu confirms or changes them once the stack is chosen.
+
+## 7. Change log
+- 2026-10-14, Junior for Isaac: v1, 101 functional requirements in 16 groups, 46 non-functional requirements in 11 groups, 10 out-of-scope items.
