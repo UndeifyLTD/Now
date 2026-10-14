@@ -221,6 +221,7 @@ The full list is in the [legal action list](legal/legal-action-list.md).
 ### Stage 16. Public launch in the first area
 
 - ⬜ Public launch with founder effort in the beta area; anyone anywhere can still post (0006).
+- ⬜ Switch rating-burst detection from flag mode to hold mode before launch (FR-POST-17, T17). Owner: Tolu.
 
 ### Stage 17. Next areas
 
