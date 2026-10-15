@@ -148,6 +148,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-PLC-18 | Make imports respect the team's work: running one again never creates duplicates, never reopens a closed, rejected or merged place, and never overwrites details the team corrected. A possible match that isn't clear (a similar name close by but a different category, or many shops in one building, plaza or market) goes to the team instead of merging automatically. | Must | Beta | Place review, 2026-10-15; accepted by Tolu, waiting for Isaac | Proposed |
 | FR-PLC-19 | Record a reason for every team decision on a place (approve, reject, correct, close, merge), and keep enough of each merge to undo it. | Must | Beta | Place review, 2026-10-15; accepted by Tolu, waiting for Isaac | Proposed |
 | FR-PLC-20 | When the team approves a place a member added, tell that member privately ("You put this place on the map"). Only the member who added it is told; nothing public shows who added it (D0011 point 6C). A rejected place gets a private, neutral note; a place merged into an existing one gets "This place was already on the map"; a place not reviewed within the O1 target gets no note until it is. | Could | Beta | Place review, 2026-10-15; Tolu; accepted by Tolu, waiting for Isaac | Proposed |
+| FR-PLC-21 | When the team reviews a member-added place, show the photo-location result (matches, far away or unknown; FR-POST-20) for the photos in its first post, as a hint about whether the pin is right. Only the three-way result is shown, never the photo's location. It never approves or rejects a place by itself. | Should | Beta | Place review, 2026-10-15; accepted by Tolu, waiting for Isaac | Proposed |
 
 ### 3.6 Posts and ratings (FR-POST)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -276,8 +277,8 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-PERF-04 | Stills by default; no autoplay video. | Must | Beta | D0002, D0003 | Accepted |
 | NFR-PERF-05 | A typical 5-minute session uses under 10 MB of data. | Should | Beta | Junior | Proposed |
 | NFR-PERF-06 | Map tiles and recently viewed places are cached on the phone. | Should | Beta | Junior | Proposed |
-| NFR-PERF-07 | A Following feed page loads within 1 second on 4G (the server part within about 100 ms, from a per-member inbox). | Should | Beta | SA §15 A.6 | Accepted by Isaac; Tolu to agree |
-| NFR-PERF-08 | Search shows keyword results at once; the AI refinement of a new question arrives within about 2 seconds, and a 3-second timeout leaves the keyword results on screen. | Should | Beta | SA §15 A.6 | Accepted by Isaac; Tolu to agree |
+| NFR-PERF-07 | A Following feed page loads within 1 second on 4G (the server part within about 100 ms, from a per-member inbox). | Should | Beta | SA §15 A.6 | Accepted |
+| NFR-PERF-08 | Search shows keyword results at once; the AI refinement of a new question arrives within about 2 seconds, and a 3-second timeout leaves the keyword results on screen. | Should | Beta | SA §15 A.6 | Accepted |
 
 ### 4.2 Reliability (NFR-REL)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -289,8 +290,8 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-REL-05 | Saved places and recently viewed places stay readable offline. | Could | Launch | Junior | Proposed |
 | NFR-REL-06 | When map tiles fail to load, discovery still works through the list view and search; places and coordinates never depend on the map provider. | Must | Beta | D0008 | Accepted |
 | NFR-REL-07 | Before the beta, SMS sign-in codes are tested on MTN, Airtel, Glo and 9mobile, including DND numbers, and on at least one number from each allowlisted country; results are recorded and meet the pass mark the founders set. | Must | Beta | D0009 | Accepted |
-| NFR-REL-08 | A post that was live can never be published again, and a removed or deleted post never comes back. | Must | Beta | SA §15 A.6 | Accepted by Isaac; Tolu to agree |
-| NFR-REL-09 | Both founders are alerted when a background job stalls, a post fails to publish, a queue backs up or a backup is out of date. | Must | Beta | SA §15 A.6 | Accepted by Isaac; Tolu to agree |
+| NFR-REL-08 | A post that was live can never be published again, and a removed or deleted post never comes back. | Must | Beta | SA §15 A.6 | Accepted |
+| NFR-REL-09 | Both founders are alerted when a background job stalls, a post fails to publish, a queue backs up or a backup is out of date. | Must | Beta | SA §15 A.6 | Accepted |
 
 ### 4.3 Security (NFR-SEC)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -317,8 +318,8 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-SEC-20 | Staging and production are separate Supabase projects; production credentials never appear in test or development configuration; access-control tests are written with each database permission rule. | Must | Beta | D0008 | Accepted |
 | NFR-SEC-21 | SMS sign-in codes: +234 and allowlisted countries only in the beta (FR-AUTH-14); limits per number, device, network and IP; tighter limits and a separate small monthly cap for foreign numbers, which pauses only foreign codes when reached; a resend cooldown; attempt limits and short code expiry; a monthly SMS spending cap with an alert (NFR-COST-02). Starting point from Tolu: at most 5 codes per number in 2 minutes and a 60-second resend cooldown; exact values are set in the technical design. | Must | Beta | D0009, D0010, threat model T-12 | Accepted |
 | NFR-SEC-22 | Automated tests cover guest access (public data only), every action that needs an account, ownership of a member's own data, account enumeration at sign-in, and refusal of numbers from countries not on the allowlist. | Must | Beta | D0009 | Accepted |
-| NFR-SEC-23 | Every search, keyword or AI, runs in the database as the member asking, under their permissions. | Must | Beta | SA §15 A.6 | Accepted by Isaac; Tolu to agree |
-| NFR-SEC-24 | Staff functions need a separate staff login, multi-factor sign-in and a recent sign-in, checked in every staff function. | Must | Beta | SA §15 A.6 | Accepted by Isaac; Tolu to agree |
+| NFR-SEC-23 | Every search, keyword or AI, runs in the database as the member asking, under their permissions. | Must | Beta | SA §15 A.6 | Accepted |
+| NFR-SEC-24 | Staff functions need a separate staff login, multi-factor sign-in and a recent sign-in, checked in every staff function. | Must | Beta | SA §15 A.6 | Accepted |
 
 ### 4.4 Privacy (NFR-PRIV)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -332,9 +333,9 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-PRIV-07 | Beta participant data deleted on a fixed date. | Must | Beta | BP, LG2 | Accepted |
 | NFR-PRIV-08 | Location and time metadata (EXIF GPS and timestamps) is stripped from every photo on the phone before upload, and again on the server. A phone photo can carry the exact spot and minute it was taken, which would defeat "date, never time" and expose homes. | Must | Beta | D0002 §5, D0006 | Proposed |
 | NFR-PRIV-09 | Signals used for abuse detection (IP address, device ID) are listed in the data map, used only for abuse detection, and deleted after 90 days on a rolling basis, longer only for accounts under an open investigation until it closes; stored under a keyed hash (an HMAC with a secret key held outside the database), never as plain values or plain hashes (D0010, agreed by Isaac 2026-10-15; the lawyer confirms the period). | Must | Beta | OQ E13, FR-POST-17, D0010 | Accepted |
-| NFR-PRIV-10 | Place totals refresh hourly at a fixed minute; taps, saves, ratings and posts count only once they are an hour old, and no refresh time is shown. | Must | Beta | SA §15 A.6 | Accepted by Isaac; Tolu to agree |
-| NFR-PRIV-11 | No response contains a time, a sequence number or a time-ordered ID for posts or activity: dates only, random IDs, encrypted cursors. | Must | Beta | SA §15 A.6 | Accepted by Isaac; Tolu to agree |
-| NFR-PRIV-12 | No score, rank or number worked out from posts the viewer can't see appears in any response; every shared total, price or ordering uses only values past their threshold of 3 people. | Must | Beta | SA §15 A.6 | Accepted by Isaac; Tolu to agree |
+| NFR-PRIV-10 | Place totals refresh hourly at a fixed minute; taps, saves, ratings and posts count only once they are an hour old, and no refresh time is shown. | Must | Beta | SA §15 A.6 | Accepted |
+| NFR-PRIV-11 | No response contains a time, a sequence number or a time-ordered ID for posts or activity: dates only, random IDs, encrypted cursors. | Must | Beta | SA §15 A.6 | Accepted |
+| NFR-PRIV-12 | No score, rank or number worked out from posts the viewer can't see appears in any response; every shared total, price or ordering uses only values past their threshold of 3 people. | Must | Beta | SA §15 A.6 | Accepted |
 
 ### 4.5 Safety (NFR-SAFE)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -366,7 +367,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-AI-03 | In the beta, AI search uses public posts only. (Narrows FR-SRCH-02 for the beta; FR-SRCH-02 is unchanged.) | Must | Beta | D0008 | Accepted |
 | NFR-AI-04 | The AI model returns filters from a fixed menu only; the server rejects anything else and shows only database facts (names, prices, links), never the model's text. (Isaac's change to D0008, 2026-10-15; replaces "returns place and post IDs".) | Must | Beta | D0008 | Accepted |
 | NFR-AI-05 | AI search stays switched off until the NFR-AI-01 test set passes; if it fails, the beta launches without AI search, and the test set is never weakened to meet a date. | Must | Beta | D0008 | Accepted |
-| NFR-AI-06 | The AI search cache key is a hash of the normalised question plus the menu, prompt and model versions; the model receives exactly that normalised text; only the AI search function writes the cache. | Must | Beta | SA §15 A.6 | Accepted by Isaac; Tolu to agree |
+| NFR-AI-06 | The AI search cache key is a hash of the normalised question plus the menu, prompt and model versions; the model receives exactly that normalised text; only the AI search function writes the cache. | Must | Beta | SA §15 A.6 | Accepted |
 
 ### 4.9 Cost (NFR-COST)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -410,6 +411,8 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 - **Proposed targets** in section 4: Tolu confirms or changes them now the stack is chosen (0008, 2026-10-15).
 
 ## 7. Change log
+- 2026-10-15, Claude for Tolu: Tolu accepted the system architecture as Isaac did (except AD-20, E16): NFR-PERF-07 and 08, NFR-REL-08 and 09, NFR-SEC-23 and 24, NFR-PRIV-10 to 12 and NFR-AI-06 Accepted. E15 agreed by both founders (+234, UK, US and Canada). Counts unchanged: 144 functional and 77 non-functional requirements.
+- 2026-10-15, Claude for Tolu: added FR-PLC-21 (moderators reviewing a new place see the photo-location result for its first post), Proposed, accepted by Tolu, waiting for Isaac. Now 144 functional and 77 non-functional requirements.
 - 2026-10-15, Claude for Tolu: Tolu accepted the place-review requirements (FR-POST-21 to 23, FR-PLC-13 to 20, FR-MOD-10), all still Proposed until Isaac accepts; FR-PLC-15 gets Tolu's P17 answer (last 6 months, by visit date). P16: Tolu chose the middle option, waiting for Isaac. Counts unchanged: 143 functional and 77 non-functional requirements.
 - 2026-10-15, Claude for Tolu: place review (Claude, then an outside review by ChatGPT that Tolu asked for): added FR-POST-21 to 23 (move a post; confirm the place; search-first place step), FR-PLC-13 to 20 (place corrections, tag and price rules, nicknames, renamed places, imports that respect the team, decision reasons and undoable merges, a private note on approval) and FR-MOD-10 ("Wrong place" reports), all Proposed. FR-POST-22 would amend 0011 point 2. Now 143 functional and 77 non-functional requirements.
 - 2026-10-15, Junior for Isaac: Isaac accepted Tolu's proposals: FR-PLC-12 Accepted; FR-MAP-12 amended with Isaac's condition (the preview shows one person's post as such, never as the place's verdict; pin colour and ranking wait for 3 people). Counts unchanged: 131 functional and 77 non-functional requirements.

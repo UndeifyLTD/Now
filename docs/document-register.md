@@ -42,7 +42,7 @@ The list of every NOW project document: what it is for, who owns it, where it st
 
 | Document | Why it waits | Trigger: remind when… | Who |
 |---|---|---|---|
-| **Technical design** (system diagram, components, environments, stack decision records) | Drafted early at Isaac's request: [system architecture](engineering/system-architecture.md), v6, accepted by Isaac on 2026-10-15 except backups in a separate AWS account (E16); Tolu to agree | Tolu chooses the tech stack (**arrived 2026-10-15:** decision 0008 accepted; the system architecture accepted by Isaac the same day) | Tolu writes; Junior drafts on request |
+| **Technical design** (system diagram, components, environments, stack decision records) | Drafted early at Isaac's request: [system architecture](engineering/system-architecture.md), v6, accepted by Isaac and Tolu on 2026-10-15 except backups in a separate AWS account (E16) | Tolu chooses the tech stack (**arrived 2026-10-15:** decision 0008 accepted; the system architecture accepted by Isaac the same day) | Tolu writes; Junior drafts on request |
 | **App store submission checklist** | Apple and Google rules change; best written against the current rules | About 2 weeks before the first test build goes to TestFlight or Play internal testing | Tolu, with Junior |
 | **Beta cut line (release plan)** | Proposed by Junior (risk R-30); not requested yet | Tolu has a build estimate after choosing the stack | Isaac, Tolu |
 | **Device and account policy** (own machine or Windows account, own Git identity, multi-factor sign-in) | Proposed by Junior (risk R-16); not requested yet | Next time a founder works on another's machine, or before the build starts | Isaac |

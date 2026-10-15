@@ -1,6 +1,6 @@
 # NOW threat model
 
-**Owner:** Tolu. **Status:** Draft v1 by Junior, 2026-10-14; T-30 to T-32 added on 2026-10-15 from the system architecture (accepted by Isaac that day; Tolu to agree). Re-run before the beta security review. **Change control:** Isaac, Tolu or Junior only, via an approved pull request ([document register](../document-register.md)).
+**Owner:** Tolu. **Status:** Draft v1 by Junior, 2026-10-14; T-30 to T-32 added on 2026-10-15 from the system architecture (accepted by both founders that day, except backups, E16). Re-run before the beta security review. **Change control:** Isaac, Tolu or Junior only, via an approved pull request ([document register](../document-register.md)).
 
 A threat model lists who might attack NOW, how, and which requirement or test stops each attack. Requirement IDs refer to the [SRS](../requirements/srs.md); risk IDs to the [risk register](../requirements/risk-register.md).
 
