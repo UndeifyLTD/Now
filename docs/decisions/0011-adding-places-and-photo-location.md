@@ -1,6 +1,6 @@
 # 0011: Adding places and the photo-location check
 
-**Status:** Proposed by Tolu on 2026-10-15, with Junior. Waiting for Isaac to accept or challenge it. It keeps 0006 row 14 and FR-PLC-07 (a new place is visible only to the person who added it and their friends until the team checks it) and adds to them; it changes no accepted decision.
+**Status:** Proposed by Tolu on 2026-10-15, with Junior. Waiting for Isaac to accept or challenge it. It keeps 0006 row 14 and FR-PLC-07 (a new place is visible only to the person who added it and their friends until the team checks it) and adds to them. **It amends one accepted requirement, NFR-PRIV-02** (point 6); until Isaac accepts, NFR-PRIV-02 stands as written.
 
 ## Decision
 1. **"Is this the same place?" before adding one** (FR-PLC-11). When a member adds a place, NOW first shows existing places with a similar name within about 100 m ("Shawarma Corner, 40 m away. Is this it?"); a new place is created only if they say no. The later merge procedure (system architecture §4.14) stays for what slips through.
@@ -12,6 +12,11 @@
 3. **Suggestions from the photo's location** (FR-POST-20). If a photo has location data, place suggestions come from where the photo was taken, on the phone, instead of where the member is now. Without it, suggestions use the member's current area or search.
 4. **Fixed spots only in the beta** (FR-PLC-07). A seller who is usually at the same corner counts as a fixed spot. Truly mobile sellers wait until after the beta (open question P15), because a pin wherever someone posted would be wrong and would track the seller.
 5. **Overture place data for all of Lagos** (FR-PLC-01), because 0010 seeds anywhere: the current extract covers only VI, Oniru, Lekki Phase 1 and part of Ikoyi.
+6. **Where location may be used (amends NFR-PRIV-02).** NFR-PRIV-02 says location is used only to centre the map, but place suggestions when posting and adding a place already use it for more. The rule is rewritten to allow exactly three uses, and to separate a **member's** location (sensitive) from a **place's** location (map data):
+   - **A. Centring the map, Near you and This weekend:** rounded to about 100 m on the phone; nothing stored (as now).
+   - **B. Place suggestions when posting:** the same rounded location, or the photo's own location read on the phone (point 2); nothing stored.
+   - **C. Adding a new place:** one exact reading, once, only to place the starting pin; the member confirms or drags it to the entrance. Only the confirmed pin is saved, as the **place's** location, never as where the member was, and without a time. The link to the member who added it exists only while the place is pending, for moderators; once approved, nothing public shows who added it.
+   - Guardrails: "While using the app" permission only, never "Always" and never background location; a member's location is never shown to anyone and never live (FR-MAP-02); homes are kept out by the "never pin homes" warning and the team check before a place goes public (FR-PLC-07).
 
 ## Context
 Tolu asked how NOW knows where a new or informal place is (a new shawarma stand, a roadside suya seller, a shop in Ikorodu) and whether a later post could be checked against where the photo was taken. An outside proposal suggested community-added places with GPS help; most of it already exists (FR-PLC-01, FR-PLC-07, 0006 posting step, architecture §4.14). Overture is weak on new openings (2 of 14 late-2025 openings in our extract), so member-added places matter either way.
@@ -27,6 +32,7 @@ Tolu asked how NOW knows where a new or informal place is (a new shawarma stand,
 - On Android 10 and later the app needs the `ACCESS_MEDIA_LOCATION` permission to read photo location; if the member says no, photos count as unknown. Whether the iPhone photo picker passes photo location through is unverified; check in the week-1 spike.
 - Photo data can be edited with free tools, so the check is a hint, never a gate or an exemption from any rating check.
 - The data map records only the three-way result.
+- NFR-PRIV-02 is reworded as point 6 when this decision is accepted; the data map's "Location from the phone" row changes with it.
 
 ## Open
 - P15: mobile sellers after the beta. Owner: Isaac, Tolu.

@@ -305,7 +305,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | ID | Requirement | Priority | Release | Source | Status |
 |---|---|---|---|---|---|
 | NFR-PRIV-01 | Collect the minimum data; keep a data map current, updated in the same change as any feature touching personal data. | Must | Beta | LG19, Junior | Proposed |
-| NFR-PRIV-02 | Location is used only to centre the map and is never stored with a member's identity or shown to anyone. | Must | Beta | WT §2 | Accepted |
+| NFR-PRIV-02 | Location is used only to centre the map and is never stored with a member's identity or shown to anyone. **Proposed amendment in decision 0011 (point 6, waiting for Isaac):** three allowed uses only: (A) centring the map and Near you, rounded to about 100 m, not stored; (B) place suggestions when posting, rounded or the photo's location on the phone, not stored; (C) adding a place, one exact reading for the starting pin, saved only as the confirmed place's location, never as where the member was, without a time. "While using the app" permission only; no background location. | Must | Beta | WT §2, D0011 | Accepted |
 | NFR-PRIV-03 | Saved places and "Been here" taps are never visible to anyone but their owner. | Must | Beta | FF §4 | Accepted |
 | NFR-PRIV-04 | Phone and real identity are disclosed only on a Nigerian court order or a lawyer-checked request; the member is told unless the law forbids it. | Must | Beta | D0004 R1 | Accepted |
 | NFR-PRIV-05 | Participant notice agreed by every tester before the beta; full privacy notice and DPIA done before public launch. | Must | Beta | LG1, LG7, LG16 | Accepted |
@@ -387,6 +387,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 - **Proposed targets** in section 4: Tolu confirms or changes them once the stack is chosen.
 
 ## 7. Change log
+- 2026-10-15, Junior for Tolu: NFR-PRIV-02 gains a proposed amendment from decision 0011 point 6 (three allowed uses of location; a place's pin is place data, not the member's location). Counts unchanged: 130 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Tolu: decision 0011 (proposed): added FR-PLC-11 (same-place prompt) and FR-POST-20 (photo-location check on the phone); FR-PLC-01 and FR-PLC-07 gain proposed notes (all-Lagos import; fixed spots only in the beta). Now 130 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Isaac: decision 0010 accepted by Isaac. FR-POST-19, NFR-COST-02 and NFR-PRIV-09 Accepted; NFR-PRIV-09 now requires a keyed hash (Junior's refinement, accepted); FR-POST-07 reworded so its publish time comes from FR-POST-19. Counts unchanged: 128 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Isaac: decision 0009 accepted with Isaac's change (foreign numbers from a founder-set allowlist, not +234 only). FR-AUTH-13 to 19, NFR-REL-07, NFR-SEC-21 and NFR-SEC-22 Accepted; FR-AUTH-14, NFR-REL-07, NFR-SEC-21 and NFR-SEC-22 reworded for the allowlist; FR-AUTH-03 to 06 moved to Later; FR-AUTH-11 Dropped (replaced by FR-AUTH-19). Counts unchanged: 128 functional and 67 non-functional requirements.
