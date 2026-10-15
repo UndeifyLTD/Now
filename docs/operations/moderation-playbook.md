@@ -52,6 +52,11 @@ How the team decides what stays, what goes, and how fast. Members agree to the c
 - **Third strike:** account banned.
 - **Immediate ban, no strikes:** illegal content, threats of violence, doxxing, extortion for freebies, impersonating the NOW team, fake-account networks.
 
+## 5a. Held edits and hide or keep
+- **Approving a held edit:** the approval names the exact text the moderator read, so a later change to the edit can't ride on it.
+- **Clearing a hold:** a held post goes live only through the normal publish step, never by flipping its state by hand.
+- **Hide and keep:** a live post under review can be hidden; "keep" restores it exactly as it was, and a hidden post never re-publishes or notifies anyone again (system architecture, pass 3).
+
 ## 6. Illegal images (including child sexual abuse material)
 1. **Do not download, copy, forward or screenshot it.**
 2. Remove it from view at once, and ban the account.
@@ -59,6 +64,7 @@ How the team decides what stays, what goes, and how fast. Members agree to the c
 4. Report it to the authority the lawyer names, in the way the lawyer sets. **Lawyer.**
 5. Log only the date, the account and what was done; never a description of the image.
 6. The founder who handled it can step away and hand over; looking at such material is harmful.
+7. **In the invite-only beta there is no automatic check;** reports are the only route (Isaac, 2026-10-15). Before sign-ups open beyond invites, a known-image hash check (PhotoDNA or Arachnid Shield) runs on every upload; a match is never shown or forwarded to anyone, including moderators (system architecture EC-49).
 
 ## 7. Requests from venues, the police or the government
 - **Venues:** they can ask for a factual correction or report a fake review (decision 0004 R7). They never get a reviewer's identity and never get honest opinions removed.

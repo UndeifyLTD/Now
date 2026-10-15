@@ -11,11 +11,11 @@
 | Anthropic (AI search, Haiku 5.5) | under $1 | $2–5 | $20–50 | **Yes**: monthly cap, $5 daily budget (0010) |
 | Resend (recovery emails only) | $0 | $0 | $0–20 | No |
 | Expo (builds) | $0 | $0–19 | $19–99 | No |
-| Sentry | $0 (or $26 Team) | $26 | $26–80 | No |
+| Sentry | $0 (free plan, Isaac 2026-10-15) | $26 | $26–80 | No |
 | Uptime monitor, domain | about $1 | about $1 | about $1 | No |
-| **Total** | **about $26–41** (or $52–67 with Sentry Team) | **about $75–155** | **about $225–750** | |
+| **Total** | **about $26–41** | **about $75–155** | **about $225–750** | |
 
-**Within the $50 planning budget** for the beta (0008), unless Sentry Team is chosen.
+**Within the $50 planning budget** for the beta (0008).
 
 ## 2. SMS sign-in codes (naira, separate because they are billed per code)
 
@@ -36,7 +36,7 @@
 | Apple developer program | $99 a year, only when TestFlight is affordable (E11) |
 | Domain | about $10–20 a year |
 | Lawyer (legal items before the beta) | [quote needed] |
-| Seeding visits | ₦600,000–1,000,000 for about 40 visits (R-20; decision 0007) |
+| Seeding | About 40–80 posts for roughly ₦30,000–80,000 (decision 0007) |
 
 ## 4. What moves the numbers
 - **Photos** cost more than AI search: compression on the phone (NFR-PERF-03), small thumbnails and lazy loading keep AWS and Supabase down.
@@ -45,7 +45,7 @@
 - **Cost per active member** is measured during the beta (NFR-COST-01) and replaces the assumed user counts above.
 
 ## 5. Open
-- Price the AWS row properly (0008 condition 12's review pass).
+- Price the AWS row properly (the week-1 spike).
 - The SMS provider's real per-country prices (0009 spike).
 - Supabase, Resend and store fees checked before paying.
 - Revisit after week 2 of the beta with real usage.

@@ -1,6 +1,6 @@
 # NOW system architecture
 
-**Owner:** Tolu. **Status:** Draft v6 by Junior for Isaac and Tolu, 2026-10-15. v4 came after review passes 1 (40 findings), 2 (24) and 3 (24, the last pass on Isaac's word) and prototype testing. v5 moves all hosting outside Supabase from Cloudflare to AWS, and the base map from OpenFreeMap to Protomaps on AWS, on Isaac's call (2026-10-15; section 15 A.9). The AWS parts have had no review pass and no test. v6 brings in accepted decisions 0009 (phone and SMS code sign-in) and 0010 (the member's post timer; hard caps only on SMS and AI); Junior's proposals that go beyond those decisions are marked "proposed" and listed in section 15 A.10. v6.1 adds server-side SMS abuse limits (proposed, EC-127 and EC-130) and Isaac's acceptance of the beta tester list. The pass-3 changes to the prototype are tested (section 17); the document-only changes are not, at Isaac's request. **Not decided.** Nothing here is in force until the founders lock it. It builds on decision 0008 (proposed by Tolu, accepted with conditions by Isaac on 2026-10-15, with A.2, A.3 and A.9 folded in; the AWS parts still need the review pass in 0008 condition 12) and changes parts of it (section 15). This is the "technical design" listed as planned in the [document register](../document-register.md), written early at Isaac's request. **Change control:** Isaac, Tolu or Junior only, via an approved pull request.
+**Owner:** Tolu. **Status:** Draft v6 by Junior for Isaac and Tolu, 2026-10-15. v4 came after review passes 1 (40 findings), 2 (24) and 3 (24, the last pass on Isaac's word) and prototype testing. v5 moves all hosting outside Supabase from Cloudflare to AWS, and the base map from OpenFreeMap to Protomaps on AWS, on Isaac's call (2026-10-15; section 15 A.9). The AWS parts have had no review pass and no test. v6 brings in accepted decisions 0009 (phone and SMS code sign-in) and 0010 (the member's post timer; hard caps only on SMS and AI); Junior's proposals that go beyond those decisions are marked "proposed" and listed in section 15 A.10. v6.1 adds server-side SMS abuse limits (proposed, EC-127 and EC-130) and Isaac's acceptance of the beta tester list. The pass-3 changes to the prototype are tested (section 17); the document-only changes are not, at Isaac's request. **Accepted by Isaac on 2026-10-15 except backups in a separate AWS account (AD-20; open question E16); Tolu, who owns it, to agree** (section 15). Review pass 4 covered the AWS parts (Appendix C). It builds on decision 0008 (proposed by Tolu, accepted with conditions by Isaac on 2026-10-15, with A.2, A.3 and A.9 folded in) and changes parts of it (section 15). This is the "technical design" listed as planned in the [document register](../document-register.md), written early at Isaac's request. **Change control:** Isaac, Tolu or Junior only, via an approved pull request.
 
 **How to read this.** Section 1 is the whole system on one page. Sections 2–4 are the building blocks. Section 5 walks through every main journey step by step. Sections 6–12 cover security, privacy, speed, reliability, cost, scaling and how two people keep it running. Section 13 is what we learned from other apps. Section 14 maps every requirement to a component. Section 15 lists the decisions the founders need to make. Section 16 is the edge-case register. Section 17 is the evidence from the working prototype. Words in *italics* the first time are explained in the glossary (appendix A). Appendix C logs each review pass.
 
@@ -78,7 +78,7 @@ In plain words:
 
 ---
 
-## 3. Architecture decisions (proposed)
+## 3. Architecture decisions (accepted by Isaac on 2026-10-15 except AD-20, open question E16; Tolu to agree)
 
 "Changes 0008" means it differs from Tolu's proposal in decision 0008. "Pass 1", "pass 2" and "pass 3" mark a decision changed after that review pass.
 
@@ -273,7 +273,7 @@ sequenceDiagram
 
 Public pages through CloudFront (static files from S3; share and invite pages rendered by the `edge` function from the public projection only):
 - `/p/{public_id}`: shared place page (FR-SHR-01). Public posts from public, active accounts at live or closed places; totals from 3 people, price from 3 people who gave one. Open Graph preview for WhatsApp. Nothing about the sharer. Cached 5 minutes.
-- `/i/{code}`: invite page: how to join the beta. iPhone: the public TestFlight link. Android: the page collects the tester's Google Play email, which a founder adds to the Google Group linked to the closed test (Play testing tracks admit listed emails only; RV1-33). The invite code to enter in the app.
+- `/i/{code}`: invite page: how to join the beta. iPhone: the public TestFlight link. Android: the page collects the tester's Google Play email, which a founder adds to the internal testing list (up to 100 testers; Play testing tracks admit listed emails only; RV1-33; Isaac, 2026-10-15). The invite code to enter in the app.
 - `account.<domain>/delete` (pass 1, RV1-12; own subdomain in pass 2): **the visitor must sign in** with a phone number and a fresh SMS code (Supabase Auth on the web; FR-AUTH-18) and then confirm; the page calls `request_account_deletion` as that member and signs out straight away. Rate-limited, strict content security policy, and on a different subdomain from the share pages, so a script hidden in member text on a share page can't reach the session. Nobody can delete someone else's account by typing their phone number.
 - `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json`: shared links open the app.
 - Privacy notice, terms and community rules.
@@ -580,7 +580,7 @@ Install links on the invite page (section 4.6); `create_profile` requires an inv
 | Backup encryption key (private half) | Offline with both founders | Never online |
 
 ### 6.3 Threat coverage
-Every threat in the [threat model](../security/threat-model.md) maps to a control: T-01 to T-05 (section 7.1, AD-02, AD-03, AD-29), T-06 and T-07 (AD-08), T-08 (section 4.5), T-09 (F-03, AD-28), T-10 (F-18), T-11 to T-14 (F-02, AD-21, section 4.10), T-15 (F-17), T-16 (F-15), T-17 (FR-SOC-10 limits), T-18 (section 4.5), T-19 (F-13), T-20 (AD-27, row caps), T-21 (section 4.11), T-22 (section 6.2), T-23 (section 4.9), T-24 (section 9), T-25 (F-15), T-26 (section 4.7 limits), T-27 (F-02), T-28 (F-15), T-29 (CONTRIBUTING). **Two threats to add** to the threat model when this is locked: a vendor console taken over (section 6.1), and a malicious app update, over the air or through a store build submitted with stolen credentials (AD-23, pass 3).
+Every threat in the [threat model](../security/threat-model.md) maps to a control: T-01 to T-05 (section 7.1, AD-02, AD-03, AD-29), T-06 and T-07 (AD-08), T-08 (section 4.5), T-09 (F-03, AD-28), T-10 (F-18), T-11 to T-14 (F-02, AD-21, section 4.10), T-15 (F-17), T-16 (F-15), T-17 (FR-SOC-10 limits), T-18 (section 4.5), T-19 (F-13), T-20 (AD-27, row caps), T-21 (section 4.11), T-22 (section 6.2), T-23 (section 4.9), T-24 (section 9), T-25 (F-15), T-26 (section 4.7 limits), T-27 (F-02), T-28 (F-15), T-29 (CONTRIBUTING). T-30 (a misconfigured AWS account; section 6.1, EC-122, RV4-02, RV4-03), T-31 (a vendor console taken over; section 6.1) and T-32 (a malicious app update; AD-23).
 
 ---
 
@@ -646,8 +646,8 @@ Data the members give that the map must list: `home_area_id` (optional), time zo
 | Preview in 1 s | NFR-PERF-02 | Card text travels with the pin; the photo is a small second request |
 | Photo about 200 KB | NFR-PERF-03 | 1,440 px on the phone; 1,080 px and 400 px versions served |
 | Session under 10 MB | NFR-PERF-05 | First session about 3–4 MB; later 1–2 MB |
-| Feed | (new requirement, section 15) | Inbox: 22–30 ms per page in the prototype, against 1.6–3.5 s for the direct query |
-| AI answer | (new requirement, section 15) | Keyword results at once; AI refinement about 1.2–2 s for a new question |
+| Feed | NFR-PERF-07 | Inbox: 22–30 ms per page in the prototype, against 1.6–3.5 s for the direct query |
+| AI answer | NFR-PERF-08 | Keyword results at once; AI refinement about 1.2–2 s for a new question |
 
 Round trips from Lagos to London take about 100–250 ms on mobile networks (about 50 ms is the physical minimum). CloudFront has had an edge location in Lagos since 2023; whether MTN, Airtel and Glo users reach it or one in Europe depends on each carrier's routing; the spike checks it (EC-68).
 
@@ -711,7 +711,7 @@ No over-the-air updates in production removes the per-user EAS Update charge.
 | Totals | Hourly, every active place | Refresh over 5 minutes | Incremental refresh of changed places, with member-change triggers and a nightly full rebuild |
 | Analytics | Table in our database | Over 5 million events a month | PostHog (EU) or an export |
 | Moderation | Founders by hand | Over 2 hours a day | Automated photo checks, more moderators |
-| Photo checks | Reports, plus a known-image (CSAM) check still to be chosen (EC-49) | Sign-ups open beyond invites | An automated nudity and violence check that holds flagged photos (EC-50) |
+| Photo checks | Reports, plus a known-image (CSAM) check: PhotoDNA or Arachnid Shield, applied for 2026-10-15 (EC-49) | Sign-ups open beyond invites | An automated nudity and violence check that holds flagged photos (EC-50) |
 | App updates | Store releases | Fixes needed faster than store review | Self-hosted, code-signed update server |
 | Region | London | Lawyer's advice, or a Supabase African region | Move the project |
 
@@ -770,7 +770,7 @@ No over-the-air updates in production removes the per-user EAS Update charge.
 | FR-PROF-01 to 11 | F-02, `members`, `member_private` (interests) | |
 | FR-SOC-01 to 11 | F-05, F-06; FR-SOC-03 follow requests and FR-SOC-11 follower lists in section 4.3 (pass 3) | FR-SOC-08 suggestions: rules for "followed by people you follow", "posting near you" (public posts only) and "places in common" to write at build time. FR-SOC-09 contacts (Could): deferred; hashed phone numbers can be reversed by trying every number |
 | FR-MAP-01 to 12 | C-01 map, F-01, F-08, AD-11 (FR-MAP-03: pins need a public post with a photo, pass 3), AD-12 | |
-| FR-PLC-01 to 10 | F-08, F-18, C-14 | |
+| FR-PLC-01 to 12 | F-08, F-18, C-14 | |
 | FR-POST-01 to 18 | F-03, F-04, F-17, section 4.5, AD-13 | FR-POST-18 (Launch) |
 | FR-AUD-01 to 08 | F-07, AD-14, section 7.1 | |
 | FR-SAVE-01 to 03 | F-11 | |
@@ -782,14 +782,14 @@ No over-the-air updates in production removes the per-user EAS Update charge.
 | FR-SET-01 to 03 | F-16, settings functions | |
 | FR-TEAM-01 to 04 | F-19, F-17, cohorts and invite groups, weekly report | |
 | FR-VEN-01 to 06 | | Later; FR-VEN-06 needs a `venue_claims` table and a rating check |
-| NFR-PERF-01 to 06 | Section 8 | |
-| NFR-REL-01 to 07 | Sections 4.1, 4.10, 9 | |
-| NFR-SEC-01 to 22 | Section 6, AD-02 to 05, AD-18, AD-21, AD-27 to 29; NFR-SEC-21 and 22 in sections 4.2, 4.10 and F-02 | NFR-SEC-21's limits per device and network are **not met** until `sms-gate` and send tickets (proposed) are built and tested (EC-127) |
-| NFR-PRIV-01 to 09 | Section 7, F-17, `beta_end_cleanup` (NFR-PRIV-07) | |
+| NFR-PERF-01 to 08 | Section 8 | |
+| NFR-REL-01 to 09 | Sections 4.1, 4.10, 9 | |
+| NFR-SEC-01 to 24 | Section 6, AD-02 to 05, AD-18, AD-21, AD-27 to 29; NFR-SEC-21 and 22 in sections 4.2, 4.10 and F-02 | NFR-SEC-21's limits per device and network are **not met** until `sms-gate` and send tickets (proposed) are built and tested (EC-127) |
+| NFR-PRIV-01 to 12 | Section 7, F-17, `beta_end_cleanup` (NFR-PRIV-07) | |
 | NFR-SAFE-01 to 03 | F-18, section 7 | |
 | NFR-USE-01 to 03 | C-01 | Designed with the screens |
 | NFR-COMP-01 to 04 | C-01, F-16, EC-28, EC-29 | |
-| NFR-AI-01 to 05 | Section 4.7 | NFR-AI-04 reworded in the SRS (2026-10-15) |
+| NFR-AI-01 to 06 | Section 4.7 | NFR-AI-04 reworded in the SRS (2026-10-15) |
 | NFR-COST-01, NFR-COST-02 | Sections 4.12, 10 | |
 | NFR-MAINT-01 to 03 | AD-22, section 12, AD-15 | |
 | NFR-LEG-01 to 03 | C-14, F-13, public pages | |
@@ -797,6 +797,13 @@ No over-the-air updates in production removes the per-user EAS Update charge.
 ---
 
 ## 15. Decisions this needs from the founders
+
+**Isaac's decisions on this section (2026-10-15)**, after review pass 4. Tolu, who owns this design, to agree:
+- **Accepted:** A.4 guest reads through the `edge` function and no over-the-air updates in production; A.6 (the new requirements, now NFR-PERF-07, NFR-PERF-08, NFR-AI-06, NFR-SEC-23, NFR-SEC-24, NFR-PRIV-10 to 12, NFR-REL-08 and NFR-REL-09); A.10 (all of Junior's proposals; Tolu sets the timer choices); all of B with the design's defaults, plus: the "been" count shown exactly in the beta (EC-06), no revoked-link list in the beta (EC-21), hourly totals in the beta and, before public launch, a daily refresh at places with under 10 contributors and a random day for the 14-day weight change (EC-99); all of C: Sentry free plan (Isaac signs in, Tolu gets alerts by email), CloudFront Free plan for the beta, one USD card with both founders as billing contacts, separate staff logins, the separate private backup repository, break-glass database access (EC-59).
+- **CSAM check (A.9, EC-49):** apply now for Microsoft PhotoDNA and Project Arachnid's Shield; the invite-only beta runs on reports; the hash check is required before sign-ups open beyond invites.
+- **Android testers:** Google Play **internal testing** (up to 100 testers added by email, no Google review), not a closed test through a Google Group (Isaac's E11 direction).
+- **Not decided:** backups in a separate AWS account (A.4, AD-20, RV4-02). Isaac is discussing it with Tolu (open question E16); until then AD-20 stands as written.
+- **Still open (D):** the domain and engaging the lawyer.
 
 **A. Changes to decision 0008 and its requirements** (to write into a new decision record and the SRS when locked; **A.2, A.3 and A.9 done: folded into 0008 when Isaac accepted it on 2026-10-15**):
 1. Photos in S3 with the `img` function and CloudFront (AD-04, AD-05; AWS in v5).
@@ -807,7 +814,7 @@ No over-the-air updates in production removes the per-user EAS Update charge.
 6. Proposed new requirements, numbered when accepted: feed and AI search speed targets; the AI cache rule; search always runs as the member; totals refresh hourly and taps and posts count after an hour; no times, sequence numbers or time-ordered IDs in any response; no score, rank or other number computed from hidden posts in any response, and every shared total, price or ordering only from values past their threshold (pass 3); a post that was live can never be published again, and a removed or deleted post never comes back (pass 3); staff functions require multi-factor sign-in; health alerts for stalled jobs and stale backups; two new threats (section 6.3).
 7. **Decision 0009** (phone and SMS code sign-in, proposed by Tolu, **accepted by Isaac on 2026-10-15** with foreign numbers from a founder-set allowlist): **brought into v6:** sections 4.1, 4.2, 4.4, 4.10, F-02, 7.4, 9 and 10 now describe phone and SMS code sign-in, the `send-sms` hook with the allowlist and caps, recovery by email or support check, and the new-device rule.
 8. **Decision 0010** (proposed by Tolu on 2026-10-15, after this design was written, and **accepted by Isaac on 2026-10-15**; it also records Tolu's acceptance of this design apart from the spend cap; **that acceptance covers v4 only**, so v6's proposals need Tolu's agreement too; the AWS direction was agreed on 2026-10-15, 0008): the member picks a post timer (about 1 hour by default, or 2 hours, 3 hours, tonight, tomorrow morning, plus up to about 30 random minutes), which replaces EC-18's 60–105 minutes in F-03 step 6, section 7.2 and AD-12; and hard spend caps apply only to SMS codes and AI search, so "Spend cap on in the beta (fail closed)" in C is replaced. Supabase and AWS are tracked but never stopped, so the `edge` function's global brake (section 4.6) becomes the main guard against a scraper running up the bill; the "quota used up with the spend cap on" row in section 9 applies only to SMS and AI. **Brought into v6:** F-03 step 6, section 7.2 and AD-12 use the member's timer; the spend-cap lines in sections 4.2 and 9 follow 0010.
-9. **AWS for all hosting** (Isaac's call, 2026-10-15; v5, AD-30; **Tolu agreed on 2026-10-15; folded into 0008 on 2026-10-15**; the v5 design still needs 0008 condition 12's review pass): photos, the base map (Protomaps, replacing OpenFreeMap), guest reads, public pages and backups move from Cloudflare to AWS. **Kept on Cloudflare** (Isaac, 2026-10-15): Access for the admin console (FR-MOD-09) and Turnstile (a free bot check), free tools that host no member data. **Lost with Cloudflare:** its free CSAM scanning tool (EC-49). **Founder decision needed:** run the beta with reports only (no automated CSAM check), or require a hash-matching service (PhotoDNA or Arachnid Shield, both free after vetting) before the first tester; R-32 and EC-50 follow the answer. **For the spike:** tile caching on Android and iOS through the `tiles` function (EC-123), what the CloudFront flat-rate plan covers (EC-124), carriers reaching the Lagos edge (EC-68), and how complete OpenStreetMap is in Lagos.
+9. **AWS for all hosting** (Isaac's call, 2026-10-15; v5, AD-30; **Tolu agreed on 2026-10-15; folded into 0008 on 2026-10-15**; the v5 design still needs 0008 condition 12's review pass): photos, the base map (Protomaps, replacing OpenFreeMap), guest reads, public pages and backups move from Cloudflare to AWS. **Kept on Cloudflare** (Isaac, 2026-10-15): Access for the admin console (FR-MOD-09) and Turnstile (a free bot check), free tools that host no member data. **Lost with Cloudflare:** its free CSAM scanning tool (EC-49). **Decided by Isaac on 2026-10-15** (top of this section): reports in the invite-only beta; the hash check before sign-ups open beyond invites. **For the spike:** tile caching on Android and iOS through the `tiles` function (EC-123), what the CloudFront flat-rate plan covers (EC-124), carriers reaching the Lagos edge (EC-68), and how complete OpenStreetMap is in Lagos.
 10. **Junior's proposals in v6** (beyond 0009 and 0010; founders accept or change): in the beta, SMS codes only to numbers on the tester list, with one clear message for everyone (EC-125; **accepted by Isaac on 2026-10-15**, waiting for Tolu); before public sign-ups, device and network limits through `sms-gate` with app attestation and single-use send tickets (EC-127), and the verify-rate cut-off (EC-130), both proposed (v6.1); before public launch, a sign-in to an account unused for 90 days needs the recovery email or a support check (E14, EC-126); codes for account deletion and number changes never stopped by the SMS cap, with a support route as the fallback (EC-129); audience widenings wait for the default timer (F-07); "tonight" = 22:00 Lagos time, offered before 21:00, and "tomorrow morning" = 08:00 (Tolu sets the timer choices, 0010); the API refuses sessions that haven't registered a device (FR-AUTH-18).
 
 **B. Product rules the design had to assume** (the design's default in brackets):
@@ -858,7 +865,7 @@ No over-the-air updates in production removes the per-user EAS Update charge.
 - Data model (pass 3): post states (`hidden`), `post_audience_pending`, `age_refusals`, `price_givers`, the wider `revocation_log`, deleted posts erased after 30 days.
 - Privacy notice (when drafted): backups keep deleted data for up to 35 days.
 - Following and friends §9: the block test reworded to "when signed in" (RV1-09); deleting a list ends access (EC-92).
-- Beta plan: Android testers join a closed test through a Google Group, not internal testing.
+- ~~Beta plan: Android testers join a closed test through a Google Group, not internal testing.~~ Replaced (Isaac, 2026-10-15): Google Play internal testing.
 - Data map: AWS (photos, map, guest traffic, backup account), Cloudflare (Access and Turnstile), Expo push, the SMS provider, TikTok, Sentry, GitHub; testers' collected Play emails, `time_zone`, `interests`, `home_area_id`, `feed_items`, `revocation_log`; Supabase and AWS logs.
 - Incident runbook: the restore-and-replay step (revoke all sessions first, pass 3); the `edge` function outage row; break-glass database access (EC-59).
 - Test strategy: positive twins, release-path tests, the property test.
@@ -922,8 +929,8 @@ Status: **Resolved** (the design handles it; tested where marked ✓), **Founder
 | EC-46 | Privacy | Pending requests when going public | Approved automatically | Founders |
 | EC-47 | Share-in | TikTok tracking IDs | Stripped | Resolved |
 | EC-48 | Safety | Illegal images must be kept for the authorities | Separate locked quarantine bucket, key offline | Lawyer |
-| EC-49 | Safety | Known illegal images (CSAM) must be caught; Cloudflare's free scanning tool goes with the move to AWS (v5) | Check every upload in the `img` function before its post can go live, against a hash-matching service, before sign-ups open beyond invites; reports cover the beta. Candidates (researched 2026-10-15, Isaac to choose): Microsoft PhotoDNA Cloud Service and Project Arachnid's Shield (free after vetting), Google's Content Safety API (free after approval; a classifier that ranks unknown images for review), Thorn Safer (custom price). A match is never shown or forwarded; the lawyer sets preservation and reporting (EC-48) | Founders, lawyer |
-| EC-50 | Safety | R-32 says every photo is checked before it shows | No automated CSAM check since the move to AWS (EC-49): reports only in the beta unless the founders require a hash-matching service first (section 15 A.9); automated checks before open sign-ups | Founders |
+| EC-49 | Safety | Known illegal images (CSAM) must be caught; Cloudflare's free scanning tool goes with the move to AWS (v5) | Check every upload in the `img` function before its post can go live, against a hash-matching service, before sign-ups open beyond invites; reports cover the beta. **Isaac, 2026-10-15:** apply now for PhotoDNA and Arachnid Shield; reports in the invite-only beta; the hash check before sign-ups open beyond invites. Candidates (researched 2026-10-15): Microsoft PhotoDNA Cloud Service and Project Arachnid's Shield (free after vetting), Google's Content Safety API (free after approval; a classifier that ranks unknown images for review), Thorn Safer (custom price). A match is never shown or forwarded; the lawyer sets preservation and reporting (EC-48) | Founders, lawyer |
+| EC-50 | Safety | R-32 said every photo is checked before it shows | Isaac, 2026-10-15: reports in the invite-only beta; the known-image hash check (EC-49) and automated checks before sign-ups open beyond invites; R-32 updated | Resolved (decision) |
 | EC-51 | Data | Legal hold vs deletion | `legal_hold` stops the purge | Resolved |
 | EC-52 | Attack surface | GraphQL and Realtime on by default | Switched off | Resolved |
 | EC-53 | Maps | Base-map labels; attribution | Hidden; attribution kept | Resolved |

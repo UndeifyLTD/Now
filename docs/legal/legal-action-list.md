@@ -34,6 +34,7 @@ Company-wide items (CAC registration, tax ID, VAT under the Nigeria Tax Act 2025
 | 15 | **NDPC registration.** Which tier applies and when (guidance: over 200 data subjects in six months), and whether we need a data protection officer. | Open |
 | 32 | **NITDA code of practice for online platforms** (in force since 2022): does it apply to NOW, what are the final takedown deadlines after an authorised agency's notice (one tracker says 48 hours, the 2022 draft said 24), and what else it requires of a small platform (complaint mechanism, disclosure of users' identity)? Feeds 0004 R9. | Open |
 | 33 | **Police and agency requests for a user's identity.** Our policy (0004 R1): only a Nigerian court order or a request the lawyer has checked, and we tell the user unless the law forbids it. Is that lawful, and what do we do when police arrive without an order? | Open |
+| 35 | **Illegal images: preservation and reporting.** Where a suspected child sexual abuse image is reported, who in Nigeria we report it to, how long we keep it in the locked quarantine bucket and how (system architecture EC-48). Needed before the beta, because the invite-only beta runs on reports (Isaac, 2026-10-15). | Open |
 | 34 | **Are we the publisher of user ratings?** Users give anonymous taps and photos; the public sees totals (0004 R1, R2). Does that make NOW liable for each rating, and what protection does a platform have in Nigeria for what its users post? | Open |
 
 ## 3. Documents to write (L)

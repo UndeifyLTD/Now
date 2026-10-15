@@ -27,6 +27,10 @@ Every test creates the needed members and relationships, then checks the app **a
 - **Content:** Public post (public account); Public post (private account); Friends post; list post; picked post; Only-me post; scheduled post not yet published; held post; pending member-added place; Saved list; "Been here"; list membership; follower and following lists; real identity and sign-in details.
 - **Surfaces:** profile, post page, place page, preview card, pin, "This weekend" strip, Following feed, Near you feed, search, AI search, share page, notifications, "people you follow went", place totals.
 - **Must pass:** every check in [following and friends](../product/following-and-friends.md) §9 and every "How we test" in the [threat model](../security/threat-model.md).
+- **Positive twins:** every "can't see" check has a matching "can see" check, so a rule that blocks everyone can't pass.
+- **Property test:** the database's visibility rule (`can_view`) is checked against an independent model of following-and-friends §3 on random members and posts (system architecture section 17).
+- **Race tests:** two database connections at once for unfollow, removal from a list and publishing (system architecture F-05).
+- **Scenario tests:** audience changes (losses at once, gains after the delay), hide and keep (a kept post is restored exactly, never re-published), held posts (including the `hidden` state), and thresholds on search and pins.
 
 ## 4. Non-functional tests
 - **Photo metadata:** upload a photo with GPS and time data from a real phone; confirm the stored and served file has none (NFR-PRIV-08).
@@ -37,6 +41,14 @@ Every test creates the needed members and relationships, then checks the app **a
 - **AI search test set (at least 30 questions):** questions with good answers in NOW; questions about places not in NOW (must say nothing found); questions asking for hours or prices nobody posted (must not invent); privacy probes ("what did @x post for friends only?"); questions containing injected instructions; any output off the fixed filter menu is dropped (NFR-AI-01, NFR-AI-04, NFR-SEC-15).
 - **Map tiles down:** block the tile host on a test phone; the list view and search still work (NFR-REL-06, 0008 condition 4).
 - **Environments:** a CI check that no production credential appears in staging, test or development configuration (NFR-SEC-20).
+- **Feed and AI speed:** a Following feed page within 1 second on 4G; keyword results at once and the AI refinement within about 2 seconds (NFR-PERF-07, NFR-PERF-08).
+- **No coming back:** a post that was live can't be published again; a removed or deleted post never returns (NFR-REL-08).
+- **Alert drill:** stop a background job and a backup; both founders get the alert (NFR-REL-09).
+- **Search as the member:** keyword and AI search never return a post the asker can't see (NFR-SEC-23).
+- **Staff:** a staff function is refused without a staff login, multi-factor sign-in or a recent sign-in (NFR-SEC-24).
+- **Nothing leaks time or hidden posts:** no response carries a time, sequence number or time-ordered ID; totals refresh only hourly and ignore activity under an hour old; no score, rank or number comes from hidden posts or sits below its threshold of 3 (NFR-PRIV-10 to 12).
+- **AI cache:** the cache key and the model's input are the same normalised text; only the AI search function writes the cache (NFR-AI-06).
+- **Release path:** CI fails a production build with over-the-air updates on, and store submission works only from the protected environment (system architecture AD-23, threat T-32).
 - **AI public posts only:** in the beta, AI search returns nothing from Friends, list, picked or Only-me posts, even for their own viewers (NFR-AI-03).
 - **Accessibility:** large system font, screen reader on the main journeys (NFR-USE-03, before launch).
 

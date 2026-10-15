@@ -59,7 +59,7 @@ The beta is a real app (0006), so the stack comes first. It must enforce who see
 ## Open
 - Minimum Android and iOS versions (NFR-COMP-03), at project setup. Owner: Tolu.
 - Exact current prices for Supabase, AWS, Resend and the Apple and Google developer accounts (E11, Isaac), checked before paying.
-- The known-image (CSAM) check lost with Cloudflare: reports only in the beta, or a hash-matching service first (system architecture EC-49, section 15 A.9). Owner: Isaac, Tolu.
+- ~~The known-image (CSAM) check lost with Cloudflare.~~ **Isaac, 2026-10-15:** apply now for PhotoDNA and Arachnid Shield; reports in the invite-only beta; the hash check before sign-ups open beyond invites (system architecture EC-49).
 
 ## Cost and risk
 - About $50 a month planning budget, plus app store fees; the system architecture estimates about $26–41 a month for the beta before SMS (section 10). Images may cost more than AI search: compress on the phone (NFR-PERF-03), small thumbnails, lazy loading, no autoplay.

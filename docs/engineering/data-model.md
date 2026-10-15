@@ -16,7 +16,10 @@
 | **Audience list** | list ID, owner ID, name | Yes | Owner only |
 | **List member** | list ID, member ID, added date | Yes | Owner only (never other members, FR-AUD-05) |
 | **Place** | place ID, name, category, coordinates, area, source (Overture or member), Overture ID, status (live, pending approval, closed, merged into) | No (businesses); member-added pending places are linked to their adder | Public once live; pending: adder and their friends |
-| **Post** | post ID (unguessable), author ID, place ID, verdict (Worth it, Mid, No), price bucket (optional), vibe and practical tags, text (optional), audience (public, friends, list ID, picked, only me), publish time, created date, status (scheduled, live, held, removed) | Yes | Per audience (FF §3). Shown with date only |
+| **Post** | post ID (unguessable), author ID, place ID, verdict (Worth it, Mid, No), price bucket (optional), vibe and practical tags, text (optional), audience (public, friends, list ID, picked, only me), publish time, created date, status (scheduled, live, held, hidden, removed, deleted) | Yes | Per audience (FF §3). Shown with date only |
+| **Pending audience change** (`post_audience_pending`) | post ID, new audience, list or picks, due time | Yes | Author only (system architecture F-07) |
+| **Age refusal** (`age_refusals`) | keyed hash of the phone number, date | Pseudonymous | Nobody (system); kept 30 days |
+| **Price giver** (`price_givers`) | place ID, member ID (who gave a price, for the 3-person price threshold) | Yes | Nobody (system) |
 | **Picked audience** | post ID, member ID | Yes | Author only |
 | **Post photo** | photo ID, post ID, stored file reference (metadata stripped, NFR-PRIV-08), order | Yes (may show people) | Same as the post |
 | **Ranking comparison** | member ID, place A, place B, preferred, date | Yes | The member only (private ranked list) |
@@ -38,7 +41,7 @@ Location from the phone is used for three things only (NFR-PRIV-02, D0011): cent
 | Data | Why we keep it | Proposed lawful basis (NDPA) | Proposed retention |
 |---|---|---|---|
 | Account (username, profile fields, sign-in details, "18 or over") | To run the account | Contract | Until deletion, then a 30-day grace period |
-| Posts, photos, comments, likes | The service members asked for | Contract | Until the member deletes them or the account |
+| Posts, photos, comments, likes | The service members asked for | Contract | Until the member deletes them or the account; deleted posts erased 30 days after deletion |
 | Beta invite group | Explaining rating-burst flags to moderators (FR-TEAM-04) | Legitimate interests | Deleted with the beta participant data on the fixed date (NFR-PRIV-07) |
 | Abuse signals (IP address, device ID, rating times) | Detecting fake and coordinated ratings, only (NFR-PRIV-09) | Legitimate interest | D0010 (accepted 2026-10-15): 90 days rolling, longer only for open investigations, stored under a keyed hash (HMAC, secret key outside the database); the lawyer confirms the period |
 | Photo-location check result (D0011, accepted 2026-10-15): "matches", "far away" or "unknown" per photo, worked out on the phone; no coordinates or time | Moderator context and a beta measure | Contract | With the post |
@@ -50,9 +53,13 @@ Location from the phone is used for three things only (NFR-PRIV-02, D0011): cent
 | Reports and moderation actions | Safety, fair decisions, legal defence | Legitimate interests | 12 months after closing, longer if a legal matter is open |
 | Legal and government requests | Legal obligation and accountability | Legal obligation | 3 years |
 | Security logs (sign-ins, admin actions) | Security | Legitimate interests | 12 months |
-| Analytics events | Running the beta and improving NOW | Legitimate interests | 13 months, then aggregates only |
-| Beta participant sheet (names, numbers) | Running the beta | Consent | Deleted on the fixed date (legal item 2) |
-| Backups (encrypted database dumps and photo copies in a separate AWS account) | Recovery | Legitimate interests | Rolling: dumps deleted at 35 days, after a 30-day lock (system architecture AD-20) |
+| Analytics events | Running the beta and improving NOW | Legitimate interests | Beta event rows deleted on the beta data-deletion date, weekly aggregates kept; after launch 13 months with dates only, then aggregates (AD-15) |
+| Beta participant sheet (names, numbers, Android testers' Google account emails for Play internal testing) | Running the beta | Consent | Deleted on the fixed date (legal item 2) |
+| Profile extras: home area (optional), time zone, interests | Near you, "posted near you", the post timer, suggestions | Contract | Until removed or account deletion |
+| Feed inbox (`feed_items`) | Building the Following feed fast; candidates only, re-checked on every read | Contract | Rebuilt as needed; removed with the post or follow |
+| Revocation log (`revocation_log`): kinds and IDs of access removals, no content | Replaying removals after a restore, and applying deletions to backup copies | Legitimate interests | As long as backups that predate the event exist |
+| Service logs: Supabase API, auth and function logs; AWS function logs (no addresses or bodies); `pgaudit` exports of direct database access | Security, fixing faults, accountability | Legitimate interests | Supabase 7 days; AWS 14 days; `pgaudit` exports 12 months (as security logs) |
+| Backups (encrypted database dumps and photo copies in a separate AWS account; proposed, open question E16) | Recovery | Legitimate interests | Rolling: dumps deleted at 35 days, after a 30-day lock (system architecture AD-20) |
 | Sent to Amazon Web Services (map tiles, photos, public place pages; D0008 as changed by Isaac on 2026-10-15) | Showing the map, photos and share pages: the viewer's IP address and the map area or page viewed at CloudFront (access logs off); photos stored in S3 in London; encrypted database dumps, photo copies and revocation-log rows (IDs only) in a separate backup account; no account data beyond the encrypted dumps | Legitimate interests | AWS's data processing terms (check, legal item 24) |
 | Sent to Cloudflare (Access for the staff console, Turnstile bot check; kept by Isaac on 2026-10-15) | Staff sign-ins to the admin console; for Turnstile, the visitor's IP address and browser signals when requesting a sign-in code; no member content | Legitimate interests | Cloudflare's own policy (check, legal item 24) |
 | Sent to Expo's push service, then Google FCM and Apple APNs (system architecture section 7.4) | Delivering notifications: the push token and short generic text, no post content (NFR-SEC-18) | Contract | Expo's, Google's and Apple's own policies (check, legal item 24) |

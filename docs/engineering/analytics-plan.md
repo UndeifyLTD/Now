@@ -7,7 +7,7 @@
 - Events carry a **pseudonymous member ID**, never a name, username, phone number or email.
 - **No free text** in events (no post text, no search queries) and **no exact location**; an area name at most.
 - Events only for decisions we will actually make; nothing "just in case".
-- Kept 13 months, then aggregates only ([data map](data-model.md)).
+- Kept 13 months, then aggregates only ([data map](data-model.md)). **Beta events:** on the beta data-deletion date the beta's event rows are deleted and only weekly aggregates kept; events kept after launch store the date only, never a time (system architecture AD-15).
 - Members are told in the participant notice and the privacy notice what is counted and why.
 
 ## 2. Events

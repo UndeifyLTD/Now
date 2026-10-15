@@ -34,5 +34,5 @@ NOW is a social map of places, starting in Lagos. People post about places they'
 ## Open items
 The full list is in `docs/open-questions.md` and the roadmap's "Start here". The top three:
 - **Tolu:** the tech stack is accepted (decision 0008, 2026-10-15); next the week-1 spike and the review of the AWS parts (0008 conditions 1, 4, 9, 12).
-- **Both founders:** accept the system architecture (after the AWS review pass, 0008 condition 12) and set the phone allowlist (E15).
+- **Both founders:** the system architecture is accepted by Isaac (2026-10-15) except backups in a separate AWS account (E16), Tolu to agree; set the phone allowlist (E15).
 - **Isaac:** capacity (T1, waiting for Tolu's hours), recruiting founding posters at least 14 days before the beta, then the start date once the build date is known.

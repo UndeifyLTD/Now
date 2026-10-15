@@ -33,20 +33,20 @@ Likelihood and severity: Low, Medium, High. "Left" is the risk after the measure
 | D2 | **A private post reaches the wrong person** through a bug in audiences, lists, blocks or a public surface (R-04) | High | Visibility enforced in the database (RLS, NFR-SEC-01); an automated access-control suite that must pass 100% before the beta (test strategy); security review of every change touching visibility | Medium |
 | D3 | **A reviewer's identity is exposed** to an angry venue or the police (R-05) | High | Phone numbers never shown (FR-AUTH-15); founder lookups logged (NFR-SEC-17); identity only on a court order or a lawyer-checked request, and the member is told (0004) | Medium |
 | D4 | **Account takeover** by SIM swap or code theft, exposing friends' posts and lists (R-09) | Medium | New-device notice, a fresh code before sensitive changes, recovery email or a logged support check (FR-AUTH-18, 19); code limits (NFR-SEC-21) | Medium |
-| D5 | **Illegal images**, including child sexual abuse material (R-32) | Medium | Reports, fast removal, bans; [a known-image hash check before the first tester, or reports only in the private beta: founder decision, 0008 Open]; reporting route set with the lawyer (EC-48) | [depends on the decision] |
+| D5 | **Illegal images**, including child sexual abuse material (R-32) | Medium | Reports, fast removal, bans in the invite-only beta; a known-image hash check (PhotoDNA or Arachnid Shield, applied for 2026-10-15) required before sign-ups open beyond invites (Isaac, 2026-10-15; EC-49); reporting and preservation route set with the lawyer (EC-48, legal item 35) | Medium in the beta |
 | D6 | **People in photos who didn't agree** (R-19) | Medium | Community rule 4; removal on request; [blurring or takedown duty: lawyer, legal item 10] | Low |
 | D7 | **Children's data** from under-18s who lie about their age (R-10) | Medium | 18+ at sign-up; age refusal remembered 30 days; accounts found to be under 18 closed and deleted | Low |
 | D8 | **Data sent abroad** without a valid transfer basis (R-14) | Medium | London hosting; vendors listed; basis from the lawyer before real tester data (legal item 12) | [after the lawyer] |
 | D9 | **Vendors misuse or keep data** | Medium | Minimal data to each (AI: question only; push: no content; Sentry: scrubbed); agreements and deletion terms (legal item 24) | Low |
 | D10 | **The beta participant sheet leaks** (names and numbers; R-28) | Medium | Founders only, two-factor sign-in, fixed deletion date (T9, legal item 2) | Low |
 | D11 | **Abuse signals become tracking** (IP and device used for more than fake-rating detection) | Medium | Purpose limited (NFR-PRIV-09); keyed hash; 90 days rolling | Low |
-| D12 | **A breach** of the database, photos or backups (R-33) | Medium | Encryption in transit and at rest; least-privilege staff access with multi-factor sign-in; backups in a separate account that production can't reach; breach runbook (NDPC within 72 hours, legal item 21) | Low |
+| D12 | **A breach** of the database, photos or backups (R-33) | Medium | Encryption in transit and at rest; least-privilege staff access with multi-factor sign-in; backups in a separate account that production can't reach (proposed; open question E16); breach runbook (NDPC within 72 hours, legal item 21) | Low |
 | D13 | **Unfair moderation** removes honest opinions or bans wrongly | Low | Written playbook; reasons given; every action logged (FR-MOD-09) | Low |
 
 ## 4. Still open before this DPIA can be signed
 1. The lawyer confirms a DPIA is required and reviews this draft (legal item 7).
 2. Transfer basis (legal item 12) and vendor agreements (legal item 24).
-3. The CSAM check decision (D5).
+3. The reporting and preservation route for illegal images (lawyer, EC-48, legal item 35).
 4. Balancing tests for each legitimate-interest use (abuse signals, analytics, security logs).
 5. Retention periods confirmed (legal items 10, 19).
 6. NDPC registration tier and whether we need a data protection officer (legal item 15).

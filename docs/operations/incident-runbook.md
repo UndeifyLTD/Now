@@ -83,9 +83,15 @@ Follow section 6 of the [moderation playbook](moderation-playbook.md).
 
 **Outage**
 1. Post a short status message where testers will see it.
-2. Restore from backup if needed.
-3. Map tiles down: the list view keeps working (NFR-REL-06); check S3 and CloudFront.
-3. Record the cause.
+2. Map tiles down: the list view keeps working (NFR-REL-06); check S3 and CloudFront.
+3. `edge` function down or its secret doesn't match: map pins, guest browsing and share pages fail, signed-in use carries on; check AWS status, rotate the secret with both old and new accepted (system architecture section 9).
+4. Restore from backup only if data is lost, in this order: restore; **revoke every session and refresh token**; replay every `revocation_log` event since the backup time; run `consistency_check`; only then let members back in (system architecture section 9).
+5. Record the cause.
+
+**Direct database access (break-glass, EC-59)**
+1. Switch the break-glass role on for this incident only, and write why in the incident log.
+2. Every read of personal tables and every write is logged by `pgaudit`.
+3. Switch it off when the incident ends, and note the time.
 
 ## 6. After the incident (within 7 days)
 - A short review, without blame: what happened, why, how it was found, what fixed it, and what stops it happening again.

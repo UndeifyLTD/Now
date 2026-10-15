@@ -88,7 +88,8 @@ No public rank, no streak, and no "who viewed your profile".
 - A private account's posts never appear on public maps, place pages, search or share pages.
 - "People you follow went" never counts a post the viewer can't see.
 - Place totals under 3 contributors don't show.
-- A blocked user can't see, find, follow or comment, through any endpoint.
+- A blocked user can't see, find, follow or comment through any endpoint when signed in (a guest sees only public content, RV1-09).
+- Deleting a list ends access at once to every post shared with it (EC-92).
 - Saved places and "Been here" taps are never visible to anyone else.
 
 ## Junior's proposals in this document (accepted)

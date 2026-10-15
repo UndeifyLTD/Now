@@ -15,7 +15,7 @@ NOW is run by [Undeify Ltd, RC number to confirm], [registered address], Nigeria
 |---|---|---|
 | Your phone number | To sign you in with a one-time code and keep your account safe. Never shown to anyone. | To provide the service you asked for (contract) |
 | A recovery email, if you add one | To get you back into your account if you lose your number | Contract |
-| Your profile: username, display name, photo, bio, home city, "18 or over" | To run your account | Contract |
+| Your profile: username, display name, photo, bio, home city or area (optional), time zone, interests, "18 or over" | To run your account | Contract |
 | What you post: photos, words, verdicts, price per head, tags, who can see it | The service you asked for | Contract |
 | Follows, lists, blocks, mutes, saves, "Been here", your private rankings | Social features, safety and your own record | Contract |
 | Your internet (IP) address, device ID and when you rate | Only to catch fake and coordinated ratings. Stored in scrambled form (a keyed hash) and deleted after 90 days, longer only for an open investigation | Our legitimate interest in honest ratings |
@@ -46,7 +46,7 @@ We take location seriously because where people go can put them at risk.
 | Service | What it receives | Where |
 |---|---|---|
 | Supabase (database and sign-in) | Your account and everything you post | London, UK |
-| Amazon Web Services (map, photos, shared place pages, backups) | Your IP address and the map area or page you view; stored photos; encrypted backups in a separate account | Stored in London, UK; delivered through Amazon's servers worldwide |
+| Amazon Web Services (map, photos, shared place pages, backups) | Your IP address and the map area or page you view; stored photos; encrypted backups in a separate account [depends on open question E16] | Stored in London, UK; delivered through Amazon's servers worldwide |
 | [SMS provider, to be chosen] | Your phone number and the sign-in code | [to confirm] |
 | Cloudflare (bot check) | Your IP address and browser details when you ask for a sign-in code | [to confirm] |
 | [If built] Google Play Integrity / Apple App Attest | A check that the request comes from the real NOW app on a real phone; no phone number | US |
@@ -70,9 +70,9 @@ Our main storage is in London, UK, and some services above are in the EU and US.
 | Abuse signals (IP, device ID, rating times) | 90 days rolling, scrambled |
 | Reports and moderation decisions | 12 months after closing, longer if a legal matter is open |
 | Security logs | 12 months |
-| Anonymous usage counts | 13 months, then totals only |
-| Beta participant details (name, number, interview notes) | Deleted on [deletion date, T9] |
-| Backups | Up to 35 days after the data is deleted |
+| Anonymous usage counts | Beta records deleted on [deletion date, T9]; only weekly totals kept |
+| Beta participant details (name, number, interview notes, the Google account email Android testers give us) | Deleted on [deletion date, T9] |
+| Backups | Up to 35 days after the data is deleted [depends on open question E16] |
 
 [The lawyer confirms these periods, legal items 10 and 19.]
 

@@ -1,6 +1,6 @@
 # NOW threat model
 
-**Owner:** Tolu. **Status:** Draft v1 by Junior, 2026-10-14; stack-independent. Re-run when the technical design exists and before the beta security review. **Change control:** Isaac, Tolu or Junior only, via an approved pull request ([document register](../document-register.md)).
+**Owner:** Tolu. **Status:** Draft v1 by Junior, 2026-10-14; T-30 to T-32 added on 2026-10-15 from the system architecture (accepted by Isaac that day; Tolu to agree). Re-run before the beta security review. **Change control:** Isaac, Tolu or Junior only, via an approved pull request ([document register](../document-register.md)).
 
 A threat model lists who might attack NOW, how, and which requirement or test stops each attack. Requirement IDs refer to the [SRS](../requirements/srs.md); risk IDs to the [risk register](../requirements/risk-register.md).
 
@@ -65,7 +65,9 @@ Mobile apps · the API · public share pages · AI search · photo upload · sha
 | T-26 | AI search abused to run up costs | A9 | Daily cap per member; members only (NFR-AI-02, FR-SRCH-02) | Rate-limit tests |
 | T-27 | Under-18s join | — | Date-of-birth gate; under-18 reports (FR-AUTH-07, FR-MOD-07) | Functional tests |
 | T-28 | A member demands freebies for a good rating | A11 | Ban on report and evidence (FR-MOD-04) | Moderation drill |
-| T-30 | A misconfigured AWS bucket or an over-broad role exposes photos or backups, or a stolen AWS login switches off logging (the classic cloud breach) | A7, A8 | Block Public Access that accounts can't turn off; buckets reachable only through CloudFront or named roles; one role per function; organisation policies keep CloudTrail on; root and IAM-change alerts; the backup account outside the Organization; AWS setup as code, reviewed (system architecture section 6.1, EC-122, RV4-02, RV4-03) | IAM Access Analyzer clean; a test that an S3 photo URL without CloudFront is refused |
+| T-30 | A misconfigured AWS bucket or an over-broad role exposes photos or backups, or a stolen AWS login switches off logging (the classic cloud breach) | A7, A8 | Block Public Access that accounts can't turn off; buckets reachable only through CloudFront or named roles; one role per function; organisation policies keep CloudTrail on; root and IAM-change alerts; the backup account outside the Organization; AWS setup as code, reviewed (system architecture section 6.1, EC-122, RV4-02, RV4-03; management controls, no SRS row) | IAM Access Analyzer clean; a test that an S3 photo URL without CloudFront is refused |
+| T-31 | A vendor console (Supabase, AWS, GitHub, Expo, Apple, Google Play, the SMS provider) is taken over and used to read data, change settings or run up bills | A5, A8 | Multi-factor sign-in with an app or hardware key on every console, no shared logins, a browser profile per founder, recovery codes offline, root logins locked away (system architecture section 6.1; management controls, no SRS row) | Quarterly console access review |
+| T-32 | A malicious app update reaches members, over the air or through a store build submitted with stolen credentials | A8 | No over-the-air updates in production, enforced in CI; submission keys only in the protected GitHub environment that needs the other founder's approval; managed publishing on (system architecture AD-23; management control, no SRS row) | CI check on the production build profile |
 | T-29 | Work done under the wrong person's identity on a shared machine | A8 | Own machine or Windows account and Git identity each (risk R-16; [CONTRIBUTING](../../CONTRIBUTING.md)) | Commit history check |
 
 ## 5. Requirements this model added to the SRS (Proposed, 2026-10-14)

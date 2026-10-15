@@ -25,11 +25,11 @@ NOW is unfinished. Features may change, break or disappear, and the beta ends on
 7. **No sexual content, nothing illegal.**
 8. **One person, one account. Adults only.**
 
-Breaking the rules gets content removed, then a pause, then a ban. Some things mean an immediate ban. Illegal images are reported to the authorities.
+Breaking the rules gets content removed, then a pause, then a ban. Some things mean an immediate ban. Illegal images are reported to the authorities [route: lawyer, legal item 35].
 
 ## 5. Your content
 - **You own what you post.** You give us a licence to store, show and share it inside NOW and on NOW's shared place pages, to the audience you chose, for as long as it is on NOW [scope of licence: lawyer, legal item 11].
-- Delete a post and it disappears; it is erased within 30 days (backups up to 35 days).
+- Delete a post and it disappears; it is erased within 30 days (backups up to 35 days [depends on open question E16]).
 - You confirm you have the right to post it, including the photos and anyone shown in them.
 - We may hold or remove content that breaks these terms or the law, and we tell you why.
 
