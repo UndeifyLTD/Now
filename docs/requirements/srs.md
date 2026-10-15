@@ -128,16 +128,17 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 ### 3.5 Places (FR-PLC)
 | ID | The app/system shall… | Priority | Release | Source | Status |
 |---|---|---|---|---|---|
-| FR-PLC-01 | Import place records from Overture Maps for the chosen area, merge duplicates, and show attribution in the app. | Must | Beta | OQ E5, LG23 | Accepted |
+| FR-PLC-01 | Import place records from Overture Maps for the chosen area, merge duplicates, and show attribution in the app. Proposed in decision 0011: import all of Lagos, since 0010 seeds anywhere. | Must | Beta | OQ E5, LG23, D0011 | Accepted |
 | FR-PLC-02 | Show a preview card on pin tap: name, area, best photo, been/posts/worth-it/saved counts, usual price, top tags, people you follow who went; Save, Share, Open. | Must | Beta | WT §2 | Accepted |
 | FR-PLC-03 | Show a place page: photo grid, summary (worth-it %, price, vibe and practical tags), posts (people you follow first, then newest or most liked), Directions, Report. | Must | Beta | WT §2 | Accepted |
 | FR-PLC-04 | Count every post and "Been here" anonymously in a place's totals, whatever its audience, and show a total or price range only once at least 3 people contributed. | Must | Beta | FF §3 | Accepted |
 | FR-PLC-05 | Count in "people you follow went" only posts the viewer is allowed to see, listing friends first. | Must | Beta | FF §3, §5 | Accepted |
 | FR-PLC-06 | Label team-seeded posts "NOW team · visited [date]". | Must | Beta | D0003, D0006 | Accepted |
-| FR-PLC-07 | Let members add a missing place (name, category, pin), visible only to them and their friends until the team approves it; tell them never to pin homes. | Must | Beta | D0006 row 14 | Accepted |
+| FR-PLC-07 | Let members add a missing place (name, category, pin), visible only to them and their friends until the team approves it; tell them never to pin homes. Proposed in decision 0011: fixed spots only in the beta (a seller usually at the same corner counts); mobile sellers after the beta (OQ P15). | Must | Beta | D0006 row 14, D0011 | Accepted |
 | FR-PLC-08 | Show how many people saved a place, never who. | Must | Beta | D0006 | Accepted |
 | FR-PLC-09 | Summarise practical tags on the place page (dress code, parking, noise, group size). | Should | Beta | D0002, D0003 | Accepted |
 | FR-PLC-10 | Build every photo, line and count shown on pins, preview cards, place pages, the "This weekend" strip, Near you, search results and share pages only from posts the viewer is allowed to see; guest views and share pages use public posts from public accounts only. | Must | Beta | FF §3 | Proposed |
+| FR-PLC-11 | Before creating a member-added place, show existing places with a similar name within about 100 m and ask whether it is the same place; create a new one only if the member says no. | Must | Beta | D0011 | Proposed |
 
 ### 3.6 Posts and ratings (FR-POST)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -161,6 +162,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-POST-17 | Hold coordinated rating bursts for review using several signals together (account ages, accounts created close together, shared device or network, many ratings on one place in a short window), for accounts of any age; never act on one signal alone. **Amended 2026-10-14 (T17):** in the private beta, detection runs in flag mode: bursts go to the moderation queue for review within a day but stay in totals; hold mode (FR-POST-16) is switched on before public launch. The mode is one global setting, changed only by founders and logged (NFR-SEC-09), never set per account. | Must | Beta | OQ E13, OQ T17 | Accepted |
 | FR-POST-18 | Let rating influence grow gradually with sustained normal behaviour over time, never with posting volume alone. | Should | Launch | OQ E13 | Accepted |
 | FR-POST-19 | Let the member pick when a post appears: about 1 hour by default, or 2 hours, 3 hours, tonight or tomorrow morning, plus a random extra of up to about 30 minutes; "Post now" stays one tap away. Never use live location to decide when someone has left. (Replaces FR-POST-07's fixed 1 hour, D0010.) | Must | Beta | D0010 | Accepted |
+| FR-POST-20 | On the phone, before upload, compare a photo's own GPS and date (when present) with the chosen place and the allowed date range; send only "matches", "far away" or "unknown", never coordinates or time, then strip them (NFR-PRIV-08). "Far away" is shown only to moderators and never blocks a post; no public badge. When the photo has location, suggest places near where it was taken. Measured in the beta, not weighted in ranking. | Should | Beta | D0011 | Proposed |
 
 ### 3.7 Audiences and lists (FR-AUD)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -385,6 +387,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 - **Proposed targets** in section 4: Tolu confirms or changes them once the stack is chosen.
 
 ## 7. Change log
+- 2026-10-15, Junior for Tolu: decision 0011 (proposed): added FR-PLC-11 (same-place prompt) and FR-POST-20 (photo-location check on the phone); FR-PLC-01 and FR-PLC-07 gain proposed notes (all-Lagos import; fixed spots only in the beta). Now 130 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Isaac: decision 0010 accepted by Isaac. FR-POST-19, NFR-COST-02 and NFR-PRIV-09 Accepted; NFR-PRIV-09 now requires a keyed hash (Junior's refinement, accepted); FR-POST-07 reworded so its publish time comes from FR-POST-19. Counts unchanged: 128 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Isaac: decision 0009 accepted with Isaac's change (foreign numbers from a founder-set allowlist, not +234 only). FR-AUTH-13 to 19, NFR-REL-07, NFR-SEC-21 and NFR-SEC-22 Accepted; FR-AUTH-14, NFR-REL-07, NFR-SEC-21 and NFR-SEC-22 reworded for the allowlist; FR-AUTH-03 to 06 moved to Later; FR-AUTH-11 Dropped (replaced by FR-AUTH-19). Counts unchanged: 128 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Tolu: E7 answered (FR-MOD-09 added, Accepted with Isaac's AD-18); E12 answered (FR-MAP-04 reworded with the ranking formula); decision 0010 proposed: FR-POST-19 (post timer) added, NFR-COST-02 and NFR-PRIV-09 reworded, NFR-SEC-21 gets Tolu's starting limit. Now 128 functional and 67 non-functional requirements.

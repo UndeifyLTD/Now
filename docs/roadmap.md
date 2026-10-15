@@ -137,7 +137,7 @@ The plan, measures and locked pass marks are in the [beta plan](validation/beta-
 
 ### Stage 5. Place data
 
-- ✅ Overture extract for VI, Oniru, Lekki Phase 1 and part of Ikoyi: 8,679 places, about 691 food and drink ([data/](../data/)). Other areas need their own extract once chosen.
+- ✅ Overture extract for VI, Oniru, Lekki Phase 1 and part of Ikoyi: 8,679 places, about 691 food and drink ([data/](../data/)). Other areas need their own extract once chosen. **Proposed in decision 0011:** extract all of Lagos, since 0010 seeds anywhere. Owner: Tolu.
 - ⬜ Merge duplicates (Shiro and Yellow Chilli appear twice). Owner: Tolu.
 
 ### Stage 6. Seeded content
