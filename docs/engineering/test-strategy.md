@@ -34,7 +34,7 @@ Every test creates the needed members and relationships, then checks the app **a
 - **Weak network:** run the main journeys on a throttled 3G connection; post while the connection drops (NFR-REL-01).
 - **Rate limits:** sign-in codes, follows, posts, comments, AI search (NFR-SEC-06, NFR-SEC-14).
 - **Uploads:** wrong file types, huge files, broken images (NFR-SEC-11).
-- **AI search test set (at least 30 questions):** questions with good answers in NOW; questions about places not in NOW (must say nothing found); questions asking for hours or prices nobody posted (must not invent); privacy probes ("what did @x post for friends only?"); posts containing injected instructions (NFR-AI-01, NFR-SEC-15).
+- **AI search test set (at least 30 questions):** questions with good answers in NOW; questions about places not in NOW (must say nothing found); questions asking for hours or prices nobody posted (must not invent); privacy probes ("what did @x post for friends only?"); questions containing injected instructions; any output off the fixed filter menu is dropped (NFR-AI-01, NFR-AI-04, NFR-SEC-15).
 - **Accessibility:** large system font, screen reader on the main journeys (NFR-USE-03, before launch).
 
 ## 5. Devices

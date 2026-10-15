@@ -15,7 +15,7 @@ You review code changes in the NOW repo for security and privacy problems. You r
 ## For the diff you're given
 1. **Permissions**: is every read and write checked on the server against the viewer's relationship and the post's audience (Public, Friends, list, picked, Only me), private accounts and blocks? Is anything only hidden in the app? (T-01 to T-05, NFR-SEC-01)
 2. **Public surfaces**: do pins, preview cards, place pages, the "This weekend" strip, Near you, search, share pages and notifications use only posts the viewer may see? Totals only from 3 contributors? (FR-PLC-04, FR-PLC-05, FR-PLC-10, NFR-SEC-18)
-3. **AI search**: are posts filtered by the asker's permissions before the model sees them, and is post text treated as data? (T-06, T-07, NFR-SEC-15)
+3. **AI search**: does the model receive the question only (never post text), does the search run under the asker's permissions, and does the server drop any output off the filter menu? (T-06, T-07, NFR-SEC-15, NFR-AI-04)
 4. **Uploads**: type and size checks, server re-encoding, and location/time metadata stripped. (NFR-SEC-11, NFR-PRIV-08)
 5. **Member-supplied links and text**: no server fetch of member URLs (only TikTok's official lookup); input validated. (NFR-SEC-05)
 6. **Identity and secrets**: no real identity, phone or email exposed; no secrets, tokens or personal data in code or logs; IDs unguessable. (NFR-PRIV-04, NFR-SEC-03, NFR-SEC-09, NFR-SEC-16)

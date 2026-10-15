@@ -292,7 +292,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-SEC-12 | Sign-in never reveals whether an email or phone number already has an account. | Should | Beta | Junior | Proposed |
 | NFR-SEC-13 | Session tokens are short-lived and stored in the phone's secure storage (Android Keystore, iOS Keychain). | Must | Beta | Junior | Proposed |
 | NFR-SEC-14 | Sign-in codes are protected against code guessing and code-sending abuse: SMS pumping in the beta (D0009), email-code floods once email codes return (limits per number or email address, device and network; attempt limits). | Must | Beta | Threat model T-12 | Proposed |
-| NFR-SEC-15 | AI search filters posts by the asker's permissions before the AI model receives anything, and treats post text as data, never as instructions. | Must | Beta | Threat model T-06, T-07 | Proposed |
+| NFR-SEC-15 | AI search sends the AI model the question only, never post text; the search itself runs in the database under the asker's permissions, and the question is treated as data, never as instructions. (Isaac's change to D0008, 2026-10-15.) | Must | Beta | Threat model T-06, T-07 | Proposed |
 | NFR-SEC-16 | Post, member and photo IDs exposed to the app are unguessable. | Must | Beta | Threat model T-01 | Proposed |
 | NFR-SEC-17 | Moderators see only reported or held items; looking up a member's real identity is limited to the founders and logged. | Must | Beta | Threat model T-21 | Proposed |
 | NFR-SEC-18 | Push notifications carry minimal content; the app fetches details only after a permission check. | Must | Beta | Threat model T-23 | Proposed |
@@ -342,7 +342,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-AI-01 | AI answers come only from NOW posts and never invent a place, opening hours or a price; a test set of questions passes before the beta. | Must | Beta | D0006 | Accepted |
 | NFR-AI-02 | AI search is capped per member per day to control cost. | Should | Beta | Junior | Proposed |
 | NFR-AI-03 | In the beta, AI search uses public posts only. (Narrows FR-SRCH-02 for the beta; FR-SRCH-02 is unchanged.) | Must | Beta | D0008 | Proposed |
-| NFR-AI-04 | The AI model returns place and post IDs only; the server checks every ID against the retrieved results and shows names, prices, links and other facts from the database, never from the model's text. | Must | Beta | D0008 | Proposed |
+| NFR-AI-04 | The AI model returns filters from a fixed menu only; the server rejects anything else and shows only database facts (names, prices, links), never the model's text. (Isaac's change to D0008, 2026-10-15; replaces "returns place and post IDs".) | Must | Beta | D0008 | Proposed |
 | NFR-AI-05 | AI search stays switched off until the NFR-AI-01 test set passes; if it fails, the beta launches without AI search, and the test set is never weakened to meet a date. | Must | Beta | D0008 | Proposed |
 
 ### 4.9 Cost (NFR-COST)
@@ -387,6 +387,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 - **Proposed targets** in section 4: Tolu confirms or changes them once the stack is chosen.
 
 ## 7. Change log
+- 2026-10-15, Junior for Isaac: AI search design changed to the filter picker (system architecture AD-08; Isaac's change to 0008, Tolu to agree). NFR-AI-04 and NFR-SEC-15 reworded; still Proposed until 0008 is accepted. Counts unchanged: 130 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Tolu: NFR-PRIV-02 gains a proposed amendment from decision 0011 point 6 (three allowed uses of location; a place's pin is place data, not the member's location). Counts unchanged: 130 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Tolu: decision 0011 (proposed): added FR-PLC-11 (same-place prompt) and FR-POST-20 (photo-location check on the phone); FR-PLC-01 and FR-PLC-07 gain proposed notes (all-Lagos import; fixed spots only in the beta). Now 130 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Isaac: decision 0010 accepted by Isaac. FR-POST-19, NFR-COST-02 and NFR-PRIV-09 Accepted; NFR-PRIV-09 now requires a keyed hash (Junior's refinement, accepted); FR-POST-07 reworded so its publish time comes from FR-POST-19. Counts unchanged: 128 functional and 67 non-functional requirements.

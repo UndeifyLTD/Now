@@ -91,7 +91,7 @@ In plain words:
 | AD-05 | **Uploads use tickets**: Postgres issues a short-lived signed ticket per photo; the `img` function checks it; no database key in the function | A function with a database service key | If the function leaks, nobody gets database access. |
 | AD-06 | Background work runs on Supabase Cron and Supabase Queues inside Postgres | A separate job server or Redis | Nothing extra to run. |
 | AD-07 | Edge Functions pinned to London (`x-region: eu-west-2`) | Default routing (nearest the member) | They talk to the database several times per request. |
-| AD-08 | **AI search = the AI picks filters from our menu; Postgres finds results** (changes 0008) | The AI reads candidate posts and picks IDs | No post text leaves our database: no prompt injection from posts, no member data to a US vendor, cheaper, cacheable. |
+| AD-08 | **AI search = the AI picks filters from our menu; Postgres finds results** (changes 0008; chosen by Isaac on 2026-10-15, Tolu to agree) | The AI reads candidate posts and picks IDs | No post text leaves our database: no prompt injection from posts, no member data to a US vendor, cheaper, cacheable. |
 | AD-09 | **AI provider: Claude Haiku 5.5, thinking switched off, structured output** | Jev; GPT-5 nano; Gemini Flash-Lite; small open models | Section 4.7. |
 | AD-10 | Keyword search with Postgres full-text and trigram matching; meaning-based search only on a trigger | A search service | Our data is small; one database is simpler. |
 | AD-11 | **Map pins per map tile, shared by everyone, carrying nothing attributable** (pass 1): place, category and anonymous totals only. The preview photo is chosen per viewer when a pin is tapped. When read, a pin is shown only if the place still has a live public post with a photo by an active public account, so a member going private drops their pin at once (pass 2; photo rule FR-MAP-03, pass 3). **Thresholds on everything shared** (pass 3, RV3-03): verdict and count only from 3 people, price only from 3 people who gave a price (0006 row 18); pins and search are ordered by values that passed their threshold, and no score or rank value is ever returned; guest search re-checks public-ness when read, like pins. | Pins with a "best photo"; trusting the hourly copy for pin eligibility; ranking by the raw score | Shared data can't respect blocks or a member going private; per-viewer reads can. A raw score moves when a hidden post is added, which tells a guest that someone posted privately. |
@@ -787,7 +787,7 @@ No over-the-air updates in production removes the per-user EAS Update charge.
 | NFR-SAFE-01 to 03 | F-18, section 7 | |
 | NFR-USE-01 to 03 | C-01 | Designed with the screens |
 | NFR-COMP-01 to 04 | C-01, F-16, EC-28, EC-29 | |
-| NFR-AI-01 to 05 | Section 4.7 | NFR-AI-04 needs rewording (section 15) |
+| NFR-AI-01 to 05 | Section 4.7 | NFR-AI-04 reworded in the SRS (2026-10-15) |
 | NFR-COST-01, NFR-COST-02 | Sections 4.12, 10 | |
 | NFR-MAINT-01 to 03 | AD-22, section 12, AD-15 | |
 | NFR-LEG-01 to 03 | C-14, F-13, public pages | |
