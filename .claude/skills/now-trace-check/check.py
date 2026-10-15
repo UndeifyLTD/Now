@@ -6,10 +6,15 @@ Checks the NOW project documents for broken cross-references:
   other docs that don't exist in the SRS;
 - decision numbers (0001, D0007) with no matching decision file;
 - relative Markdown links that don't resolve;
-- change-log counts in the SRS and risk register that don't match the tables.
+- change-log counts in the SRS and risk register that don't match the tables;
+- the implementation plan (docs/implementation): task IDs unique, every
+  dependency exists, owners and reviewers valid and different, no dependency
+  on a later milestone, no dependency loops, and every Must or Should beta
+  requirement delivered by at least one task.
 
 Usage:
   python -I check.py            # full report, exit 1 if errors
+  python -I check.py --load     # print the plan's load table (ideal days)
   python -I check.py --hook     # PostToolUse hook: reads the tool payload on
                                 # stdin, runs only for NOW docs, stays silent
                                 # when clean, exits 2 with the problems if not
@@ -117,13 +122,141 @@ def run():
             if r and line.count(" | ") != 10:
                 errors.append("risk-register.md: %s row has the wrong number of columns" % r.group(1))
 
+    plan_errors, plan_warnings = check_plan(srs)
+    errors += plan_errors
+    warnings += plan_warnings
+
     return errors, warnings, fr, nfr
+
+
+PLAN = os.path.join(ROOT, "docs", "implementation")
+TASK_ROW = re.compile(r"^\| ([A-Z]{2,3}-\d{2}) \|.*$", re.M)
+TASK_ID = re.compile(r"\b[A-Z]{2,3}-\d{2}\b")
+PEOPLE = {"Isaac", "Tolu", "Both"}
+MILESTONES = {"M0": 0, "M1": 1, "M2": 2, "M3": 3, "M4": 4, "Later": 5}
+SIZES = {"S": 1.0, "M": 2.5, "L": 4.5}
+GATES = {"Code", "Code + Security", "Docs", "—"}
+STATUSES = {"⬜", "🔄", "🟡", "⛔", "✅", "⏸️"}
+
+
+def plan_tasks():
+    """Every task row in docs/implementation as (file, cells)."""
+    rows = []
+    if not os.path.isdir(PLAN):
+        return rows
+    for base, dirs, files in os.walk(PLAN):
+        for n in sorted(files):
+            if n.lower().endswith(".md"):
+                path = os.path.join(base, n)
+                for m in TASK_ROW.finditer(read(path)):
+                    cells = [c.strip() for c in m.group(0).split("|")[1:-1]]
+                    rows.append((rel(path), cells))
+    return rows
+
+
+def check_plan(srs):
+    errors, warnings = [], []
+    rows = plan_tasks()
+    if not rows:
+        return errors, warnings
+    tasks = {}
+    for name, cells in rows:
+        tid = cells[0]
+        if len(cells) != 10:
+            errors.append("%s: task %s has %d columns, not 10" % (name, tid, len(cells)))
+            continue
+        if tid in tasks:
+            errors.append("%s: duplicate task ID %s (also in %s)" % (name, tid, tasks[tid]["file"]))
+            continue
+        _, _, owner, reviewer, deps, delivers, mile, size, gate, status = cells
+        tasks[tid] = {"file": name, "owner": owner, "reviewer": reviewer, "mile": mile, "size": size,
+                      "status": status, "deps": [] if deps == "—" else TASK_ID.findall(deps),
+                      "delivers": delivers}
+        if owner not in PEOPLE or reviewer not in PEOPLE:
+            errors.append("%s: %s owner or reviewer is not Isaac, Tolu or Both" % (name, tid))
+        elif (owner == "Both") != (reviewer == "Both") or (owner != "Both" and owner == reviewer):
+            errors.append("%s: %s must be reviewed by the other founder" % (name, tid))
+        if mile not in MILESTONES:
+            errors.append("%s: %s milestone %r is not M0 to M4 or Later" % (name, tid, mile))
+        if size not in SIZES:
+            errors.append("%s: %s size %r is not S, M or L" % (name, tid, size))
+        if gate not in GATES:
+            errors.append("%s: %s gate %r is not Code, Code + Security, Docs or —" % (name, tid, gate))
+        if status not in STATUSES:
+            errors.append("%s: %s status %r is not a status mark" % (name, tid, status))
+
+    for tid, t in tasks.items():
+        for d in t["deps"]:
+            if d not in tasks:
+                errors.append("%s: %s depends on %s, which is not a task" % (t["file"], tid, d))
+            elif MILESTONES.get(tasks[d]["mile"], 9) > MILESTONES.get(t["mile"], 9):
+                warnings.append("%s: %s (%s) depends on %s, which is in a later milestone (%s)"
+                                % (t["file"], tid, t["mile"], d, tasks[d]["mile"]))
+
+    # dependency loops
+    state = {}
+
+    def visit(tid, path):
+        state[tid] = 1
+        for d in tasks[tid]["deps"]:
+            if d not in tasks:
+                continue
+            if state.get(d) == 1:
+                errors.append("plan: dependency loop %s" % " -> ".join(path + [d]))
+            elif not state.get(d):
+                visit(d, path + [d])
+        state[tid] = 2
+
+    for tid in tasks:
+        if not state.get(tid):
+            visit(tid, [tid])
+
+    # every Must or Should beta requirement is delivered by a task
+    delivered = set()
+    for t in tasks.values():
+        for m in REQ_REF.finditer(t["delivers"]):
+            prefix, start, end = m.group(1), int(m.group(2)), m.group(3)
+            for n in (range(start, int(end) + 1) if end else [start]):
+                delivered.add("%s%02d" % (prefix, n))
+    for line in srs.split("\n"):
+        m = re.match(r"^\| ((?:FR|NFR)-[A-Z]+-\d+) \|", line)
+        if not m:
+            continue
+        cells = [c.strip() for c in line.split("|")[1:-1]]
+        if len(cells) < 6:
+            continue
+        priority, release, status = cells[2], cells[3], cells[-1]
+        if release == "Beta" and priority in ("Must", "Should") and not status.startswith("Dropped") \
+                and m.group(1) not in delivered:
+            warnings.append("plan: %s (%s, Beta) is not delivered by any task" % (m.group(1), priority))
+    return errors, warnings
+
+
+def load_table():
+    """Ideal days per owner and milestone; a joint task counts half for each."""
+    days = {}
+    for name, cells in plan_tasks():
+        if len(cells) != 10 or cells[7] not in SIZES or cells[6] not in MILESTONES:
+            continue
+        owner, mile, size = cells[2], cells[6], SIZES[cells[7]]
+        for person, share in (([("Isaac", 0.5), ("Tolu", 0.5)]) if owner == "Both" else [(owner, 1.0)]):
+            days[(person, mile)] = days.get((person, mile), 0) + size * share
+    order = ["M0", "M1", "M2", "M3", "M4", "Later"]
+    out = ["| Owner | " + " | ".join(order) + " | Total to the beta (M0–M4) |",
+           "|---|" + "---|" * (len(order) + 1)]
+    for person in ("Isaac", "Tolu"):
+        vals = [days.get((person, m), 0) for m in order]
+        out.append("| %s | %s | **%g** |" % (person, " | ".join("%g" % v for v in vals), sum(vals[:5])))
+    return "\n".join(out)
 
 
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")
+    if "--load" in sys.argv:
+        print(load_table())
+        return 0
     hook = "--hook" in sys.argv
     if hook:
         try:

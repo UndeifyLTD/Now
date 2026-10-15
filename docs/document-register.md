@@ -32,6 +32,7 @@ The list of every NOW project document: what it is for, who owns it, where it st
 | [operations/incident-runbook.md](operations/incident-runbook.md) | What to do when something goes wrong | Isaac | Draft v1 |
 | [validation/tester-pack.md](validation/tester-pack.md) | Participant notice, community rules, interview script, invites | Isaac | Draft v1 |
 | [validation/beta-plan.md](validation/beta-plan.md) | The private beta | Isaac, Tolu | Accepted; pass marks open |
+| [implementation/](implementation/README.md) | The build plan: who builds what, in what order, how it is reviewed; contracts between the builders; deep plans for foundations, database, backend, map, app, security and release | Isaac | Draft v1 (2026-10-15); Tolu's assignments proposed |
 | [legal/legal-action-list.md](legal/legal-action-list.md) | Every legal item | Isaac | Living |
 | [legal/privacy-notice.md](legal/privacy-notice.md) | Privacy notice, private beta version (legal item 16); full version before public launch | Isaac | Draft v1, for the lawyer |
 | [legal/terms-of-service.md](legal/terms-of-service.md) | Terms of service, private beta version (legal item 17); full version before public launch | Isaac | Draft v1, for the lawyer |
@@ -44,5 +45,5 @@ The list of every NOW project document: what it is for, who owns it, where it st
 |---|---|---|---|
 | **Technical design** (system diagram, components, environments, stack decision records) | Drafted early at Isaac's request: [system architecture](engineering/system-architecture.md), v6, accepted by Isaac on 2026-10-15 except backups in a separate AWS account (E16); Tolu to agree | Tolu chooses the tech stack (**arrived 2026-10-15:** decision 0008 accepted; the system architecture accepted by Isaac the same day) | Tolu writes; Junior drafts on request |
 | **App store submission checklist** | Apple and Google rules change; best written against the current rules | About 2 weeks before the first test build goes to TestFlight or Play internal testing | Tolu, with Junior |
-| **Beta cut line (release plan)** | Proposed by Junior (risk R-30); not requested yet | Tolu has a build estimate after choosing the stack | Isaac, Tolu |
+| **Beta cut line (release plan)** | Proposed by Junior (risk R-30); not requested yet | Tolu has a build estimate after choosing the stack (**arrived 2026-10-15:** the [implementation plan](implementation/plan.md) §10 estimates about 465 ideal working days to the beta; cut after M1) | Isaac, Tolu |
 | **Device and account policy** (own machine or Windows account, own Git identity, multi-factor sign-in) | Proposed by Junior (risk R-16); not requested yet | Next time a founder works on another's machine, or before the build starts | Isaac |
