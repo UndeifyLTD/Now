@@ -40,7 +40,7 @@ Location from the phone is used to centre the map and fetch nearby places. It is
 | Account (username, profile fields, sign-in details, "18 or over") | To run the account | Contract | Until deletion, then a 30-day grace period |
 | Posts, photos, comments, likes | The service members asked for | Contract | Until the member deletes them or the account |
 | Beta invite group | Explaining rating-burst flags to moderators (FR-TEAM-04) | Legitimate interests | Deleted with the beta participant data on the fixed date (NFR-PRIV-07) |
-| Abuse signals (IP address, device ID, rating times) | Detecting fake and coordinated ratings, only (NFR-PRIV-09) | Legitimate interest | Proposed by Tolu (D0010): 90 days rolling, longer only for open investigations, stored hashed; Isaac to agree, lawyer to confirm |
+| Abuse signals (IP address, device ID, rating times) | Detecting fake and coordinated ratings, only (NFR-PRIV-09) | Legitimate interest | D0010 (accepted 2026-10-15): 90 days rolling, longer only for open investigations, stored under a keyed hash (HMAC, secret key outside the database); the lawyer confirms the period |
 | Follows, lists, blocks, mutes | Social features and safety | Contract | Until removed or account deletion |
 | Saves, "Been here", ranking comparisons | The member's own record | Contract | Until removed or account deletion |
 | Phone contacts (opt-in) | Finding friends | Consent | Matched in protected (hashed) form and not kept after matching |

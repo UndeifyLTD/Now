@@ -6,25 +6,21 @@ The queue of NOW questions not yet decided, mapped on 2026-10-13 and updated on 
 - 2026-10-13: T6, T7 (no groups or voting, 0003), T12 (venue interviews; then money deferred, 0006), P1 (rating in two steps, 0003), P11 (share-in, cheap version, 0006), B4, B5 (0005).
 - 2026-10-14 (0006 accepted): T5 (adults only), T8 (no WhatsApp concierge test any more), T10 (the beta build replaces the prototype), P2 (keep the buckets), P3 (follow; friends = both follow each other), P4 (contacts only if the user chooses), P5 (no events), P8 (Android and iOS), P9 (English), P10 (faces not hidden), B6 (NOW first, Lingora on hold). B1–B3 moved to "Later".
 - 2026-10-14 (Tolu): T3 (0007 accepted), T16 (founding posters join 14 days before the beta, so no exemption from new-account half weight; 0007), E13 (Google, Apple or email one-time code, phone optional; 0006 row 20), T17 (earlier half-weight ratings count in full once the account passes, FR-POST-12; rating-burst detection flags rather than holds in the private beta, hold mode before public launch, FR-POST-17; invite groups recorded for moderators, FR-TEAM-04), P13 (one welcome screen, no slideshow; FR-AUTH-12).
+- 2026-10-15 (Isaac accepted Tolu's 0010): T2 (no fixed area; seed wherever the founders and founding posters go), T4 (no freebies, a written rule: decline or pay), T13 (both founders decide the week after week 4; if they disagree, the pass marks decide), T14 (the draft pass marks are locked, with "active" defined and at least half the testers from beyond close friends; beta plan), P14 (following venues after the beta; later "follow a place"). Abuse-signal retention (NFR-PRIV-09) set to 90 days rolling under a keyed hash.
 - 2026-10-15 (Isaac): E13 changed for the beta by decision 0009 (phone and SMS code only; +234 plus a founder-set allowlist of countries, Isaac's change); E3 and E4 move into the beta; E15 added.
 - 2026-10-15 (Tolu): E7 (web-only staff console behind Cloudflare Access, one queue sorted by deadline, every action logged; FR-MOD-09), E12 (smoothed worth-it rate, people not posts, 90 days, saves break ties, money never moves ranking; FR-MAP-04).
 
 ## 1. Before the beta starts
 
 - **T1. Who does what, and how many hours a week?** Building the beta (Tolu), seeding about 40 places, 20–30 interviews, recruiting, and daily moderation once it runs. Lingora is on hold, which frees time; the DPCO calls (to the 30 Nov gate) and the open ShiftOS findings still run. Owner: Isaac, Tolu. Blocks: the start date.
-- **T2. Which area first?** Decided by where the friend groups you can actually recruit go out (0002 §3). Lekki/VI is the default; we already have its place data. Owner: Isaac, Tolu. Blocks: seeding, recruiting. **Tolu, 2026-10-15 (in [0010](decisions/0010-post-timer-seeding-and-spend-caps.md), Isaac to agree):** no fixed area; seed wherever the founders and founding posters go.
-- **T4. The no-freebies rule for team posts.** The team never accepts free food, drinks or payment from a place it posts about. Junior recommends this as a written rule, because a free meal makes us the influencer problem. Owner: Isaac, Tolu. Blocks: seeding. **Tolu, 2026-10-15 (in [0010](decisions/0010-post-timer-seeding-and-spend-caps.md), Isaac to agree):** yes, as a written rule; decline or pay.
 - **T9. Where does the participant sheet live, and who can open it?** Founders only, two-factor sign-in, a fixed deletion date (legal item 2). Owner: Isaac. Blocks: recruiting.
 - **T11. Do beta testers get anything for taking part?** Paying people distorts posting and referral. Junior recommends a small thank-you only after the beta ends. Owner: Isaac. Blocks: recruiting.
-- **T13. Who decides continue, change or kill at the end, and when?** Name the meeting date; both founders sign the result. Owner: Isaac, Tolu. **Tolu, 2026-10-15 (in [0010](decisions/0010-post-timer-seeding-and-spend-caps.md), Isaac to agree):** both founders, the week after week 4; if they disagree, the marks decide.
-- **T14. Lock the beta pass marks.** Junior's draft is in the [beta plan](validation/beta-plan.md). Frozen once the beta starts. Owner: Isaac, Tolu. Blocks: day 1. **Tolu, 2026-10-15 (in [0010](decisions/0010-post-timer-seeding-and-spend-caps.md), Isaac to agree):** lock the draft, with "active" defined and half the testers beyond close friends.
 - **T15. The start date.** Set once Tolu can give a build-ready date. Owner: Isaac.
 
 ## 2. Product
 
 - **P6. Team and tastemaker posts.** Beyond the "NOW team" label: will there be ambassadors or tastemakers, are they paid, and what are their rules under the trust rule? Owner: Isaac.
 - **P12. Do we use Lingora's review loop for NOW decisions** (at least three independent edge-case passes before a decision is locked)? Owner: Isaac.
-- **P14. Can people follow venues?** Venues don't have accounts until money starts (0006). Decide whether a venue gets a followable profile later. Owner: Isaac, Tolu. **Tolu, 2026-10-15 (in [0010](decisions/0010-post-timer-seeding-and-spend-caps.md), Isaac to agree):** after the beta; later "follow a place".
 
 ## 3. Platform and engineering (before the beta)
 

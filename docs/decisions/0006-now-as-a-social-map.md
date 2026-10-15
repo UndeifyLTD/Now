@@ -1,6 +1,6 @@
 # 0006: NOW as a social map
 
-> **Proposed amendment:** decision [0010](0010-post-timer-seeding-and-spend-caps.md) (Tolu, 2026-10-15, waiting for Isaac) would replace rows 6 and 13 (one area first; 1 hour by default): a member-set post timer instead of a fixed hour (no live location), and seeding wherever the founders and founding posters go, with no focus area. Until Isaac accepts, this record stands.
+> **Amended by [0010](0010-post-timer-seeding-and-spend-caps.md)** (proposed by Tolu, accepted by Isaac on 2026-10-15): rows 6 and 13 (one area first; 1 hour by default) are replaced by a member-set post timer instead of a fixed hour (no live location), and seeding wherever the founders and founding posters go, with no focus area. Rows 6 and 13 below are kept as history.
 
 > **Amended by [0009](0009-phone-sign-in.md)** (proposed by Tolu, accepted by Isaac on 2026-10-15): row 20 and step 7 (sign-up) are replaced in the beta by phone number and SMS code only, for +234 numbers and numbers from a founder-set allowlist of countries. Guests still browse and open shared links without an account. Rows 20 and step 7 below are kept as history.
 

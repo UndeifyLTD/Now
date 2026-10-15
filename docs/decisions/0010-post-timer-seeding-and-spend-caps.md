@@ -1,6 +1,6 @@
 # 0010: Post timer, seeding without a focus area, spend caps
 
-**Status:** Proposed by Tolu on 2026-10-15, with Junior. Waiting for Isaac to accept or challenge it. **It amends accepted decisions:** 0006 rows 6 and 13 (one area first; 1 hour by default), 0002 §3 (focus on Lekki Phase 1 and VI) and 0007 point 6 (a smaller area). Until Isaac accepts, those records stand. It also records Tolu's answers to the shared open questions listed below, for Isaac to agree.
+**Status:** Accepted. Proposed by Tolu on 2026-10-15, with Junior; accepted by Isaac on 2026-10-15, including Tolu's answers to the shared open questions below and Junior's one refinement (abuse signals stored under a keyed hash). **It amends accepted decisions:** 0006 rows 6 and 13 (one area first; 1 hour by default), 0002 §3 (focus on Lekki Phase 1 and VI) and 0007 point 6 (a smaller area). Where it conflicts with them, this record wins.
 
 ## Decision
 1. **Post timer, not a fixed hour and never live location.** A new post appears after a timer the member picks: about 1 hour by default, or 2 hours, 3 hours, tonight or tomorrow morning; "Post now" stays one tap away (FR-POST-07). A small random extra (up to about 30 minutes) is added, so when a post appears doesn't reveal when it was written. Posts still show the date, never the time. NOW does not track live location to decide when someone has left (0002, 0006; legal item 29).
@@ -24,12 +24,12 @@
 - **The seeding gate** becomes a count: 40–80 seeded posts and at least one post from each recruited group in week 1, instead of "the map isn't empty anywhere in the area".
 - **Zone safety:** 0002's zone safety review now covers Lagos, not one zone (legal item 31).
 
-## Tolu's answers to shared questions (Isaac to agree)
+## Tolu's answers to shared questions (agreed by Isaac, 2026-10-15)
 - **T2:** no fixed area (point 2).
 - **T4:** no freebies, as a written rule: founders, team and founding posters never post about a place that gave them anything free; if offered, they decline or pay.
 - **T13:** both founders decide at a meeting in the week after week 4, using the locked pass marks; if they disagree, the marks decide.
 - **T14:** lock the draft pass marks in the beta plan, with "active" defined as opening the app and doing at least one action that week, and at least half the testers recruited beyond close friends (R-31).
-- **NFR-PRIV-09:** abuse signals kept 90 days on a rolling basis, longer only for accounts under an open investigation until it closes; stored hashed; the lawyer confirms.
+- **NFR-PRIV-09:** abuse signals kept 90 days on a rolling basis, longer only for accounts under an open investigation until it closes; stored under a keyed hash (an HMAC with a secret key held outside the database, Junior's refinement accepted by Isaac: a plain hash of an IPv4 address can be reversed in minutes because there are only about 4 billion addresses); the lawyer confirms.
 - **P14:** following venues waits until after the beta; later, "follow a place" for new posts about it, and venue-written posts only ever with a label.
 
 ## Open

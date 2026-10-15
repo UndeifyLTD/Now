@@ -148,7 +148,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-POST-04 | Offer vibe tags and practical tags. | Should | Beta | WT §4 | Accepted |
 | FR-POST-05 | Allow optional text with a length limit. | Must | Beta | D0006 row 3 | Accepted |
 | FR-POST-06 | Hold posts and comments containing risky words ("scam", "poison", "fraud", named staff) for review, telling the poster "Your post is being checked." | Must | Beta | D0006 | Accepted |
-| FR-POST-07 | Publish posts 1 hour later by default, with a "Post now" option; until published, a post appears nowhere (pins, feeds, totals, notifications, search). | Must | Beta | D0006 row 13 | Accepted |
+| FR-POST-07 | Hold each post until its publish time, with a "Post now" option; until published, a post appears nowhere (pins, feeds, totals, notifications, search). The publish time comes from the member's timer (FR-POST-19), about 1 hour by default. | Must | Beta | D0006 row 13, D0010 | Accepted |
 | FR-POST-08 | Show a post's date, never its time. | Must | Beta | D0006 | Accepted |
 | FR-POST-09 | Let the poster edit text and tags, change the audience, or delete the post. | Must | Beta | WT §4 | Accepted |
 | FR-POST-10 | Offer an optional "better or worse than [another place you called worth it]?" step that builds the member's private ranked list. | Could | Beta | D0003 change 3 | Accepted |
@@ -160,7 +160,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-POST-16 | Keep ratings held for review out of every displayed total, verdict and ranking until a moderator clears them. | Must | Beta | OQ E13 | Accepted |
 | FR-POST-17 | Hold coordinated rating bursts for review using several signals together (account ages, accounts created close together, shared device or network, many ratings on one place in a short window), for accounts of any age; never act on one signal alone. **Amended 2026-10-14 (T17):** in the private beta, detection runs in flag mode: bursts go to the moderation queue for review within a day but stay in totals; hold mode (FR-POST-16) is switched on before public launch. The mode is one global setting, changed only by founders and logged (NFR-SEC-09), never set per account. | Must | Beta | OQ E13, OQ T17 | Accepted |
 | FR-POST-18 | Let rating influence grow gradually with sustained normal behaviour over time, never with posting volume alone. | Should | Launch | OQ E13 | Accepted |
-| FR-POST-19 | Let the member pick when a post appears: about 1 hour by default, or 2 hours, 3 hours, tonight or tomorrow morning, plus a random extra of up to about 30 minutes; "Post now" stays one tap away. Never use live location to decide when someone has left. (Replaces FR-POST-07's fixed 1 hour if decision 0010 is accepted.) | Must | Beta | D0010 | Proposed |
+| FR-POST-19 | Let the member pick when a post appears: about 1 hour by default, or 2 hours, 3 hours, tonight or tomorrow morning, plus a random extra of up to about 30 minutes; "Post now" stays one tap away. Never use live location to decide when someone has left. (Replaces FR-POST-07's fixed 1 hour, D0010.) | Must | Beta | D0010 | Accepted |
 
 ### 3.7 Audiences and lists (FR-AUD)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -310,7 +310,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-PRIV-06 | Hosting location and transfer basis documented. | Must | Launch | LG12 | Accepted |
 | NFR-PRIV-07 | Beta participant data deleted on a fixed date. | Must | Beta | BP, LG2 | Accepted |
 | NFR-PRIV-08 | Location and time metadata (EXIF GPS and timestamps) is stripped from every photo on the phone before upload, and again on the server. A phone photo can carry the exact spot and minute it was taken, which would defeat "date, never time" and expose homes. | Must | Beta | D0002 §5, D0006 | Proposed |
-| NFR-PRIV-09 | Signals used for abuse detection (IP address, device ID) are listed in the data map, used only for abuse detection, and deleted after a retention limit the founders set there before the beta. Tolu proposes 90 days on a rolling basis, longer only for accounts under an open investigation, stored hashed (D0010; Isaac to agree; lawyer to confirm). | Must | Beta | OQ E13, FR-POST-17, D0010 | Proposed |
+| NFR-PRIV-09 | Signals used for abuse detection (IP address, device ID) are listed in the data map, used only for abuse detection, and deleted after 90 days on a rolling basis, longer only for accounts under an open investigation until it closes; stored under a keyed hash (an HMAC with a secret key held outside the database), never as plain values or plain hashes (D0010, agreed by Isaac 2026-10-15; the lawyer confirms the period). | Must | Beta | OQ E13, FR-POST-17, D0010 | Accepted |
 
 ### 4.5 Safety (NFR-SAFE)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -347,7 +347,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | ID | Requirement | Priority | Release | Source | Status |
 |---|---|---|---|---|---|
 | NFR-COST-01 | Monthly cost per active member (maps, sign-in codes, AI, hosting, storage) is measured during the beta. | Must | Beta | Roadmap stage 4 | Accepted |
-| NFR-COST-02 | Alerts fire at 50% and 80% of every paid service's monthly budget. Only SMS sign-in codes and AI search have hard caps that stop them when reached; database, hosting and photos are tracked, never stopped (D0010). | Must | Beta | Junior, D0010 | Proposed |
+| NFR-COST-02 | Alerts fire at 50% and 80% of every paid service's monthly budget. Only SMS sign-in codes and AI search have hard caps that stop them when reached; database, hosting and photos are tracked, never stopped (D0010). | Must | Beta | Junior, D0010 | Accepted |
 
 ### 4.10 Maintainability and measurement (NFR-MAINT)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -378,13 +378,14 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | OUT-10 | Disappearing (24-hour) posts | FF §3 | Dropped |
 
 ## 6. Open items affecting requirements
-- **Retention of abuse-detection signals** (NFR-PRIV-09): both founders set it in the data map before the beta.
+- **Retention of abuse-detection signals** (NFR-PRIV-09): 90 days rolling, keyed hash, agreed by both founders (D0010); the lawyer confirms the period (legal item 12 and 24 review).
 - **Phone sign-in country allowlist** (FR-AUTH-14, NFR-SEC-21): both founders set it before the beta (OQ E15, D0009 condition 7).
 - **SIM-swap-proof recovery** (FR-AUTH-09): OQ E4.
 - **Minimum OS versions** (NFR-COMP-03): at project setup, D0008.
 - **Proposed targets** in section 4: Tolu confirms or changes them once the stack is chosen.
 
 ## 7. Change log
+- 2026-10-15, Junior for Isaac: decision 0010 accepted by Isaac. FR-POST-19, NFR-COST-02 and NFR-PRIV-09 Accepted; NFR-PRIV-09 now requires a keyed hash (Junior's refinement, accepted); FR-POST-07 reworded so its publish time comes from FR-POST-19. Counts unchanged: 128 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Isaac: decision 0009 accepted with Isaac's change (foreign numbers from a founder-set allowlist, not +234 only). FR-AUTH-13 to 19, NFR-REL-07, NFR-SEC-21 and NFR-SEC-22 Accepted; FR-AUTH-14, NFR-REL-07, NFR-SEC-21 and NFR-SEC-22 reworded for the allowlist; FR-AUTH-03 to 06 moved to Later; FR-AUTH-11 Dropped (replaced by FR-AUTH-19). Counts unchanged: 128 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Tolu: E7 answered (FR-MOD-09 added, Accepted with Isaac's AD-18); E12 answered (FR-MAP-04 reworded with the ranking formula); decision 0010 proposed: FR-POST-19 (post timer) added, NFR-COST-02 and NFR-PRIV-09 reworded, NFR-SEC-21 gets Tolu's starting limit. Now 128 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Tolu: decision 0009 (phone and SMS code sign-in for the beta, proposed; amends 0006 row 20): added FR-AUTH-13 to 19, NFR-REL-07, NFR-SEC-21, NFR-SEC-22, all Proposed. Accepted FR-AUTH-03 to 06 and 11 are unchanged until Isaac decides. Now 126 functional and 67 non-functional requirements.

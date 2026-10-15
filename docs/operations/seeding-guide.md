@@ -1,11 +1,11 @@
 # NOW seeding guide
 
-**Owner:** Isaac. **Status:** Draft v1 by Junior, 2026-10-14. The no-freebies rule is **proposed until both founders answer open question T4**; the area waits for T2; the budget and count are set by decision 0007. **Change control:** Isaac, Tolu or Junior only, via an approved pull request ([document register](../document-register.md)).
+**Owner:** Isaac. **Status:** Draft v1 by Junior, 2026-10-14. The no-freebies rule was decided on 2026-10-15 (T4, decision 0010); there is no focus area (T2, decision 0010); the budget and count are set by decision 0007. **Change control:** Isaac, Tolu or Junior only, via an approved pull request ([document register](../document-register.md)).
 
 How the NOW team visits places, takes photos and writes the posts that fill the map before the beta, so nobody opens an empty app.
 
 ## 1. What to seed
-- **Low-cost plan (decision 0007, accepted 2026-10-14):** founders' normal outings, posts about past visits from the last 3 months (shown as "visited [month]"), 5–10 founding posters (friends who join at least 14 days before the beta and post past visits under their own usernames and are left out of the beta measures), one-drink visits, free or cheap outing spots, and one small area packed densely.
+- **Low-cost plan (decision 0007, accepted 2026-10-14):** founders' normal outings, posts about past visits from the last 3 months (shown as "visited [month]"), 5–10 founding posters (friends who join at least 14 days before the beta and post past visits under their own usernames and are left out of the beta measures), one-drink visits, free or cheap outing spots. Decision 0010 replaced "one small area packed densely": seed wherever you normally go in Lagos, and recruit friend groups who go to the same places so their posts land together.
 - Target: about 40–80 posts in the beta area.
 - A real mix: restaurants, bars and lounges, cafés, **and** outing spots (beaches, game lounges, art spaces, football pitches, pop-ups), with some **free or cheap** ones.
 - New openings as well as known places. The free place data misses most new spots (2 of 14 in our check).
@@ -13,7 +13,7 @@ How the NOW team visits places, takes photos and writes the posts that fill the 
 
 ## 2. Visiting
 1. **Go as a normal customer.** Don't say you're from NOW, so you get normal service.
-2. **Pay for what you have yourself** (a full meal, or just a drink on a one-drink visit). **Never accept free food, drinks, discounts or payment** from a place you'll post about (proposed rule, T4). If something is given anyway, say so on the post or don't post about that place.
+2. **Pay for what you have yourself** (a full meal, or just a drink on a one-drink visit). **Never accept free food, drinks, discounts or payment** from a place you'll post about (rule T4, decision 0010): if offered, decline or pay. If something is given anyway, say so on the post or don't post about that place.
 3. **Keep your receipt and photos privately** as evidence (decision 0004 R4). Never upload the receipt.
 4. **Don't seed a place you or a family member has a stake in.** If you know the owner personally, let the other founder do that one.
 

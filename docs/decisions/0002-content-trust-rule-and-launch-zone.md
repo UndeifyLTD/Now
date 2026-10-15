@@ -1,6 +1,6 @@
 # 0002: Content model, trust rule and launch zone
 
-> **Proposed amendment:** decision [0010](0010-post-timer-seeding-and-spend-caps.md) (Tolu, 2026-10-15, waiting for Isaac) would replace §3's focus on Lekki Phase 1 and VI: a member-set post timer instead of a fixed hour (no live location), and seeding wherever the founders and founding posters go, with no focus area. Until Isaac accepts, this record stands.
+> **Amended by [0010](0010-post-timer-seeding-and-spend-caps.md)** (proposed by Tolu, accepted by Isaac on 2026-10-15): §3's focus on Lekki Phase 1 and VI is replaced by seeding wherever the founders and founding posters go, with no focus area, and posts use a member-set timer instead of a fixed hour (no live location). §3 below is kept as history; zone safety now covers Lagos (legal item 31).
 
 **Status:** Accepted as amended by 0006 on 2026-10-14. Proposed by Isaac on 2026-10-13; Tolu's 0006 keeps the parts it doesn't change; Isaac accepted 0006.
 

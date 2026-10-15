@@ -77,7 +77,7 @@ No public rank, no streak, and no "who viewed your profile".
 ## 8. Anti-abuse and safety
 - **Follow limits:** a cap on how fast someone follows (per day) and on follow-unfollow churn, never on the total number followed. They stop spam bots mass-following for attention, follow-for-follow games that fake follower counts, harassment by repeated follow-unfollow, and scripts copying posts. Set high enough that real people never notice. (Accepted by Isaac 2026-10-14; numbers set during the build.)
 - Sign-in ([0009](../decisions/0009-phone-sign-in.md), accepted by Isaac on 2026-10-15): phone number and SMS code only in the beta, +234 plus a founder-set allowlist of countries. A verified phone is a brake, not proof of one person per account, so the rating checks in 0006 row 20 all stay. A suspicious account can be asked for an extra check (FR-MOD-08).
-- Following never reveals where anyone is right now. No live location; posts show the date, never the time, and appear 1 hour later (a member-set timer if decision [0010](../decisions/0010-post-timer-seeding-and-spend-caps.md) is accepted) by default.
+- Following never reveals where anyone is right now. No live location; posts show the date, never the time, and appear after a member-set timer, about 1 hour by default (decision [0010](../decisions/0010-post-timer-seeding-and-spend-caps.md), accepted 2026-10-15).
 - Venues never see phone numbers or real identities; usernames are public.
 
 ## 9. Tests the build must pass before the beta

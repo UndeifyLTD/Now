@@ -12,10 +12,10 @@ Read this section first. It says what is happening now and what to do next. If s
 - **The test:** a 4-week private beta of the real app on Android and iOS ([validation/beta-plan.md](validation/beta-plan.md)), replacing the WhatsApp concierge test. Because the beta is a real app, **the tech stack comes first**.
 - **Next actions, in order:**
   1. Tolu leads the tech stack choices: E1–E5, E9–E11 in [open questions](open-questions.md). Owner: Tolu, with Isaac.
-  2. Both founders lock the beta pass marks (Junior's draft in the beta plan) (T14); welcome screen (P13) and sign-in (E13) decided 2026-10-14. Owner: Isaac, Tolu.
-  3. Capacity and area (T1, T2); seed budget decided by 0007. Owner: Isaac, Tolu.
+  2. Beta pass marks locked 2026-10-15 (T14, decision 0010); welcome screen (P13) decided 2026-10-14; sign-in decided by 0009 (accepted 2026-10-15, allowlist E15 to pick). Owner: Isaac, Tolu.
+  3. Capacity (T1); the area is settled (no focus area, 0010); seed budget decided by 0007. Owner: Isaac, Tolu.
   4. Junior drafts the participant notice (legal item 1), the community rules and the interview script. Owner: Junior.
-- **Waiting on:** Isaac (stack, decision 0008), both founders (pass marks, T1–T4), Isaac (T9, T11).
+- **Waiting on:** Isaac (stack, decision 0008), both founders (T1 capacity, E15 country allowlist), Isaac (T9, T11).
 - **Where things live:** requirements in [requirements/srs.md](requirements/srs.md) and risks in [requirements/risk-register.md](requirements/risk-register.md); decisions in [decisions/](decisions/); the beta in [validation/beta-plan.md](validation/beta-plan.md); product detail in [product/](product/); undecided questions in [open-questions.md](open-questions.md); legal items in the [legal action list](legal/legal-action-list.md); research in [research/](research/).
 
 ### Status key
@@ -64,10 +64,10 @@ Read this section first. It says what is happening now and what to do next. If s
 |---|---|---|
 | 1. Problem and customer | ✅ | Problem, customer and adults-only set |
 | 2. Market research | 🔄 | Desk research done; hands-on competitor checks open |
-| 3. Validation (private beta) | 🟡 | Beta accepted; pass marks and area open; budget decided (0007); needs the build. **The critical gap** |
+| 3. Validation (private beta) | 🟡 | Beta accepted; pass marks locked and no focus area (0010, 2026-10-15); budget decided (0007); needs the build. **The critical gap** |
 | 4. Business model and pricing | ⏸️ | Trust rule set; money deferred until users are proven |
 | 5. Place data | 🔄 | Overture extract done; duplicates open |
-| 6. Seeded content | ⬜ | Budget decided (0007); the no-freebies rule first (T4) |
+| 6. Seeded content | ⬜ | Budget decided (0007); no-freebies rule decided (T4, 0010); no focus area |
 | 7. Product strategy | ✅ | 0006 accepted |
 | 8. MVP scope | 🔄 | Scope in 0006 and the walkthrough; release criteria after the beta |
 | 9. Brand and UX | ⬜ | Own visual identity; real name before going public |
@@ -111,12 +111,12 @@ Read this section first. It says what is happening now and what to do next. If s
 
 ### Stage 3. Validation (the private beta)
 
-The plan, measures and draft pass marks are in the [beta plan](validation/beta-plan.md).
+The plan, measures and locked pass marks are in the [beta plan](validation/beta-plan.md).
 
 **Before day 1:**
 - ⬜ Tech stack chosen and the beta built (Track D). Owner: Tolu.
-- ⬜ Capacity and owners (T1), area (T2), no-freebies rule (T4). Seed budget decided (0007). Owner: Isaac, Tolu.
-- ⬜ Pass marks locked (T14). Owner: Isaac, Tolu.
+- ⬜ Capacity and owners (T1). Area (T2: no focus area) and no-freebies rule (T4) decided in 0010. Seed budget decided (0007). Owner: Isaac, Tolu.
+- ✅ Pass marks locked (T14), 2026-10-15.
 - ⬜ Participant notice and deletion date (legal items 1, 2); participant sheet (T9). Owner: Junior, Isaac.
 - ⬜ 20–30 behaviour interviews. Owner: Isaac, Tolu.
 - ⬜ Recruit 5–10 founding posters **at least 14 days before day 1**, so their ratings count in full by day 1 (0007, T16). Owner: Isaac, Tolu.
@@ -142,10 +142,10 @@ The plan, measures and draft pass marks are in the [beta plan](validation/beta-p
 
 ### Stage 6. Seeded content
 
-- ⬜ No-freebies rule for team posts (T4). Owner: Isaac, Tolu.
+- ✅ No-freebies rule for team posts (T4), decided 2026-10-15 in 0010; written into the seeding guide and beta plan.
 - ⬜ About 40–80 honest posts from the founders and 5–10 founding posters, using the low-cost plan ([0007](decisions/0007-low-cost-seeding.md)); team posts labelled "NOW team". Owner: Isaac, Tolu.
 
-**Gate:** the beta area has enough seeded places that the map isn't empty anywhere in it. **If 0010 is accepted:** 40–80 seeded posts and at least one post from each recruited group in week 1 (no focus area).
+**Gate (decision 0010):** 40–80 seeded posts and at least one post from each recruited group in week 1; there is no focus area, so the old "map isn't empty anywhere in the area" check no longer applies.
 
 ---
 
