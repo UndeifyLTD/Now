@@ -123,7 +123,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-MAP-09 | Offer a list view of the same results. | Must | Beta | WT §2 | Accepted |
 | FR-MAP-10 | Never show a private account's posts as public pins. | Must | Beta | FF §3 | Accepted |
 | FR-MAP-11 | Hand off directions to Google Maps or Apple Maps. | Must | Beta | WT §2 | Accepted |
-| FR-MAP-12 | Show how many people a verdict rests on, and show "Not enough ratings yet" instead of a verdict until at least 3 different people have rated the place (matches 0003 and FR-PLC-04). | Must | Beta | OQ E13 | Accepted |
+| FR-MAP-12 | Show how many people a verdict rests on, and show "Not enough ratings yet" instead of a verdict until at least 3 different people have rated the place (matches 0003 and FR-PLC-04). **Proposed amendment** (Claude, 2026-10-15; accepted by Tolu, waiting for Isaac): on the pin preview card (FR-PLC-02), under 3 people, show the newest post the viewer may see (its verdict and price per head) instead of "Not enough ratings yet"; counts and summaries still wait for 3. Until Isaac accepts, this row stands as written. | Must | Beta | OQ E13 | Accepted |
 
 ### 3.5 Places (FR-PLC)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -139,6 +139,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-PLC-09 | Summarise practical tags on the place page (dress code, parking, noise, group size). | Should | Beta | D0002, D0003 | Accepted |
 | FR-PLC-10 | Build every photo, line and count shown on pins, preview cards, place pages, the "This weekend" strip, Near you, search results and share pages only from posts the viewer is allowed to see; guest views and share pages use public posts from public accounts only. | Must | Beta | FF §3 | Proposed |
 | FR-PLC-11 | Before creating a member-added place, show existing places with a similar name within about 100 m and ask whether it is the same place; create a new one only if the member says no. The prompt shows only public places and pending places the member can already see (their own and their friends'), never anyone else's pending place. | Must | Beta | D0011 | Accepted |
+| FR-PLC-12 | Show each post's own verdict and price per head (when given) on the place page, in feeds and on the post, to everyone allowed to see that post, with no minimum number of contributors. The 3-person minimum (FR-PLC-04) applies only to totals, summaries and price ranges. Accepted by Tolu; waiting for Isaac. | Must | Beta | Claude, 2026-10-15 | Proposed |
 
 ### 3.6 Posts and ratings (FR-POST)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -387,6 +388,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 - **Proposed targets** in section 4: Tolu confirms or changes them now the stack is chosen (0008, 2026-10-15).
 
 ## 7. Change log
+- 2026-10-15, Claude for Tolu: added FR-PLC-12 (each post always shows its own verdict and price; the 3-person minimum is for totals only), Proposed, accepted by Tolu, waiting for Isaac; FR-MAP-12 gains a proposed amendment (pin preview shows the newest visible post under 3 people), accepted by Tolu, waiting for Isaac. Now 131 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Isaac: decision 0011 accepted with conditions by Isaac after an edge-case review. FR-PLC-11 and FR-POST-20 Accepted; FR-PLC-11 hides others' pending places; FR-POST-20 treats old photos as unknown and reports the beta figure per platform; FR-PLC-07 erases rejected places within 30 days; FR-PLC-01 all of Lagos; NFR-PRIV-02 amended (three uses). Counts unchanged: 130 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Isaac: decision 0008 accepted with conditions by Isaac. NFR-REL-06, NFR-SEC-20, NFR-AI-03 and 05 Accepted; NFR-AI-04 and NFR-SEC-15 accepted by Isaac, with Tolu still to agree to the filter picker (AD-08); NFR-SEC-15 now also sourced from D0008. Counts unchanged: 130 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Isaac: AI search design changed to the filter picker (system architecture AD-08; Isaac's change to 0008, Tolu to agree). NFR-AI-04 and NFR-SEC-15 reworded; still Proposed until 0008 is accepted. Counts unchanged: 130 functional and 67 non-functional requirements.

@@ -50,7 +50,7 @@ Read this section first. It says what is happening now and what to do next. If s
 | Beta build | ⛔ | — | Blocked by the week-1 spike and the system architecture (not yet accepted) | Tolu | Track D below |
 | Place data (Overture extract) | ✅ | 2026-10-13 | Merge duplicates before seeding | Tolu | [data/](../data/) |
 | Open questions map | ✅ | 2026-10-14 | Answer and delete one by one | Everyone | [open-questions.md](open-questions.md) |
-| Requirements (SRS) | ✅ | 2026-10-14 | 130 functional, 67 non-functional; Tolu confirms the Proposed items now the stack is chosen | Tolu, Isaac | [requirements/srs.md](requirements/srs.md) |
+| Requirements (SRS) | ✅ | 2026-10-14 | 131 functional, 67 non-functional; Tolu confirms the Proposed items now the stack is chosen | Tolu, Isaac | [requirements/srs.md](requirements/srs.md) |
 | Risk register | ✅ | 2026-10-14 | 34 risks; review weekly | Isaac | [requirements/risk-register.md](requirements/risk-register.md) |
 | Engineering and operations documents | 🔄 | 2026-10-14 | Drafts written (threat model, data model, CONTRIBUTING, analytics, tests, moderation, seeding, incidents, tester pack); premature ones wait for triggers | Isaac, Tolu | [document-register.md](document-register.md) |
 | Legal action list (34 items) | 🔄 | 2026-10-14 | Do the V items before the beta | Isaac | [legal/legal-action-list.md](legal/legal-action-list.md) |
