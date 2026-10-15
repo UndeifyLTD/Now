@@ -46,6 +46,7 @@ Location from the phone is used to centre the map and fetch nearby places. It is
 | Saves, "Been here", ranking comparisons | The member's own record | Contract | Until removed or account deletion |
 | Phone contacts (opt-in) | Finding friends | Consent | Matched in protected (hashed) form and not kept after matching |
 | Location from the phone | Centring the map | Consent (phone permission) | Not stored |
+| Confirmed pin of a member-added place (proposed in D0011, point 6) | The place's location on the map; the adder is linked only while the place is pending, for moderators | Contract | As long as the place exists; no time of the reading is kept |
 | Reports and moderation actions | Safety, fair decisions, legal defence | Legitimate interests | 12 months after closing, longer if a legal matter is open |
 | Legal and government requests | Legal obligation and accountability | Legal obligation | 3 years |
 | Security logs (sign-ins, admin actions) | Security | Legitimate interests | 12 months |
