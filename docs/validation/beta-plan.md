@@ -33,7 +33,7 @@ The concierge test checks Isaac's model: the team sends honest picks and we meas
 | Referral | Do people bring friends without being paid to? | 20% or more bring at least 1 friend unprompted |
 
 Also track (no pass mark):
-- the share of photos that carry usable location, and how often the photo-location check says "matches" or "far away" (FR-POST-20, decision 0011)
+- the share of photos that carry usable location, **separately for Android and iOS** (Android's photo picker may strip it), and how often the photo-location check says "matches" or "far away" (FR-POST-20, decision 0011)
 - the share of people who say a post on NOW changed where they went
 - how often sharing from TikTok or Instagram is used, and how often the place was found
 - how often AI search is used, and whether results were real places

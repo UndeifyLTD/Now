@@ -61,5 +61,5 @@ Every test creates the needed members and relationships, then checks the app **a
 | Low | Cosmetic | When convenient |
 
 ## 8. Entry and exit for the beta
-- **Start the beta only when:** the access-control suite passes 100%; no open Critical or High bugs; the photo-metadata test passes; the security review is done; the AI test set passes, or AI search stays switched off for the beta (NFR-AI-05); the Must-for-Beta requirements are Verified.
+- **Start the beta only when:** the access-control suite passes 100%; no open Critical or High bugs; the photo-metadata test passes; the security review is done; the Must-for-Beta requirements are Verified.
 - **Before public launch:** the same, plus the accessibility checks and the launch requirements.

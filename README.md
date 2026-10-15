@@ -21,7 +21,7 @@ NOW is a social map of places, starting in Lagos. People post about places they'
 11. `docs/decisions/0008-tech-stack.md`: the tech stack for the beta. Proposed by Tolu, accepted with conditions by Isaac on 2026-10-15 (AWS hosting; AI search as a filter picker).
 12. `docs/decisions/0009-phone-sign-in.md`: phone number and SMS code sign-in for the beta; exploring needs no account. Proposed by Tolu, accepted by Isaac on 2026-10-15 with foreign numbers from a founder-set allowlist; amends 0006 row 20.
 13. `docs/decisions/0010-post-timer-seeding-and-spend-caps.md`: post timer, seeding without a focus area, spend caps only on SMS and AI, and Tolu's answers to shared questions. Proposed by Tolu, accepted by Isaac on 2026-10-15.
-14. `docs/decisions/0011-adding-places-and-photo-location.md`: adding places (a same-place prompt), the photo-location check on the phone, fixed spots only in the beta, all-Lagos place data. Proposed by Tolu, waiting for Isaac.
+14. `docs/decisions/0011-adding-places-and-photo-location.md`: adding places (a same-place prompt), the photo-location check on the phone, fixed spots only in the beta, all-Lagos place data. Proposed by Tolu, accepted with conditions by Isaac on 2026-10-15.
 15. `docs/research/2026-10-13-concept-research.md`: the full background check.
 16. `docs/research/2026-10-13-tolu-brief-review.md`: Junior's review of Tolu's brief (filed in `docs/research/external/`); its "Kona" screenshots are Corner's.
 17. `docs/validation/test-plan.md`: the WhatsApp concierge test, superseded by the beta. History only.
@@ -35,4 +35,4 @@ NOW is a social map of places, starting in Lagos. People post about places they'
 The full list is in `docs/open-questions.md` and the roadmap's "Start here". The top three:
 - **Tolu:** the tech stack is accepted (decision 0008, 2026-10-15); next the week-1 spike and the review of the AWS parts (0008 conditions 1, 4, 9, 12).
 - **Both founders:** accept the system architecture (after the AWS review pass, 0008 condition 12) and set the phone allowlist (E15).
-- **Isaac:** capacity (T1, waiting for Tolu's hours), decision 0011, recruiting founding posters at least 14 days before the beta, then the start date once the build date is known.
+- **Isaac:** capacity (T1, waiting for Tolu's hours), recruiting founding posters at least 14 days before the beta, then the start date once the build date is known.

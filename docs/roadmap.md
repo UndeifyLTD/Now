@@ -15,7 +15,7 @@ Read this section first. It says what is happening now and what to do next. If s
   2. Beta pass marks locked 2026-10-15 (T14, decision 0010); welcome screen (P13) decided 2026-10-14; sign-in decided by 0009 (accepted 2026-10-15, allowlist E15 to pick). Owner: Isaac, Tolu.
   3. Capacity (T1); the area is settled (no focus area, 0010); seed budget decided by 0007. Owner: Isaac, Tolu.
   4. Junior drafts the participant notice (legal item 1), the community rules and the interview script. Owner: Junior.
-- **Waiting on:** Isaac (decision 0011), both founders (accepting the system architecture, T1 capacity, E15 country allowlist, the CSAM check choice in 0008's Open list), Tolu (agreeing to the AI filter picker, E10, and the tester-list rule, EC-125), Isaac (T9, T11).
+- **Waiting on:** both founders (accepting the system architecture, T1 capacity, E15 country allowlist, the CSAM check choice in 0008's Open list), Tolu (agreeing to the AI filter picker, E10, and the tester-list rule, EC-125), Isaac (T9, T11).
 - **Where things live:** requirements in [requirements/srs.md](requirements/srs.md) and risks in [requirements/risk-register.md](requirements/risk-register.md); decisions in [decisions/](decisions/); the beta in [validation/beta-plan.md](validation/beta-plan.md); product detail in [product/](product/); undecided questions in [open-questions.md](open-questions.md); legal items in the [legal action list](legal/legal-action-list.md); research in [research/](research/).
 
 ### Status key
@@ -137,7 +137,7 @@ The plan, measures and locked pass marks are in the [beta plan](validation/beta-
 
 ### Stage 5. Place data
 
-- ✅ Overture extract for VI, Oniru, Lekki Phase 1 and part of Ikoyi: 8,679 places, about 691 food and drink ([data/](../data/)). Other areas need their own extract once chosen. **Proposed in decision 0011:** extract all of Lagos, since 0010 seeds anywhere. Owner: Tolu.
+- ✅ Overture extract for VI, Oniru, Lekki Phase 1 and part of Ikoyi: 8,679 places, about 691 food and drink ([data/](../data/)). Other areas need their own extract once chosen. **Decision 0011 (accepted 2026-10-15):** extract all of Lagos, since 0010 seeds anywhere. Owner: Tolu.
 - ⬜ Merge duplicates (Shiro and Yellow Chilli appear twice). Owner: Tolu.
 
 ### Stage 6. Seeded content

@@ -1,6 +1,6 @@
 # 0011: Adding places and the photo-location check
 
-**Status:** Proposed by Tolu on 2026-10-15, with Junior. Waiting for Isaac to accept or challenge it. It keeps 0006 row 14 and FR-PLC-07 (a new place is visible only to the person who added it and their friends until the team checks it) and adds to them. **It amends one accepted requirement, NFR-PRIV-02** (point 6); until Isaac accepts, NFR-PRIV-02 stands as written.
+**Status:** Accepted with conditions. Proposed by Tolu on 2026-10-15, with Junior; **accepted by Isaac on 2026-10-15** after an edge-case review, with four additions (points 7 to 10). It keeps 0006 row 14 and FR-PLC-07 (a new place is visible only to the person who added it and their friends until the team checks it) and adds to them. **It amends one accepted requirement, NFR-PRIV-02** (point 6).
 
 ## Decision
 1. **"Is this the same place?" before adding one** (FR-PLC-11). When a member adds a place, NOW first shows existing places with a similar name within about 100 m ("Shawarma Corner, 40 m away. Is this it?"); a new place is created only if they say no. The later merge procedure (system architecture §4.14) stays for what slips through.
@@ -18,6 +18,14 @@
    - **C. Adding a new place:** one exact reading, once, only to place the starting pin; the member confirms or drags it to the entrance. Only the confirmed pin is saved, as the **place's** location, never as where the member was, and without a time. The link to the member who added it exists only while the place is pending, for moderators; once approved, nothing public shows who added it.
    - Guardrails: "While using the app" permission only, never "Always" and never background location; a member's location is never shown to anyone and never live (FR-MAP-02); homes are kept out by the "never pin homes" warning and the team check before a place goes public (FR-PLC-07).
 
+### Added by Isaac on acceptance (edge-case review, 2026-10-15)
+7. **The same-place prompt never reveals a pending place.** It shows only public places, plus the member's own pending places and their friends' (the same people who can already see them, FR-PLC-07). Otherwise a stranger standing outside a house pinned by mistake would be shown it (FR-PLC-11).
+8. **Test photo location on both platforms in the week-1 spike.** Android's photo picker removes location from photos before the app sees it (Google treats this as intended); getting it back needs `ACCESS_MEDIA_LOCATION` and a request for the original file, and may still fail. If so, most Android photos will be "unknown". The beta figure is reported separately for Android and iOS, as totals only, never per post (FR-POST-20).
+9. **An old photo counts as unknown.** A photo whose date is outside the allowed range is "unknown", not "far away": people post late, and treating that as suspicious would mislabel honest members (FR-POST-20).
+10. **A rejected place is erased.** Within 30 days of the team rejecting a member-added place, its pin, name and the link to the member who added it are erased; only the ID is kept, so the revocation log still works. Otherwise rejected places, often homes pinned by mistake, would pile up as a stored list of homes linked to members (FR-PLC-07).
+
+Considered and not added: using the photo's own location as the starting pin when adding a place (it would widen exception C for little gain, because the member drags the pin anyway).
+
 ## Context
 Tolu asked how NOW knows where a new or informal place is (a new shawarma stand, a roadside suya seller, a shop in Ikorodu) and whether a later post could be checked against where the photo was taken. An outside proposal suggested community-added places with GPS help; most of it already exists (FR-PLC-01, FR-PLC-07, 0006 posting step, architecture §4.14). Overture is weak on new openings (2 of 14 late-2025 openings in our extract), so member-added places matter either way.
 
@@ -31,8 +39,8 @@ Tolu asked how NOW knows where a new or informal place is (a new shawarma stand,
 - FR-PLC-07's privacy rule is unchanged: a new place is private to the adder and friends until the team checks it, and members are told never to pin homes.
 - On Android 10 and later the app needs the `ACCESS_MEDIA_LOCATION` permission to read photo location; if the member says no, photos count as unknown. Whether the iPhone photo picker passes photo location through is unverified; check in the week-1 spike.
 - Photo data can be edited with free tools, so the check is a hint, never a gate or an exemption from any rating check.
-- The data map records only the three-way result.
-- NFR-PRIV-02 is reworded as point 6 when this decision is accepted; the data map's "Location from the phone" row changes with it.
+- The data map records only the three-way result, and the erasure of rejected places (point 10).
+- NFR-PRIV-02 is reworded as point 6 (done 2026-10-15); the data map's "Location from the phone" row changes with it.
 
 ## Open
 - P15: mobile sellers after the beta. Owner: Isaac, Tolu.

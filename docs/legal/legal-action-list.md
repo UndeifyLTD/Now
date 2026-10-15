@@ -23,7 +23,7 @@ Company-wide items (CAC registration, tax ID, VAT under the Nigeria Tax Act 2025
 | # | Question | Status |
 |---|---|---|
 | 6 | **Advertising claims.** (0005 keeps the tagline internal; the draft public line is "Venues can pay to be seen. They can't pay to be liked.") Is "the influencer that doesn't lie" usable in public ads and store listings, or does it count as disparaging or comparative advertising under the ARCON code or the FCCPA? What evidence substantiates "honest", "real visitors" or "no fake reviews"? | Open |
-| 7 | **Data protection impact assessment (DPIA).** Confirm one is required (we assume friends' visits and place activity count as systematic monitoring; NDPA s.28) and review Junior's draft. | Open |
+| 7 | **Data protection impact assessment (DPIA).** Confirm one is required (we assume friends' visits and place activity count as systematic monitoring; NDPA s.28) and review Junior's draft. | Draft v1 by Junior (2026-10-15): [dpia.md](dpia.md); waiting for the lawyer |
 | 8 | **Minimum age for the app.** 18+ only, or 13+ with parental consent for 13–17 (NDPA s.31)? Campus users may be under 18 (0002). Sets the age gate. | Open |
 | 9 | **Phone contacts.** If friends are found from contacts (open question P4), what is the lawful basis for processing non-users' numbers, and is hashing on the phone enough? | Open |
 | 10 | **People in user photos.** Visitor photos will show strangers. What do we owe them: blurring, takedown on request, a rule in the terms? | Open |
@@ -40,11 +40,11 @@ Company-wide items (CAC registration, tax ID, VAT under the Nigeria Tax Act 2025
 
 | # | Item | Who | Status |
 |---|---|---|---|
-| 16 | Privacy notice: plain language, including retention periods (NDPA s.27) and the location safety rules (0002 section 5). | Junior draft, lawyer review | Open |
-| 17 | Terms of service, including the user content rules (item 11) and community rules for verdicts. | Junior draft, lawyer review | Open |
+| 16 | Privacy notice: plain language, including retention periods (NDPA s.27) and the location safety rules (0002 section 5). | Junior draft, lawyer review | Draft v1 by Junior (2026-10-15): [privacy-notice.md](privacy-notice.md); waiting for the lawyer |
+| 17 | Terms of service, including the user content rules (item 11) and community rules for verdicts. | Junior draft, lawyer review | Draft v1 by Junior (2026-10-15): [terms-of-service.md](terms-of-service.md); waiting for the lawyer |
 | 18 | Vendor terms: payment buys visibility, never the verdict (0002); one reply per verdict; "visitor insights" only as aggregate counts that can't identify a person; VAT on invoices (with the accountant). | Junior draft, lawyer, accountant | Open |
 | 19 | Data map: every field, why we keep it, who receives it, where it is stored. Drives the Google Play data-safety form and Apple's privacy labels. | Junior, Tolu | Open |
-| 20 | DPIA (item 7). | Junior draft, lawyer review | Open |
+| 20 | DPIA (item 7). | Junior draft, lawyer review | Draft v1 by Junior (2026-10-15): [dpia.md](dpia.md); waiting for the lawyer |
 | 21 | Breach runbook: NDPC within 72 hours, ngCERT under the Cybercrimes Act, affected users. | Junior, Tolu | Open |
 | 22 | Rights requests procedure: access, correction, deletion, account deletion inside the app (required by Apple and Google). | Junior, Tolu | Open |
 

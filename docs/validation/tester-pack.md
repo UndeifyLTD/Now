@@ -28,7 +28,7 @@ Undeify Ltd runs this test of NOW. Please read this before you join.
   - your internet address and device ID, used only to catch fake ratings, and deleted after a set time
 - **Who else receives some data:** Amazon Web Services, which hosts our map, photos and shared place pages, sees your internet address and the map area or page you view; Cloudflare's bot check (Turnstile) sees your internet address and browser details when you ask for a sign-in code; an SMS provider sends sign-in codes to your phone number (decision 0009); [if the device check is in the beta build: Google (on Android) or Apple (on iPhone) checks that a sign-in code request comes from the real NOW app on a real phone, without your phone number]; Resend sends recovery emails only if you add a recovery email; Expo, then Google (on Android) or Apple (on iPhone), deliver our notifications to your phone, with a short message and no post content; TikTok receives a TikTok link you share into NOW, so we can read its caption; Sentry receives crash reports, with personal details removed; encrypted backup copies of our data are kept in a separate Amazon Web Services account and pass, still encrypted, through GitHub on the way; Anthropic receives the questions you type into AI search, without your identity, and turns them into search filters; it never receives posts.
 - **What we don't collect:**
-  - your live location; the app uses your location only to centre the map and doesn't store it
+  - your live location; the app uses your location only to centre the map, suggest places when you post, and place the pin when you add a new place, and never stores where you were
   - the hidden location data inside your photos, which the app removes
 - **Why:** to run the test and find out whether NOW is useful.
 - **Who sees it:**
@@ -43,7 +43,7 @@ Undeify Ltd runs this test of NOW. Please read this before you join.
 - **Age:** you must be 18 or over.
 - **Taking part:** [any thank-you for testers, after the test ends, T11]. You won't be paid to post or invite people.
 
-By joining, you agree to this notice and the community rules below.
+By joining, you agree to this notice and the community rules below. The full [privacy notice](../legal/privacy-notice.md) and [terms](../legal/terms-of-service.md) give the details.
 
 ## 3. Community rules (also shown in the app)
 1. **Be honest.** Post about places you've really been to, and what you really thought and paid.

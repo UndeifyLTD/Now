@@ -31,7 +31,7 @@
 | **Analytics event** | pseudonymous member ID, event name, properties (no free text, no exact location), time | Pseudonymous | Founders (aggregates) |
 | **Place totals** | place ID, been count, post count, worth-it count, price bucket counts, save count | No (anonymous, shown only from 3) | Public |
 
-Location from the phone is used to centre the map and fetch nearby places. It is never stored against a member and never written to logs (NFR-PRIV-02).
+Location from the phone is used for three things only (NFR-PRIV-02, D0011): centring the map and fetching nearby places, place suggestions when posting, and one exact reading for a new place's starting pin. It is never stored against a member and never written to logs; only a confirmed place pin is kept, as the place's location.
 
 ## 2. Data map (proposals for the lawyer)
 
@@ -41,12 +41,12 @@ Location from the phone is used to centre the map and fetch nearby places. It is
 | Posts, photos, comments, likes | The service members asked for | Contract | Until the member deletes them or the account |
 | Beta invite group | Explaining rating-burst flags to moderators (FR-TEAM-04) | Legitimate interests | Deleted with the beta participant data on the fixed date (NFR-PRIV-07) |
 | Abuse signals (IP address, device ID, rating times) | Detecting fake and coordinated ratings, only (NFR-PRIV-09) | Legitimate interest | D0010 (accepted 2026-10-15): 90 days rolling, longer only for open investigations, stored under a keyed hash (HMAC, secret key outside the database); the lawyer confirms the period |
-| Photo-location check result (proposed in D0011): "matches", "far away" or "unknown" per photo, worked out on the phone; no coordinates or time | Moderator context and a beta measure | Contract | With the post |
+| Photo-location check result (D0011, accepted 2026-10-15): "matches", "far away" or "unknown" per photo, worked out on the phone; no coordinates or time | Moderator context and a beta measure | Contract | With the post |
 | Follows, lists, blocks, mutes | Social features and safety | Contract | Until removed or account deletion |
 | Saves, "Been here", ranking comparisons | The member's own record | Contract | Until removed or account deletion |
 | Phone contacts (opt-in) | Finding friends | Consent | Matched in protected (hashed) form and not kept after matching |
-| Location from the phone | Centring the map | Consent (phone permission) | Not stored |
-| Confirmed pin of a member-added place (proposed in D0011, point 6) | The place's location on the map; the adder is linked only while the place is pending, for moderators | Contract | As long as the place exists; no time of the reading is kept |
+| Location from the phone | Centring the map, Near you and This weekend (rounded to about 100 m); place suggestions when posting; one exact reading for a new place's starting pin (NFR-PRIV-02, D0011) | Consent (phone permission) | Not stored; only a confirmed place pin is kept, as the place's location |
+| Confirmed pin of a member-added place (D0011 point 6, accepted 2026-10-15) | The place's location on the map; the adder is linked only while the place is pending, for moderators | Contract | Rejected places: pin, name and adder link erased within 30 days, ID kept (D0011 point 10). Otherwise as long as the place exists; no time of the reading is kept |
 | Reports and moderation actions | Safety, fair decisions, legal defence | Legitimate interests | 12 months after closing, longer if a legal matter is open |
 | Legal and government requests | Legal obligation and accountability | Legal obligation | 3 years |
 | Security logs (sign-ins, admin actions) | Security | Legitimate interests | 12 months |
