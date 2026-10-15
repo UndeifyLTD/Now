@@ -293,7 +293,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-SEC-12 | Sign-in never reveals whether an email or phone number already has an account. | Should | Beta | Junior | Proposed |
 | NFR-SEC-13 | Session tokens are short-lived and stored in the phone's secure storage (Android Keystore, iOS Keychain). | Must | Beta | Junior | Proposed |
 | NFR-SEC-14 | Sign-in codes are protected against code guessing and code-sending abuse: SMS pumping in the beta (D0009), email-code floods once email codes return (limits per number or email address, device and network; attempt limits). | Must | Beta | Threat model T-12 | Proposed |
-| NFR-SEC-15 | AI search sends the AI model the question only, never post text; the search itself runs in the database under the asker's permissions, and the question is treated as data, never as instructions. (Isaac's change to D0008, 2026-10-15.) | Must | Beta | Threat model T-06, T-07; D0008 | Accepted by Isaac; Tolu to agree (AD-08) |
+| NFR-SEC-15 | AI search sends the AI model the question only, never post text; the search itself runs in the database under the asker's permissions, and the question is treated as data, never as instructions. (Isaac's change to D0008, 2026-10-15.) | Must | Beta | Threat model T-06, T-07; D0008 | Accepted |
 | NFR-SEC-16 | Post, member and photo IDs exposed to the app are unguessable. | Must | Beta | Threat model T-01 | Proposed |
 | NFR-SEC-17 | Moderators see only reported or held items; looking up a member's real identity is limited to the founders and logged. | Must | Beta | Threat model T-21 | Proposed |
 | NFR-SEC-18 | Push notifications carry minimal content; the app fetches details only after a permission check. | Must | Beta | Threat model T-23 | Proposed |
@@ -343,7 +343,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-AI-01 | AI answers come only from NOW posts and never invent a place, opening hours or a price; a test set of questions passes before the beta. | Must | Beta | D0006 | Accepted |
 | NFR-AI-02 | AI search is capped per member per day to control cost. | Should | Beta | Junior | Proposed |
 | NFR-AI-03 | In the beta, AI search uses public posts only. (Narrows FR-SRCH-02 for the beta; FR-SRCH-02 is unchanged.) | Must | Beta | D0008 | Accepted |
-| NFR-AI-04 | The AI model returns filters from a fixed menu only; the server rejects anything else and shows only database facts (names, prices, links), never the model's text. (Isaac's change to D0008, 2026-10-15; replaces "returns place and post IDs".) | Must | Beta | D0008 | Accepted by Isaac; Tolu to agree (AD-08) |
+| NFR-AI-04 | The AI model returns filters from a fixed menu only; the server rejects anything else and shows only database facts (names, prices, links), never the model's text. (Isaac's change to D0008, 2026-10-15; replaces "returns place and post IDs".) | Must | Beta | D0008 | Accepted |
 | NFR-AI-05 | AI search stays switched off until the NFR-AI-01 test set passes; if it fails, the beta launches without AI search, and the test set is never weakened to meet a date. | Must | Beta | D0008 | Accepted |
 
 ### 4.9 Cost (NFR-COST)
@@ -388,6 +388,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 - **Proposed targets** in section 4: Tolu confirms or changes them now the stack is chosen (0008, 2026-10-15).
 
 ## 7. Change log
+- 2026-10-15, Claude for Tolu: Tolu agreed to AI search as a filter picker (0008, AD-08, open question E10). NFR-AI-04 and NFR-SEC-15 Accepted. Counts unchanged: 131 functional and 67 non-functional requirements.
 - 2026-10-15, Claude for Tolu: added FR-PLC-12 (each post always shows its own verdict and price; the 3-person minimum is for totals only), Proposed, accepted by Tolu, waiting for Isaac; FR-MAP-12 gains a proposed amendment (pin preview shows the newest visible post under 3 people), accepted by Tolu, waiting for Isaac. Now 131 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Isaac: decision 0011 accepted with conditions by Isaac after an edge-case review. FR-PLC-11 and FR-POST-20 Accepted; FR-PLC-11 hides others' pending places; FR-POST-20 treats old photos as unknown and reports the beta figure per platform; FR-PLC-07 erases rejected places within 30 days; FR-PLC-01 all of Lagos; NFR-PRIV-02 amended (three uses). Counts unchanged: 130 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Isaac: decision 0008 accepted with conditions by Isaac. NFR-REL-06, NFR-SEC-20, NFR-AI-03 and 05 Accepted; NFR-AI-04 and NFR-SEC-15 accepted by Isaac, with Tolu still to agree to the filter picker (AD-08); NFR-SEC-15 now also sourced from D0008. Counts unchanged: 130 functional and 67 non-functional requirements.

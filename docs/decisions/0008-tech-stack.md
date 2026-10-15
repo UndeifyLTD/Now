@@ -3,7 +3,7 @@
 **Status:** Accepted with conditions. Proposed by Tolu on 2026-10-14, with Junior; **accepted by Isaac on 2026-10-15** with three changes folded into the text below:
 - **Decision [0009](0009-phone-sign-in.md)** (accepted 2026-10-15): phone and SMS code sign-in through Supabase's Send SMS hook replaces "Google, Apple and email sign-in, no SMS in the beta"; Resend sends only optional recovery emails; 0009's conditions replace conditions 6 and 11 below.
 - **AWS for all hosting outside Supabase** (Isaac, 2026-10-15; **Tolu agreed on 2026-10-15**): the base map is Protomaps hosted on AWS instead of OpenFreeMap tiles, with no Mapbox fallback; photos, guest reads, public place pages and backups are on AWS instead of Cloudflare ([system architecture](../engineering/system-architecture.md) AD-30, section 15 A.9). Cloudflare Access (admin console, FR-MOD-09) and Turnstile (a free bot check) stay on Cloudflare.
-- **AI search as a filter picker** (Isaac, 2026-10-15; **Tolu to agree**): the AI picks filters from a fixed menu and the database finds the results; Anthropic receives the question only, never post text (system architecture AD-08). Claude Haiku 5.5 stays; Jev is not used now (AD-09).
+- **AI search as a filter picker** (Isaac, 2026-10-15; **Tolu agreed on 2026-10-15**): the AI picks filters from a fixed menu and the database finds the results; Anthropic receives the question only, never post text (system architecture AD-08). Claude Haiku 5.5 stays; Jev is not used now (AD-09).
 
 The architectural direction below is settled. Each condition in "Conditions" must be met (tested, checked or reviewed) before the part it covers ships to testers. Nothing here has been built or measured yet. The [system architecture](../engineering/system-architecture.md) is a separate document and is not accepted by this record.
 
@@ -59,7 +59,7 @@ The beta is a real app (0006), so the stack comes first. It must enforce who see
 ## Open
 - Minimum Android and iOS versions (NFR-COMP-03), at project setup. Owner: Tolu.
 - Exact current prices for Supabase, AWS, Resend and the Apple and Google developer accounts (E11, Isaac), checked before paying.
-- The known-image (CSAM) check lost with Cloudflare: reports only in the beta, or a hash-matching service first (system architecture EC-49, section 15 A.9). Owner: Isaac, Tolu.
+- The known-image (CSAM) check lost with Cloudflare: **decided** (chosen by Tolu on 2026-10-15, who confirmed Isaac agrees): reports only in the invite-only beta; a hash-matching service checks every upload before sign-ups open beyond invites (system architecture EC-49, section 15 A.9). Apply for the service now, since vetting can take weeks. Owner: Isaac, Tolu.
 
 ## Cost and risk
 - About $50 a month planning budget, plus app store fees; the system architecture estimates about $26–41 a month for the beta before SMS (section 10). Images may cost more than AI search: compress on the phone (NFR-PERF-03), small thumbnails, lazy loading, no autoplay.
