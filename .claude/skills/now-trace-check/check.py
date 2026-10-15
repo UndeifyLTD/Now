@@ -214,6 +214,8 @@ def check_plan(srs):
     # every Must or Should beta requirement is delivered by a task
     delivered = set()
     for t in tasks.values():
+        if t["mile"] == "Later":
+            continue  # work after the beta doesn't deliver a beta requirement
         for m in REQ_REF.finditer(t["delivers"]):
             prefix, start, end = m.group(1), int(m.group(2)), m.group(3)
             for n in (range(start, int(end) + 1) if end else [start]):
