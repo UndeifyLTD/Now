@@ -38,7 +38,7 @@ The list of every NOW project document: what it is for, who owns it, where it st
 
 | Document | Why it waits | Trigger: remind when… | Who |
 |---|---|---|---|
-| **Technical design** (system diagram, components, environments, stack decision records) | Its core is the stack, which isn't chosen | Tolu chooses the tech stack (open question E1) | Tolu writes; Junior drafts on request |
+| **Technical design** (system diagram, components, environments, stack decision records) | Drafted early at Isaac's request: [system architecture](engineering/system-architecture.md), Draft v6, not decided | Tolu chooses the tech stack (open question E1; decision 0008 still proposed) | Tolu writes; Junior drafts on request |
 | **Privacy notice and terms of service** | Depend on the chosen hosting, vendors and data actually collected, and need the lawyer | Hosting and main vendors are chosen, and before the beta build goes to testers (tester version), then before public launch (full version) | Junior drafts, lawyer reviews (legal items 16, 17) |
 | **Data protection impact assessment (DPIA)** | Needs the final data map, hosting and vendors | Same as above; must be finished before public launch | Junior drafts, lawyer reviews (legal item 7) |
 | **App store submission checklist** | Apple and Google rules change; best written against the current rules | About 2 weeks before the first test build goes to TestFlight or Play internal testing | Tolu, with Junior |

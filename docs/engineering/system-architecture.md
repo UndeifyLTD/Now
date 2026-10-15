@@ -1,6 +1,6 @@
 # NOW system architecture
 
-**Owner:** Tolu. **Status:** Draft v5 by Junior for Isaac and Tolu, 2026-10-15. v4 came after review passes 1 (40 findings), 2 (24) and 3 (24, the last pass on Isaac's word) and prototype testing. v5 moves all hosting outside Supabase from Cloudflare to AWS, and the base map from OpenFreeMap to Protomaps on AWS, on Isaac's call (2026-10-15; section 15 A.9). The AWS parts have had no review pass and no test. The pass-3 changes to the prototype are tested (section 17); the document-only changes are not, at Isaac's request. **Not decided.** Nothing here is in force until the founders lock it. It builds on decision 0008 (the tech stack, proposed by Tolu, still waiting for Isaac) and changes parts of it (section 15). This is the "technical design" listed as planned in the [document register](../document-register.md), written early at Isaac's request. **Change control:** Isaac, Tolu or Junior only, via an approved pull request.
+**Owner:** Tolu. **Status:** Draft v6 by Junior for Isaac and Tolu, 2026-10-15. v4 came after review passes 1 (40 findings), 2 (24) and 3 (24, the last pass on Isaac's word) and prototype testing. v5 moves all hosting outside Supabase from Cloudflare to AWS, and the base map from OpenFreeMap to Protomaps on AWS, on Isaac's call (2026-10-15; section 15 A.9). The AWS parts have had no review pass and no test. v6 brings in accepted decisions 0009 (phone and SMS code sign-in) and 0010 (the member's post timer; hard caps only on SMS and AI); Junior's proposals that go beyond those decisions are marked "proposed" and listed in section 15 A.10. The pass-3 changes to the prototype are tested (section 17); the document-only changes are not, at Isaac's request. **Not decided.** Nothing here is in force until the founders lock it. It builds on decision 0008 (the tech stack, proposed by Tolu, still waiting for Isaac) and changes parts of it (section 15). This is the "technical design" listed as planned in the [document register](../document-register.md), written early at Isaac's request. **Change control:** Isaac, Tolu or Junior only, via an approved pull request.
 
 **How to read this.** Section 1 is the whole system on one page. Sections 2–4 are the building blocks. Section 5 walks through every main journey step by step. Sections 6–12 cover security, privacy, speed, reliability, cost, scaling and how two people keep it running. Section 13 is what we learned from other apps. Section 14 maps every requirement to a component. Section 15 lists the decisions the founders need to make. Section 16 is the edge-case register. Section 17 is the evidence from the working prototype. Words in *italics* the first time are explained in the glossary (appendix A). Appendix C logs each review pass.
 
@@ -16,7 +16,7 @@ flowchart LR
   subgraph Supa["Supabase, London"]
     API[api functions] --> PG[(Postgres + PostGIS + RLS)]
     AUTH[Auth] --> PG
-    EF[Edge Functions: ai-search, share-in, jobs, account, send-email] --> PG
+    EF[Edge Functions: ai-search, share-in, jobs, account, send-sms, send-email] --> PG
     CRON[Scheduled jobs + queues] --> PG
   end
   subgraph AWS["AWS (production account): CloudFront + London"]
@@ -36,7 +36,8 @@ flowchart LR
   EF -->|question only| ANT[Anthropic Haiku 5.5]
   EF -->|caption lookup| TT[TikTok oEmbed]
   EF -->|push| EXPO[Expo Push to FCM/APNs]
-  EF -->|sign-in codes| RES[Resend email]
+  EF -->|sign-in codes| SMS[SMS provider, E3]
+  EF -->|recovery emails only| RES[Resend email]
   WEB -->|public data only| EDGE
   ADM -->|staff functions, MFA, logged| API
   BK -.->|weekly encrypted dump, read-only role| PG
@@ -49,9 +50,9 @@ In plain words:
 2. **Supabase in London is the core.** Postgres holds all data and is also the *permission engine*: one database rule decides who sees each post (section 7.1), so a bug in the app can't leak a friends-only post.
 3. **Derived data never grants access.** Totals, map pins, feed inboxes and caches only list candidates; every post is checked against the rule again when it is read.
 4. **Photos live in Amazon S3 in London**, behind a small AWS program (a *Lambda function*) that checks every upload and re-encodes it with all location and time data removed. Amazon's content delivery network (*CloudFront*) serves them and checks each photo link first. Photo links are signed only after the permission check, and expire within an hour.
-5. **Guests and shared map data go through an `edge` function** behind CloudFront that caches and rate-limits, so scrapers can't run up the database or the bills. **The base map is ours too:** a Protomaps map file of Nigeria in S3, served as map tiles through CloudFront, so no outside map company sees which areas members look at (section 4.15).
+5. **Guests and shared map data go through an `edge` function** behind CloudFront that caches and rate-limits, so scrapers can't run up the database or the bills. **The base map is ours too:** a Protomaps map file of Nigeria in S3, served as map tiles through CloudFront, so no map company other than our own host (AWS, which sees the address and tile area at CloudFront, with logs off) sees which areas members look at (section 4.15).
 6. **AI search only turns a question into filters** from our fixed menu. The AI never sees a post or a member.
-7. **Nothing reveals the time of a visit:** dates only, posts appear 60–105 minutes later, feeds are ordered by day, and totals change once an hour.
+7. **Nothing reveals the time of a visit:** dates only, posts appear when the member's timer says (about an hour by default, plus a random extra), feeds are ordered by day, and totals change once an hour.
 8. **Background jobs run inside Postgres** (scheduled jobs and queues), and a health check alerts the founders if any of them stalls.
 9. **Backups sit in a separate account** that pulls its copies with read-only access, so a stolen production login holds no key that can touch them.
 10. **No servers of our own.** Everything is a managed service, configured from files in the repo.
@@ -94,7 +95,7 @@ In plain words:
 | AD-09 | **AI provider: Claude Haiku 5.5, thinking switched off, structured output** | Jev; GPT-5 nano; Gemini Flash-Lite; small open models | Section 4.7. |
 | AD-10 | Keyword search with Postgres full-text and trigram matching; meaning-based search only on a trigger | A search service | Our data is small; one database is simpler. |
 | AD-11 | **Map pins per map tile, shared by everyone, carrying nothing attributable** (pass 1): place, category and anonymous totals only. The preview photo is chosen per viewer when a pin is tapped. When read, a pin is shown only if the place still has a live public post with a photo by an active public account, so a member going private drops their pin at once (pass 2; photo rule FR-MAP-03, pass 3). **Thresholds on everything shared** (pass 3, RV3-03): verdict and count only from 3 people, price only from 3 people who gave a price (0006 row 18); pins and search are ordered by values that passed their threshold, and no score or rank value is ever returned; guest search re-checks public-ness when read, like pins. | Pins with a "best photo"; trusting the hourly copy for pin eligibility; ranking by the raw score | Shared data can't respect blocks or a member going private; per-viewer reads can. A raw score moves when a hidden post is added, which tells a guest that someone posted privately. |
-| AD-12 | **Place totals precomputed hourly** (pass 1) for every place with activity, at a fixed minute; taps, saves and "Did you go?" ratings count only once they are an hour old; a post's rating counts only once the post is live **and an hour has passed since it was written**, so a "Post now" post can't move a count while the member may still be there (pass 3, RV3-06); no refresh time is ever exposed. Slower refreshes or rounding at quiet places: founders (section 15) | Live counts; refreshing only changed places | Fast reads, and counts can't be watched to time a visit. |
+| AD-12 | **Place totals precomputed hourly** (pass 1) for every place with activity, at a fixed minute; taps, saves and "Did you go?" ratings count only once they are an hour old; a post's rating counts only once the post is live **and an hour has passed since it was written**, whatever timer the member picked (0010), so a "Post now" post can't move a count while the member may still be there (pass 3, RV3-06); no refresh time is ever exposed. Slower refreshes or rounding at quiet places: founders (section 15) | Live counts; refreshing only changed places | Fast reads, and counts can't be watched to time a visit. |
 | AD-13 | A separate **`ratings` table**: one active verdict per member per place, counted only while its source exists | Verdict only on the post | Lets FR-POST-11 live with FR-POST-02 and lets "Did you go?" rate without a post. |
 | AD-14 | **List and pick audiences are snapshots taken when the post is published** (pass 1: at publish, not at creation); removals take effect at once. **Changing the audience of a live post follows one rule** (pass 3, RV3-13): whoever loses access loses it at once; whoever gains it gains it only after the posting delay (or at once with "Post now"), from the list or picks as they are then; until then only people in both the old and the new audience see it (F-07) | Live lists (adding someone later reveals old posts) | Safer default. Needs a founder's OK (EC-01, EC-98). |
 | AD-15 | Analytics events in our own database: facts from the server, interface events from the phone (pass 1). Events carry `analytics_id = HMAC(member, analytics key)`, never the member ID. **Deleting the key alone does not unlink events** (pass 3, RV3-11): an event's exact time can be joined back to a sign-up, follow or publish time. So on the beta data-deletion date the beta's event rows are deleted and only weekly aggregates are kept (NFR-PRIV-07), and events kept after launch store the date only, never a time. Share-page opens are counted by the `edge` function with no identity (pass 2) | PostHog, Firebase Analytics | No new vendor for 60 testers; server facts can't be lost or faked. |
@@ -109,10 +110,10 @@ In plain words:
 | AD-24 | One repository for app, database, functions, AWS setup and docs | Separate repos | One pull request changes database and app together. |
 | AD-25 | **Following feed from a per-member inbox** (`feed_items`), written when a post publishes (pass 1, from the prototype) | Building the feed on every read | 22 ms instead of 1.6 s for a member following 762 people (section 17). The inbox lists candidates only. |
 | AD-26 | **Friendship and public-ness are computed when read, never stored** (pass 1, from the prototype) | A `friendships` table and an `is_public_effective` column kept in step by triggers | Removes race conditions and missed update paths; the trigger version also failed bulk operations by exhausting the lock table. |
-| AD-27 | **Guest reads and shared reads go through the `edge` function behind CloudFront and AWS WAF** (pass 1; AWS in v5): cached, rate-limited, and the only caller allowed to run guest functions | Guests calling Supabase directly with the public key | A scraper can't exhaust quotas (with the spend cap on, that would switch the API off until the next month); members' IP addresses don't reach Supabase's logs. |
+| AD-27 | **Guest reads and shared reads go through the `edge` function behind CloudFront and AWS WAF** (pass 1; AWS in v5): cached, rate-limited, and the only caller allowed to run guest functions | Guests calling Supabase directly with the public key | A scraper can't run up the Supabase bill, which has no hard cap (0010); members' IP addresses don't reach Supabase's logs. |
 | AD-28 | **No clock in the order** (pass 1): posts are ordered by Lagos date, then by a random rank within the day; cursors are encrypted with OpenPGP symmetric encryption, which adds a random key and an integrity check, so a cursor reveals nothing and a changed one is refused (pass 2); a cursor is made with the newest key and read with any active key, so a key rotation doesn't break open feeds (pass 3); all IDs are random (UUID v4) | A global sequence number in cursors | A sequence number works as a clock and recovers posting times (RV1-04). |
 | AD-29 | **One visibility function** (`private.can_view`) used by the RLS policy and by the photo signer (pass 1) | Separate checks | They can't drift apart; the prototype checks they agree on every post. |
-| AD-30 | **All hosting outside Supabase is on AWS** (v5, Isaac 2026-10-15): CloudFront on a flat-rate plan (no overage charges), S3 and Lambda in London, AWS WAF; the base map is Protomaps on S3, served as tiles by a `tiles` function (section 4.15) | Cloudflare (v4); OpenFreeMap tiles; Mapbox | One vendor for hosting, one bill, one setup to secure; a fixed monthly price for CloudFront; the base map no longer rests on a free service with no SLA. Costs: no hard cap on Lambda and S3 (EC-121); a misconfigured bucket is the classic AWS breach (EC-122). |
+| AD-30 | **All hosting outside Supabase is on AWS** (v5, Isaac 2026-10-15): CloudFront on a flat-rate plan (no overage charges for the plan's distribution; EC-124), S3 and Lambda in London, AWS WAF; the base map is Protomaps on S3, served as tiles by a `tiles` function (section 4.15) | Cloudflare (v4); OpenFreeMap tiles; Mapbox | One vendor for hosting, one bill, one setup to secure; a fixed monthly price for CloudFront; the base map no longer rests on a free service with no SLA. Costs: no hard cap on Lambda and S3 (EC-121); a misconfigured bucket is the classic AWS breach (EC-122). |
 
 ---
 
@@ -125,7 +126,7 @@ In plain words:
 - **Map:** MapLibre React Native drawing our own Protomaps base map (section 4.15); pins as one GeoJSON source with a symbol layer and built-in clustering. Base-map shop labels hidden; OpenStreetMap, Protomaps and Overture attribution visible (NFR-LEG-01).
 - **Photos:** `expo-image`, disk cache keyed by photo ID and size (prefixed by member); FlashList for long lists.
 - **Posting queue:** post and photos saved on the phone first, uploaded with retries; a client-made ID stops duplicates (NFR-REL-01).
-- **Sign-in:** native Google and Apple buttons, email codes. Session encrypted with a key in the phone's secure storage (secure storage holds only 2 KB) (NFR-SEC-13).
+- **Sign-in:** phone number and SMS code only in the beta (0009): +234 preset, numbers parsed to the international format on the phone and again on the server; a Turnstile token with every code request. Session encrypted with a key in the phone's secure storage (secure storage holds only 2 KB) (NFR-SEC-13).
 - **Location:** asked only after an explanation (FR-MAP-02); rounded to about 100 m on the phone; sent only in request bodies, never in addresses (EC-66).
 - **Share-in:** `expo-share-intent`.
 - **Push:** `expo-notifications`; token registered on sign-in, deleted locally at sign-out even when offline, and re-assigned on the server when another member registers the same token.
@@ -149,16 +150,16 @@ In plain words:
 - Default execute rights revoked from `PUBLIC` in every schema; grants listed explicitly (AD-03).
 - Extensions (PostGIS, pg_trgm, pgcrypto) live in Supabase's `extensions` schema. Every function keeps an empty `search_path` and names extension functions, types and operators in full (`extensions.ST_X`, `operator(extensions.&&)`), as the v4 prototype does (pass 3; v3 put the schema on the search path instead).
 - Session token lifetime 1 hour; refresh-token rotation on; sessions end after 30 days without use or 180 days at most (AD-21).
-- Email sign-in codes: 8 digits (Supabase allows 6–10), valid 10 minutes; Cloudflare Turnstile (a free bot check) on code requests; during the beta, the `send-email` hook silently sends nothing to addresses not on the tester list but answers exactly as for a tester, so nobody can test whether an address uses NOW (pass 2; NFR-SEC-12). **It answers at once for every address and sends in the background** (`EdgeRuntime.waitUntil`), so the time it takes to answer doesn't reveal a tester (pass 3, RV3-07). `shouldCreateUser: false` is never used, because it answers differently for unknown addresses. The invite code is checked in `create_profile` (EC-25, EC-80).
+- **SMS sign-in codes** (0009; section 4.10): Supabase Auth phone sign-in with the Send SMS hook (`send-sms`) calling our SMS provider (E3). Short codes with a short expiry and attempt limits, set within what Supabase allows (NFR-SEC-21). Cloudflare Turnstile (a free bot check, kept by Isaac 2026-10-15) through Supabase Auth's built-in CAPTCHA check on every code request. **Proposed:** during the beta, the hook sends codes only to numbers on the tester list (founders add each tester's number with their invite) and answers exactly as for a tester otherwise, so nobody can test whether a number uses NOW and nobody outside the beta can trigger a paid SMS (NFR-SEC-12, EC-125). When no code arrives, everyone sees the same clear message: NOW is invite-only during the beta, check the number, or resend after the cooldown (FR-AUTH-17). **It answers at once for every number and sends in the background** (`EdgeRuntime.waitUntil`), so the time it takes to answer doesn't reveal a tester (pass 3, RV3-07). `shouldCreateUser: false` is never used, because it answers differently for unknown numbers. The invite code is checked in `create_profile` (EC-80).
 - Auth audit log: either switched off in the database (Supabase keeps its own logs) or added to the data map with a 90-day clean-up (RV1-16).
-- Spend cap on in the beta, with usage alerts at 50% and 80% (section 15).
+- No spend cap on Supabase (0010): Supabase's spend cap, which Pro switches on by default (to confirm at setup), is switched off; usage tracked with alerts at 50% and 80%. Hard caps only on SMS codes (in `send-sms`) and AI search (in `ai-search`) (NFR-COST-02).
 - The `pgaudit` extension logs writes by the founders' direct-access roles, **and reads of `auth.users`, `posts`, `member_private`, `audience_lists`, `audience_list_members` and `post_audience` by any direct role, `postgres` included** (pass 3, RV3-10). Logs are exported **daily**, because Supabase keeps them 7 days. Whether founders keep a standing read-only role or use break-glass access only: founders (section 15; the design's default is break-glass) (EC-59).
 
 **Main tables** (extends the [data model](data-model.md); new tables marked ★):
 
 | Table | Key columns | Notes |
 |---|---|---|
-| `members` | id, username, display_name, photo_id, bio, home_city, is_private, status (active, pending_deletion, banned), is_team, cohort, created_at, username_changed_at | Email stays in `auth.users` |
+| `members` | id, username, display_name, photo_id, bio, home_city, is_private, status (active, pending_deletion, banned), is_team, cohort, created_at, username_changed_at | The phone number and any recovery email stay in `auth.users` and are never returned by the API (FR-AUTH-15) |
 | `member_private` ★ | member_id, is_18_plus, rules_version, home_area_id, time_zone, interests, strikes, posting_paused_until, rating_restricted_until, legal_hold | Owner and staff only |
 | `follows` | follower_id, followed_id, created_at | Friends = both directions exist (AD-26) |
 | `follow_requests` | requester_id, target_id, state | |
@@ -180,14 +181,14 @@ In plain words:
 | `ranking_comparisons` | | Owner only (FR-POST-10) |
 | `notifications`, `notification_prefs`, `push_tokens` | | |
 | `reports`, `moderation_items`, `moderation_actions`, `legal_requests` | | Staff only |
-| `revocation_log` ★ | kind, ids, new_value, at | Append-only, no content. Every event that takes access away, written by triggers on the tables concerned: post deletion, removal or hide; audience narrowing (with the new audience value, so the replay can apply it); photo removal; comment deletion or hide; account deletion, purge or ban; session revocation and "log out of all devices"; a sign-in method unlinked or an email changed; a staff role removed; a place rejected; an invite revoked; a push token removed; block; going private; unfollow or removed follower; list removal or deletion (pass 3 added the events after "photo removal" up to "push token removed", RV3-09). Pulled off-site hourly by the backup account; replayed in time order after a restore (pass 2, EC-63) |
+| `revocation_log` ★ | kind, ids, new_value, at | Append-only, no content. Every event that takes access away, written by triggers on the tables concerned: post deletion, removal or hide; audience narrowing (with the new audience value, so the replay can apply it); photo removal; comment deletion or hide; account deletion, purge or ban; session revocation and "log out of all devices"; a phone number or recovery email changed; a staff role removed; a place rejected; an invite revoked; a push token removed; block; going private; unfollow or removed follower; list removal or deletion (pass 3 added the events after "photo removal" up to "push token removed", RV3-09). Pulled off-site hourly by the backup account; replayed in time order after a restore (pass 2, EC-63) |
 | `abuse_signals` ★ | member_id, kind, value_hmac, created_at | Keyed hashes; retention per NFR-PRIV-09 |
 | `rate_buckets` ★ | member_id, action, window_start, count | |
 | `invites` | code, inviter_id, expires_at, revoked, used_by | |
 | `app_config` ★ | key, value | Switches, limits, minimum version, word-list version |
 | `search_terms` ★ | term, maps_to | Shared by keyword search and the AI menu |
 | `ai_query_cache` ★ | query_hash, menu_version, prompt_version, model, filters | No question text stored; written only by the `ai-search` function (pass 3) |
-| `age_refusals` ★ | identity_hmac, refused_until | Keyed hash of the sign-in identity (provider and subject), kept 30 days, so the 7-day clean-up of logins without a profile doesn't erase an under-18 refusal (pass 3, RV3-18) |
+| `age_refusals` ★ | identity_hmac, refused_until | Keyed hash of the sign-in identity (the phone number in the beta), kept 30 days, so the 7-day clean-up of logins without a profile doesn't erase an under-18 refusal (pass 3, RV3-18) |
 | `staff`, `audit_log` | | |
 
 ### 4.3 The API (C-03)
@@ -204,7 +205,7 @@ Every function first checks the session still exists (the token's `session_id`),
 | Saves | `save_place`, `unsave_place`, `mark_been_here`, `answer_did_you_go` |
 | Search | `search(text, lat, lng)`; AI search calls `search_with_filters(...)` |
 | Profile | `create_profile(username, dob, invite_code, rules_version)`, `update_profile`, `get_profile`, `set_private` |
-| Settings | `get_settings`, `set_notification_prefs`, `request_account_deletion`, `restore_account`, `add_backup_sign_in` (gives the same answer whether or not another account already holds the address, and emails that account's owner instead; never Supabase's `updateUser({email})` directly, which answers `email_exists`; pass 3, RV3-07) |
+| Settings | `get_settings`, `set_notification_prefs`, `request_account_deletion`, `restore_account`, `add_recovery_email` (FR-AUTH-19; gives the same answer whether or not another account already holds the address, and emails that account's owner instead; never Supabase's `updateUser({email})` directly, which answers `email_exists`; pass 3, RV3-07), `change_phone` (needs a fresh code to the current number, then a code to the new one; FR-AUTH-18) |
 | Reports | `report(target_type, target_id, reason, note)` |
 | Config | `get_app_config()` |
 | Analytics | `log_ui_events(batch)` (interface events only; capped) |
@@ -219,15 +220,16 @@ Every function first checks the session still exists (the token's `session_id`),
 - Breaking changes get a new name (`get_place_v2`); the old one stays until no supported app version uses it.
 
 ### 4.4 Edge Functions (C-04)
-TypeScript, pinned to London, used only where SQL can't do the job. **Every function authenticates its caller** (pass 1, RV1-15): member functions read the member from the token and refuse anonymous callers; none accepts a member ID from the caller; `jobs` accepts only a secret header (kept in Vault for the database and in function secrets), compared in constant time; `send-email` is called by Supabase Auth and verifies its signed webhook (the "Standard Webhooks" signature with the hook secret) and refuses anything else, and it builds links only from our own configured site address, never from addresses in the payload, so it can't be used to send NOW-branded phishing (pass 2).
+TypeScript, pinned to London, used only where SQL can't do the job. **Every function authenticates its caller** (pass 1, RV1-15): member functions read the member from the token and refuse anonymous callers; none accepts a member ID from the caller; `jobs` accepts only a secret header (kept in Vault for the database and in function secrets), compared in constant time; `send-sms` and `send-email` are called by Supabase Auth and verify its signed webhook (the "Standard Webhooks" signature with the hook secret) and refuse anything else; `send-email` builds links only from our own configured site address, never from addresses in the payload, so it can't be used to send NOW-branded phishing (pass 2), and `send-sms` sends only the code and fixed text.
 
 | Function | Job |
 |---|---|
 | `ai-search` | Parse a question into filters (section 4.7), run the search as the member |
 | `share-in` | TikTok caption lookup and place suggestions (F-13) |
-| `send-email` | Supabase Auth's "send email" hook: per-address limits, then Resend (EC-25) |
-| `jobs` | Every 30 seconds from Supabase Cron: pushes, photo deletions, Apple token revocations, account purges, founder safety alerts |
-| `account` | Data export (FR-SET-02); Apple sign-in token revocation at deletion (EC-28) |
+| `send-sms` | Supabase Auth's "send SMS" hook (0009): country allowlist from `app_config` (FR-AUTH-14), the beta tester list (proposed), per-number and per-country limits in `rate_buckets`, the monthly SMS cap and the smaller foreign-number cap (NFR-SEC-21, NFR-COST-02), then the provider; the fallback channel (WhatsApp or voice) on a resend (FR-AUTH-17, E3) |
+| `send-email` | Supabase Auth's "send email" hook, for recovery-email verification only in the beta (FR-AUTH-19): per-address limits, then Resend |
+| `jobs` | Every 30 seconds from Supabase Cron: pushes, photo deletions, account purges, founder safety alerts; Apple token revocations once Apple sign-in is added (Later) |
+| `account` | Data export (FR-SET-02); new-device notices (FR-AUTH-18); Apple sign-in token revocation at deletion once Apple sign-in is added (Later, EC-28) |
 | `health` | Returns an error when any job has stalled (section 4.12) |
 | `backup-feed` | Gives the backup account's Lambda function the new `revocation_log` rows (kinds, IDs and times, no content) since its last read. It accepts only requests signed with an Ed25519 key that lives in the backup account; production holds only the public half, which can't sign (pass 3, RV3-08) |
 
@@ -252,7 +254,8 @@ sequenceDiagram
 ```
 
 - **Phone first:** shrink to 1,440 px, JPEG quality about 0.7 (about 150–250 KB, NFR-PERF-03).
-- **Function checks:** ticket valid (signed with an active key; retired keys are refused, pass 3), for this photo and member, unused: the function writes `incoming/{photo_id}` and `p/{photo_id}/…` only if they don't exist yet (S3 conditional writes, `If-None-Match`), so a ticket reused within its 10 minutes can't overwrite a finished photo (pass 3, RV3-15); under 3 MB; JPEG, PNG or WebP by content; dimensions read from the file header first and refused above 6,000 px; animation refused (NFR-SEC-11).
+- **Upload route** (v5 review, EC-128): CloudFront's Origin Access Control in front of a Lambda function URL requires the phone to send the SHA-256 hash of the body with a PUT; the app computes it, or uploads go straight to an `incoming/` S3 path with a short presigned link and the function runs on the S3 event instead. Chosen in the spike.
+- **Function checks:** ticket valid (signed with an active key; retired keys are refused, pass 3), for this photo and member, unused: the function writes `incoming/{photo_id}` and `p/{photo_id}/…` only if they don't exist yet (S3 conditional writes, `If-None-Match`), so a ticket reused within its 10 minutes can't overwrite a finished photo (pass 3, RV3-15); under 3 MB; JPEG, PNG or WebP by content; dimensions read from the file header first and refused above 6,000 px, and `sharp`'s input pixel limit set to match, so a crafted file can't exhaust the function's memory (v5 review); animation refused (NFR-SEC-11).
 - **Re-encode:** WebP at 1,080 px and 400 px with `sharp`, which keeps no metadata unless told to (the function never tells it to); a test checks the output carries no EXIF or XMP; rotation applied first; original deleted (NFR-PRIV-08).
 - **Serving:** `https://img.<domain>/v1/{photo_id}/{s|l}?e=…&k=…&s=…`. Postgres signs only after `private.can_view` passes for the post that holds the photo (AD-29). A CloudFront Function checks signature and expiry on every request, before the cache (keys in CloudFront KeyValueStore); CloudFront then serves from its cache (keyed by photo, not signature, 10 minutes) or from S3 through Origin Access Control, so the bucket is never public. **Accepted risk** (pass 3, RV3-15): the link key is a shared secret (HMAC), so whoever steals it from the CloudFront key store can sign links for any photo ID they know. Photo IDs are random and never shown for posts a viewer can't see, and the key rotates yearly and on any suspicion. Ed25519 links (CloudFront would hold only the public half) need signing outside Postgres, because pgcrypto can't make Ed25519 signatures; revisit before public launch.
 - **One expiry rule for every photo** (pass 1, RV1-08): valid until the end of the next 30-minute window, 30–60 minutes. Every viewer in a window gets the same link, so caches still work. The phone's cache is keyed by photo, so renewed links don't download again.
@@ -262,15 +265,15 @@ sequenceDiagram
 ### 4.6 Public web (C-06)
 **The `edge` function's rules** (pass 2, RV2-12; AWS in v5), written down and tested because everything else relies on them:
 - It strips `Authorization` headers and cookies, and calls Supabase only as a guest with its secret header; it never forwards a member's identity.
-- It caches only an allowlist of guest functions; it never caches a request that arrived with a token, or a response marked private.
-- Rate limits per address (AWS WAF rate-based rules) are sized for carrier NAT (many phones share one address). **A global brake on guest cache misses** sits on top: the function's reserved concurrency (a fixed maximum of copies running at once) caps guest database calls, so scrapers rotating addresses can't drive Supabase to its spend cap, which would switch NOW off for members too; past the budget, guests get cached data or "try again later". Parameters are checked before any database call: zoom 10–18, tile numbers inside the grid, page sizes capped (pass 3, RV3-20; the database checks them again).
-- CloudFront access logs are off; the function never logs addresses or request bodies.
+- It caches only an allowlist of guest functions; it never caches a request that arrived with a token, or a response marked private. **CloudFront caches GET requests only** (v5 review): pin tiles, place pages and share pages are cached; guest calls that carry a location are POSTs (section 4.3) and always reach the function, so the reserved-concurrency brake and WAF limits are what protect the database from them.
+- Rate limits per address (AWS WAF rate-based rules) are sized for carrier NAT (many phones share one address). **A global brake on guest cache misses** sits on top: the function's reserved concurrency (a fixed maximum of copies running at once) caps guest database calls, so scrapers rotating addresses can't run up the Supabase bill, which has no hard cap (0010); past the budget, guests get cached data or "try again later". Parameters are checked before any database call: zoom 10–18, tile numbers inside the grid, page sizes capped (pass 3, RV3-20; the database checks them again).
+- CloudFront access logs are off; the function never logs addresses or request bodies; every function's CloudWatch logs are kept 14 days (v5 review).
 - Two secrets are accepted during a rotation.
 
 Public pages through CloudFront (static files from S3; share and invite pages rendered by the `edge` function from the public projection only):
 - `/p/{public_id}`: shared place page (FR-SHR-01). Public posts from public, active accounts at live or closed places; totals from 3 people, price from 3 people who gave one. Open Graph preview for WhatsApp. Nothing about the sharer. Cached 5 minutes.
 - `/i/{code}`: invite page: how to join the beta. iPhone: the public TestFlight link. Android: the page collects the tester's Google Play email, which a founder adds to the Google Group linked to the closed test (Play testing tracks admit listed emails only; RV1-33). The invite code to enter in the app.
-- `account.<domain>/delete` (pass 1, RV1-12; own subdomain in pass 2): **the visitor must sign in** with Google, Apple or an email code (Supabase Auth on the web) and then confirm; the page calls `request_account_deletion` as that member and signs out straight away. Rate-limited, strict content security policy, and on a different subdomain from the share pages, so a script hidden in member text on a share page can't reach the session. Nobody can delete someone else's account by typing their email.
+- `account.<domain>/delete` (pass 1, RV1-12; own subdomain in pass 2): **the visitor must sign in** with a phone number and a fresh SMS code (Supabase Auth on the web; FR-AUTH-18) and then confirm; the page calls `request_account_deletion` as that member and signs out straight away. Rate-limited, strict content security policy, and on a different subdomain from the share pages, so a script hidden in member text on a share page can't reach the session. Nobody can delete someone else's account by typing their phone number.
 - `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json`: shared links open the app.
 - Privacy notice, terms and community rules.
 
@@ -302,7 +305,7 @@ sequenceDiagram
 - **Request settings** (pass 1, RV1-32): `claude-haiku-5-5`; `thinking: {type: "disabled"}` sent explicitly (Haiku 5.5 thinks by default); effort low; no `temperature`, `top_p` or `top_k` (any non-default value is refused); a 3-second timeout; a refusal handled like an error.
 - **Cache key:** hash of the normalised question + menu version + prompt version + model. **The model receives the same normalised text the key was made from** (pass 3, RV3-21): otherwise characters removed by normalisation (invisible tag characters, for example) could carry instructions whose answer is cached for everyone asking the same question. Only the `ai-search` function can write the cache.
 - **Fallbacks:** keyword search runs at the same moment and stays on screen if the AI times out, errors or refuses.
-- **Limits:** per member per day (NFR-AI-02; start at 30); a global daily budget (start at $5); Anthropic's own spend limit.
+- **Limits:** per member per day (NFR-AI-02; start at 30); **a hard monthly cap enforced in `ai-search`** (0010, NFR-COST-02; amount set by the founders inside the planning budget), with a global daily budget inside it (start at $5); Anthropic's own spend limit as a backstop. When the cap is reached, AI search switches off and keyword search stays.
 - **The switch:** `app_config.ai_search_enabled`, checked by the server (NFR-MAINT-01, NFR-AI-05). A CI check sends one real request in the production shape, so a broken request can't silently leave AI search off.
 - **Beta scope:** public projection only (NFR-AI-03); after the beta, the member's full permissions (FR-SRCH-02).
 - **Cost:** about $0.00015 per new question; under $1 a month for 60 testers.
@@ -325,7 +328,7 @@ sequenceDiagram
 | `purge_deleted_posts` | daily | Erases posts 30 days after their author deleted them, with their photos, and cuts exact times to dates once the abuse-signal retention has passed (pass 3, RV3-22) |
 | `refresh_place_stats` | hourly at :05, every place with activity in 90 days; nightly for all | Totals, pin eligibility, scores (AD-12) |
 | `burst_check` | every 10 minutes | Burst rules on ratings, saves, likes and "Been here" (F-17); flag mode in the private beta, hold mode before public launch (FR-POST-17) |
-| `jobs` Edge Function | every 30 seconds | Drains queues: pushes, safety alerts, photo deletions, Apple revocations |
+| `jobs` Edge Function | every 30 seconds | Drains queues: pushes, safety alerts, photo deletions (Apple revocations once Apple sign-in is added, Later) |
 | `push_receipts` | every 15 minutes | Removes dead push tokens |
 | `did_you_go` | daily 18:00 Lagos time, spread over an hour | Prompts for saves 3–5 days old (FR-SAVE-03) |
 | `purge_deleted_accounts` | daily | Deletes accounts 30 days after the request unless restored or on legal hold (FR-SET-03) |
@@ -345,17 +348,18 @@ Bulk operations (imports, restores) run in a **bulk mode** that per-row triggers
 - **Safety alerts to the founders** (pass 1, RV1-26): a report in a safety category (threat, home address, child safety, illegal image, stalking) pushes and emails both founders at once.
 - Tecno and Infinix battery savers can delay pushes; high priority is used for visible notifications (EC-17).
 
-### 4.10 Email (C-10)
-- Sign-in codes go through the `send-email` hook to Resend, from a domain we control (SPF, DKIM), also registered with Apple's Private Email Relay so "Hide My Email" members get our emails.
-- Free plan: 3,000 a month, 100 a day. Turnstile, the tester-list hook, 8-digit codes and per-address limits protect it in the beta; **Resend Pro ($20) before any public sign-ups** (RV1-11).
-- Bounce rate watched; a spike is an incident.
+### 4.10 SMS and email (C-10)
+- **SMS codes** (0009) go through the `send-sms` hook to the SMS provider chosen in the spike (E3; a Nigerian provider such as Termii, unverified): sender ID, price per code per country and data location confirmed in writing (0009 condition 1). A second route for allowlisted foreign numbers is allowed if it is in the data map.
+- **Abuse limits** (NFR-SEC-21): +234 and allowlisted countries only (FR-AUTH-14); Tolu's starting limit of at most 5 codes per number in 2 minutes; a resend cooldown; per-country limits, tighter for foreign numbers; the monthly SMS cap and a smaller foreign-number cap inside it, so foreign codes pause first and +234 carries on; alerts at 50% and 80%. Limits per IP address come from Turnstile and Supabase Auth's own limits; **whether the hook can see a device or network to limit by is checked in the spike** (EC-127).
+- **When a code doesn't arrive** (FR-AUTH-17): resend after the cooldown, then the fallback channel; the person keeps browsing as a guest. Delivery is tested on MTN, Airtel, Glo and 9mobile, DND numbers included, and on each allowlisted country before the beta (NFR-REL-07).
+- **Email** is used only to verify an optional recovery email (FR-AUTH-19) and for founders' alerts: Resend's free plan, from a domain we control (SPF, DKIM). Email sign-in returns only when FR-AUTH-03 and FR-AUTH-05 do (Later).
 
 ### 4.11 Admin console (C-11)
 - The app's admin screens built for the web, at `admin.<domain>`, behind Cloudflare Access (free up to 50 users). Kept in v5 as a free tool that hosts no member data (Isaac, 2026-10-15).
 - **Access hides the console; it does not guard the database.** The guard is in the database: every `admin_api` function requires a staff role, multi-factor sign-in (`aal2`) and a sign-in within 12 hours, and writes `audit_log` (NFR-SEC-07, NFR-SEC-09, NFR-SEC-17).
 - **Separate staff logins** (founders decide, RV1-05): staff accounts that can't post or follow, so no phone carries staff power.
 - Strict content security policy; member text shown as plain text only (a script hidden in a post can't run in the console).
-- Moderators see only held or reported items. Looking up a member's email is founders-only, logged with a reason.
+- Moderators see only held or reported items. Looking up a member's phone number or recovery email is founders-only, logged with a reason (NFR-SEC-17).
 - Queues: safety, photo complaints, held posts and comments (including held edits), reports, under-18 reports, new places, bursts with the testers' invite groups (flagged within a day in the beta; FR-MOD-03, FR-TEAM-04; [moderation playbook](../operations/moderation-playbook.md)).
 - Clearing a held post sends it through the same publish step as the scheduler (date, rank, snapshot, inbox, notifications), never a bare status change (EC-76). Only a post that has never been live can be held or cleared (pass 3).
 - **Hide and keep are separate from hold and clear** (pass 3, RV3-02): hiding a live post makes it `hidden`; "keep" returns it to `live` exactly as it was (same date, rank, audience rows and inbox rows), with no new snapshot, no new inbox rows and no notifications. Re-publishing a once-live post would give it to people added to a list since, move its date and notify again.
@@ -399,7 +403,7 @@ New in v5 (Isaac, 2026-10-15; AD-30). Replaces OpenFreeMap.
 - **The map file:** a Protomaps base map of Nigeria (about 400 MB, zoom levels 0–15; MapLibre zooms past 15 without adding detail) in a private S3 bucket in London, rebuilt from OpenStreetMap at most monthly. The style, fonts and icons sit beside it, so the map depends on no outside service.
 - **Served as ordinary tiles:** phones never read the big file directly. The `tiles` Lambda function reads the piece it needs and returns standard `z/x/y` vector tiles; CloudFront caches them for a long time, with the map version in the address so a new build never mixes with old tiles. Phones then cache tiles the normal way on Android and iOS (EC-123).
 - **Detail:** the base map's detail is OpenStreetMap's, the same as every other non-Google map. How complete Lekki, VI and the mainland are is checked in the spike against Google Maps. NOW's own detail is its pins and Overture places.
-- **Scraping and cost:** CloudFront's flat-rate plan has no overage charges; AWS WAF limits requests per address; a tile names an area, not a person, and carries no member data.
+- **Scraping and cost:** CloudFront's flat-rate plan has no overage charges for its distribution (any extra distribution is pay-as-you-go, EC-124); AWS WAF limits requests per address; a tile names an area, not a person, and carries no member data.
 - **Failure:** tiles fail → the list view (P8, NFR-REL-06), and the phone still shows the areas it has cached. Recovery is a redeploy; there is no outside map vendor to switch to.
 - **Speed:** CloudFront has had an edge location in Lagos since 2023; whether each carrier reaches it is checked in the spike (EC-68).
 
@@ -415,12 +419,13 @@ New in v5 (Isaac, 2026-10-15; AD-30). Replaces OpenFreeMap.
 3. Pins come from the `edge` function per tile, cached 60 seconds (FR-MAP-03, FR-MAP-10). Tapping a pin shows the card at once from the pin data; the photo arrives through `get_place_preview` (NFR-PERF-02).
 4. If tiles fail, the list view opens with the same results (NFR-REL-06).
 
-### F-02 Sign-up and sign-in (FR-AUTH-02 to 11, FR-PROF-01 to 04)
-1. Google, Apple or an 8-digit email code (Turnstile on code requests; in the beta, codes go only to addresses on the tester list, with the same answer either way).
+### F-02 Sign-up and sign-in (FR-AUTH-02 to 19, FR-PROF-01 to 04)
+1. An action that needs an account → a short explanation → "Continue with phone" → phone number (+234 preset; allowlisted countries accepted, others refused with a clear message, FR-AUTH-14) → SMS code (Turnstile on the request; in the beta, codes go only to numbers on the tester list, with the same answer either way; proposed) (FR-AUTH-13, FR-AUTH-16).
 2. `create_profile` (DB): username rules and reserved words (FR-PROF-01, FR-PROF-10); date of birth checked and thrown away, only "18 or over" kept (FR-AUTH-07); a refusal is remembered for 30 days so it can't simply be retried (founders, EC-62), as a keyed hash of the sign-in identity in `age_refusals`, because the login itself is deleted by the 7-day clean-up (pass 3, RV3-18); rules version recorded (FR-AUTH-10); invite code in the beta.
 3. A login without a profile can do nothing and is deleted after 7 days.
-4. The guest's interrupted action completes (FR-AUTH-02). Same response whether an email exists or not (NFR-SEC-12).
-5. **Recovery** (FR-AUTH-11): after the first week, the app suggests "Add a backup sign-in" (Supabase identity linking). Adding a backup email goes through our own function, which answers the same whether or not the address belongs to another account and emails that account's owner instead, so members can't use it to find out who uses NOW (pass 3, RV3-07). **Support never hands over an account without proof** (pass 2): only through a linked sign-in method or the original provider; otherwise the person starts a new account, as on Instagram. Silence from the owner is never proof (EC-64; founders may add a 30-day cooling-off route for long-inactive accounts, with notice in the app and by email).
+4. The guest's interrupted action completes (FR-AUTH-02). Same response whether a number has an account or not (NFR-SEC-12).
+5. **New device** (FR-AUTH-18): after sign-in the app registers its install ID with the session; the API refuses a session that hasn't registered, so the step can't be skipped (proposed, A.10). A new device sends a notice to the member's other devices and, if set, the recovery email. A fresh code is needed before changing the phone number or deleting the account (Supabase reauthentication). **These codes are never stopped by the SMS cap** (proposed, A.10): a share of the monthly cap is kept for them, and if a code still can't be sent, a founder-run, logged support check deletes the account (EC-129), because deletion is required by Apple, Google and the NDPA.
+6. **Recovery** (FR-AUTH-19): after the first week, the app suggests "Add a recovery email". Adding it goes through our own function, which answers the same whether or not the address belongs to another account and emails that account's owner instead, so members can't use it to find out who uses NOW (pass 3, RV3-07). **Support never hands over an account without proof** (pass 2): only through the verified recovery email or a founder-run, logged support check (FR-AUTH-19); otherwise the person starts a new account, as on Instagram. **Recycled numbers** (E14, which Tolu put after the beta and before public launch; Junior's proposal for then): a sign-in by code to an account unused for 90 days or more needs a code sent to the recovery email too, or waits for the support check, so a number's new holder never gets the account on the code alone (EC-126). In the beta, the new-device notice (step 5) is the only guard. Silence from the owner is never proof (EC-64; founders may add a 30-day cooling-off route for long-inactive accounts, with notice in the app and by email).
 
 ### F-03 Posting (FR-POST-01 to 09, 11, 15; FR-AUD-01 to 07)
 1. Pick the place (nearby or search) or add one (F-18).
@@ -428,7 +433,7 @@ New in v5 (Isaac, 2026-10-15; AD-30). Replaces OpenFreeMap.
 3. `create_post(acting_member, ...)` (DB): the acting member matches the token (EC-61); rate limit; receipts verified; 1–5 photos; text length; audience valid; past visit within 3 months (FR-POST-15).
 4. **Rating:** a rating in the last 30 days, **pending ones included** (pass 2), is reused and its verdict is shown locked ("You rated this 12 days ago"); otherwise a new rating is created as **pending**, and becomes active only when the post goes live (AD-12, EC-08). Counting pending ratings stops two ratings for one place colliding at publish; the unique index covers pending and active ratings, so two posts made at the same moment can't both create one (pass 3).
 5. **Risky words** (DB trigger on every text write, pass 1): a new post is held; an edit to a live or hidden post keeps the old text and holds the edit; a removed or deleted post never changes status this way (pass 3) (FR-POST-06, EC-60). The text is normalised first: compatibility forms folded (full-width letters), accents and tone marks removed, everything that isn't a letter or digit turned into a space, then whole words and phrases matched without regular expressions, so punctuation, line breaks and look-alike letters don't hide a word and "scampi" doesn't trip "scam" (pass 3, RV3-16, tested). Spelling tricks such as "sc4m" still pass; reports are the backstop.
-6. Status `scheduled`. **Default:** shows at a random time 60–90 minutes after posting, at the next quarter-hour, so 60–105 minutes (founders, EC-18). **"Post now":** shows within a minute; the app warns that people may then know the member is there.
+6. Status `scheduled`. **The member's timer** (0010, FR-POST-19): about 1 hour by default, or 2 hours, 3 hours, tonight or tomorrow morning; a random extra of 0–30 minutes is added and the post goes out at the next quarter-hour, so the default is 60–105 minutes. **Proposed** (Tolu sets the exact choices, 0010): "tonight" is 22:00 Lagos time and is offered only before 21:00; "tomorrow morning" is 08:00. Only `publish_at` is stored, never the choice. **"Post now":** shows within a minute; the app warns that people may then know the member is there. No location is used to decide when the member has left (0010).
 7. Until it is live, the post appears nowhere except to its author (FR-POST-07). Edits to the audience during the wait apply, because the snapshot is taken at publish.
 
 ### F-04 Publishing (FR-POST-07, FR-NOT-04)
@@ -444,7 +449,7 @@ Every minute, due posts that aren't held go live: Lagos date and random day rank
 - **Follow requests** (FR-SOC-03): following a private account creates a request; only the account's owner can answer it, and the answer for a request that no longer exists is "not found" (tested in pass 3).
 
 ### F-06 Block and mute (FR-SOC-06, 07)
-- **The rule, restated** (founders, pass 1, RV1-09): a block applies whenever either member is signed in. Public posts stay visible to people who are signed out, as on Instagram, because guests have no identity to block. Following-and-friends §9's block test is reworded to match.
+- **The rule, restated** (founders, pass 1, RV1-09): a block applies whenever either member is signed in. Public posts stay visible to people who are signed out, as on Instagram, because guests have no identity to block. **Proposed, pending the founders (RV1-09, section 15 B):** following-and-friends §6 and §9 still say a blocked person can't see the blocker through any endpoint, and are reworded only if this is accepted.
 - Block (DB, one transaction): follows both ways removed, follow requests both ways deleted (pass 3, RV3-19, tested), `block_pairs` written, the blocked member's comments on the blocker's posts hidden. Every per-viewer read excludes blocked pairs: posts, profiles, search, suggestions, comments, likes, "people you follow went", previews. Shared data (pins) carries nothing attributable. Errors caused by a block look like "not found". Only the blocker can see the block exists.
 - **Mute** hides the muted member's posts everywhere for the muter: feeds, the "People I follow" map and "people you follow went" (following-and-friends §6).
 
@@ -452,7 +457,7 @@ Every minute, due posts that aren't held go live: Lagos date and random day rank
 - Names and members are visible to the owner only. Viewers see "shared with a list", never the name.
 - Comments and likes on list and picked posts are visible only to the author and to the person who made them (EC-02).
 - **Snapshot at publish.** **Deleting a list ends access** to the posts shared with it for everyone on it (pass 2: the safer default; the app says so when deleting). "Save as list" from a pick saves the picked people who are still friends.
-- **Changing the audience of a live post** (`change_audience`, pass 3, RV3-13; tested in the prototype and in the property test). The rule: whoever loses access loses it at once; whoever gains it gains it only after the posting delay, or at once with "Post now", from the list or picks as they are then; until then only people in both audiences see the post. FR-NOT-04 notifications go to the newly allowed people when the change applies (by `apply_due_audience_changes`; EC-67, EC-98).
+- **Changing the audience of a live post** (`change_audience`, pass 3, RV3-13; tested in the prototype and in the property test). The rule: whoever loses access loses it at once; whoever gains it gains it only after the posting delay (the default timer, 60–105 minutes, because the member's original choice is not stored; proposed in v6), or at once with "Post now", from the list or picks as they are then; until then only people in both audiences see the post. FR-NOT-04 notifications go to the newly allowed people when the change applies (by `apply_due_audience_changes`; EC-67, EC-98).
 
 | From → to | At once | After the delay |
 |---|---|---|
@@ -497,13 +502,13 @@ Section 4.9.
 ### F-15 Reports and moderation (FR-MOD-01 to 08)
 - `report` (DB) creates a moderation item; rate-limited (20 a day per member) and de-duplicated per target. Nothing is removed automatically (T-16), except the optional safety hide below.
 - **Optional:** a post reported in a safety category by 2 established accounts (over 14 days old) is hidden pending review; this is temporary, so a person still decides (founders, RV1-26). It uses the `hidden` state, so "keep" restores the post exactly as it was (pass 3, RV3-02).
-- Staff act through `admin_api`: keep, ask for a correction, hide, remove a photo, strike, pause posting 7 days (second strike), restrict rating, ask for an extra check, ban (FR-MOD-04, FR-MOD-08). **Extra check in the beta:** add a second sign-in method, or confirm a fresh email code; phone later.
+- Staff act through `admin_api`: keep, ask for a correction, hide, remove a photo, strike, pause posting 7 days (second strike), restrict rating, ask for an extra check, ban (FR-MOD-04, FR-MOD-08). **Extra check in the beta:** confirm a fresh SMS code, or add and verify a recovery email.
 - A held edit is released by a staff function that marks the text as reviewed, so the risky-word check lets it through, and logs the approval (pass 2; tested: before this fix an approved edit could never go live). The approval carries the hash of the text the moderator read and is refused if that text changed (pass 3, RV3-05, tested).
 - "I'm in this photo" removes the photo (FR-MOD-02). Illegal images go to the quarantine bucket (EC-48).
 - Legal and government requests are logged in `legal_requests` (FR-MOD-05).
 
 ### F-16 Account deletion, restore and data export (FR-SET-02, FR-SET-03, FR-AUTH-08)
-1. Request in the app or on `/delete-account` after signing in: status `pending_deletion`; everything the member made disappears at once; sessions signed out; push tokens removed; Apple tokens revoked after the member confirms with Apple (EC-28).
+1. Request in the app or on `/delete-account` after signing in: status `pending_deletion`; everything the member made disappears at once; sessions signed out; push tokens removed; Apple tokens revoked after the member confirms with Apple, once Apple sign-in is added (Later, EC-28).
 2. Signing back in within 30 days offers "Restore".
 3. After 30 days (unless on legal hold): the member's rows and photo files are deleted, each deletion written to `revocation_log`; totals recalculate at the next refresh.
 4. Backups age out within their retention (EC-30); the photo mirror applies the deletions once each locked copy's lock ends. A restore replays `revocation_log` (EC-63).
@@ -539,7 +544,7 @@ Install links on the invite page (section 4.6); `create_profile` requires an inv
 | Edge Functions → outside services | Caller authenticated first; allowlisted hosts only (NFR-SEC-05); keys in function secrets |
 | Staff → database | Separate staff logins, multi-factor sign-in and a recent sign-in checked in every staff function, audit log; Cloudflare Access hides the console (NFR-SEC-07, NFR-SEC-17) |
 | Founders → production data | No standing access by default: a break-glass role switched on for an incident and off after it (founders may choose a standing read-only role instead, section 15); reads of personal tables and all writes by direct roles, `postgres` included, logged by `pgaudit` and exported daily; direct SQL only in an incident, written in the incident log (EC-59, pass 3 RV3-10). The founders' laptop is shared (R-16), so direct access needs its own browser profile and multi-factor sign-in |
-| **People → vendor consoles** (pass 1, RV1-06) | Supabase, AWS (production, staging and backup accounts: root user locked away with a hardware key and no access keys, daily sign-in through IAM Identity Center), Cloudflare (Access and Turnstile only), GitHub, Expo, Apple, Google Play, Anthropic, Resend, Sentry, domain registrar: multi-factor sign-in with an app or hardware key on every one, no shared logins, a separate browser profile per founder, recovery codes kept offline |
+| **People → vendor consoles** (pass 1, RV1-06) | Supabase, AWS (production, staging and backup accounts: root user locked away with a hardware key and no access keys, daily sign-in through IAM Identity Center), Cloudflare (Access and Turnstile only), GitHub, Expo, Apple, Google Play, Anthropic, the SMS provider (sender ID and spend), Resend, Sentry, domain registrar: multi-factor sign-in with an app or hardware key on every one, no shared logins, a separate browser profile per founder, recovery codes kept offline |
 
 ### 6.2 Secrets inventory (names only)
 | Secret | Stored in | Rotation |
@@ -553,9 +558,10 @@ Install links on the invite page (section 4.6); `create_profile` requires an inv
 | Store submission keys (App Store Connect API key, Play service account) | GitHub production environment (approval needed), never EAS (AD-23, pass 3) | Yearly and on staff change |
 | Anthropic key for the CI request check | GitHub CI secret, a separate key with its own low spend limit (pass 3) | Yearly |
 | Photo ticket, photo link, receipt and cursor keys | Supabase Vault, the `img` function's Parameter Store entries and CloudFront KeyValueStore; two keys active during rotation; a retired key verifies nothing (pass 3) | Yearly |
-| `jobs` caller secret, `edge` function secret, `send-email` hook secret | Vault, function secrets and Parameter Store | Yearly |
-| Anthropic, Resend, Expo push access keys | Supabase function secrets | Yearly |
-| Apple sign-in key, Google client secrets | Supabase Auth settings, function secrets | When the provider requires |
+| `jobs` caller secret, `edge` function secret, `send-sms` and `send-email` hook secrets | Vault, function secrets and Parameter Store | Yearly |
+| Anthropic, SMS provider, Resend, Expo push access keys | Supabase function secrets | Yearly |
+| Turnstile secret key | Supabase Auth's CAPTCHA settings | Yearly |
+| Apple sign-in key, Google client secrets (Later, when those sign-in methods return) | Supabase Auth settings, function secrets | When the provider requires |
 | AWS access for functions | No stored keys: each Lambda function runs with its own least-privilege role. Production holds no access to the backup account; the mirror is pulled from the backup side (pass 3, RV3-08) | Not needed |
 | Backup account login and the quarantine bucket key | Isaac, offline; Tolu holds sealed emergency access to the backup account (founders) | Never online |
 | Backup encryption key (private half) | Offline with both founders | Never online |
@@ -585,7 +591,7 @@ The prototype checks this function against an independent model of [following an
 
 ### 7.2 Time
 - Posts show a date, never a time (FR-POST-08); feeds order by day, then at random (AD-28); IDs are random; cursors encrypted.
-- Posts appear 60–105 minutes after posting by default (founders, EC-18).
+- Posts appear when the member's timer says (0010, FR-POST-19): by default about 1 hour plus a random 0–30 minutes, at the next quarter-hour (60–105 minutes). Live location is never used (0010).
 - Totals change once an hour at a fixed minute; taps, saves, "Did you go?" ratings and posts (including "Post now" posts) count only once an hour old (AD-12, pass 3). A count can't move while the member may still be at the place.
 - **Residual risk the founders accept or reduce** (pass 3 corrected this; v3 said a count can't be watched to time a visit):
   - Someone comparing a place's anonymous "been" count with the public posts they can see learns that hidden visits happened, though not by whom. At a quiet place, an owner who watches the hourly verdict can match a new hidden "No" with that evening's customers, to within a few hours.
@@ -606,9 +612,10 @@ The prototype checks this function against an independent model of [following an
 | Amazon Web Services (backup account) | Encrypted database dumps, photo copies, revocation-log rows (IDs only); dumps deleted at 35 days | **Yes** |
 | Cloudflare (Access and Turnstile only) | Staff sign-ins to the admin console; the bot check on sign-in code requests (the visitor's IP address and browser signals) | **Yes** (kept by Isaac, 2026-10-15) |
 | Anthropic | Question text only; kept up to 30 days | **Changed: no posts** |
-| Resend | Email address and sign-in code | No |
+| SMS provider (E3; and any second route for foreign numbers) | Phone number and sign-in code | **Yes** (0009) |
+| Resend | Recovery email address and its verification code, only if a member adds one | **Changed** (0009: no sign-in codes) |
 | Expo push service, then Google FCM and Apple APNs | Push token and generic text | **Yes** |
-| Google and Apple sign-in | The sign-in exchange | **Yes** |
+| Google and Apple sign-in | Nothing in the beta (Later, 0009) | No |
 | TikTok | The TikTok link a member shared (from our server) | **Yes** |
 | Sentry (EU) | Crash reports, scrubbed | **Yes** |
 | GitHub (separate private backup repository) | The weekly dump passes through its scheduled workflow, encrypted before upload and never stored there (pass 3) | **Yes** |
@@ -642,13 +649,14 @@ Round trips from Lagos to London take about 100–250 ms on mobile networks (abo
 |---|---|---|
 | Base-map tiles (`tiles` function or CloudFront) | List view and search still work; cached map areas still show | Redeploy; AWS status |
 | Anthropic | Keyword search only | Automatic |
-| Resend | Google and Apple sign-in still work | Switch provider in the hook |
+| SMS provider | Signed-in members carry on (sessions last up to 180 days); new sign-ups and logins wait; guests keep browsing | The fallback channel, or a second provider in the hook |
+| Resend | Recovery-email checks wait | Automatic retries |
 | Expo push | In-app notifications still appear | Automatic retries |
 | `img` function, S3 or CloudFront | Posts load without photos; posting waits in the phone's queue | Automatic; incident if long |
 | Supabase | Cached content read-only; posting queues on the phone | Incident runbook "Outage" |
 | **A background job stalls** | Posts stay scheduled, pushes or deletions stop | `health` alerts; fix and drain |
 | **The `edge` function is down or its secret doesn't match** | Map pins, guest browsing and share pages fail; signed-in feeds, posting and search still work | AWS status; rotate with both secrets accepted; the app falls back to the list view |
-| **A quota is used up with the spend cap on** | That service stops until the next month | Alerts at 50% and 80%; raise the cap or upgrade |
+| **The SMS or AI cap is reached** (0010) | Codes pause (foreign numbers first) for sign-ups, logins on a new device and number changes; codes for account deletion use the reserved share, then the support route (EC-129); guests and members already signed in keep using NOW; or AI search switches off and keyword search stays | Alerts at 50% and 80%; a founder raises the cap |
 | **An AWS bill runs away** (v5) | Nothing at first | CloudFront on a flat-rate plan; reserved concurrency on every function; AWS Budgets alerts at 50% and 80% (EC-121) |
 | **A vendor's USD card payment fails** | The service may be restricted | One USD card for all vendors, both founders as billing contacts (founders, EC-69) |
 
@@ -665,11 +673,12 @@ Planning figures from public price lists checked on 2026-10-14; not quotes. The 
 | Supabase | $25 | $30–75 | $110–250 |
 | AWS (CloudFront flat-rate Free or Pro plan with WAF; Lambda, S3, Parameter Store; backup account) | $0–15 | about $15–30 | about $50–250 |
 | Anthropic | under $1 | $2–5 | $20–50 |
-| Resend | $0 | $20 (Pro before public sign-ups) | $20 |
+| Resend (recovery emails only) | $0 | $0 | $0–20 |
+| SMS codes (not in the totals; ₦6.50–10 per +234 code, 2025 vendor pages, unverified for 2026; foreign codes cost more; capped) | under ₦5,000 | ₦30,000–60,000 (Junior's estimate: 3,000–6,000 codes) | ₦300,000–600,000 |
 | Expo (builds) | $0 | $0–19 | $19–99 |
 | Sentry | $0 (one owner, alerts to both founders) or $26 (Team) | $26 | $26–80 |
 | Uptime monitor, domain | about $1 | about $1 | about $1 |
-| **Monthly total** | **about $26–41, or $52–67 with Sentry Team** | **about $95–175** | **about $185–750** |
+| **Monthly total (dollars, before SMS)** | **about $26–41, or $52–67 with Sentry Team** | **about $75–155** | **about $225–750** |
 | Store fees | Apple $99 a year, Google $25 once | same | same |
 
 No over-the-air updates in production removes the per-user EAS Update charge.
@@ -681,7 +690,7 @@ No over-the-air updates in production removes the per-user EAS Update charge.
 | Part | Today | Trigger to change | Next step |
 |---|---|---|---|
 | Database compute | Micro (1 GB) | CPU above 60% for a day, or API p95 above 300 ms | Small, then Medium, then Large |
-| Database disk | 8 GB included | 60% used | Archive analytics; raise the spend cap for disk growth |
+| Database disk | 8 GB included | 60% used | Archive analytics; buy more disk (no spend cap, 0010) |
 | Following feed | Inbox written at publish | Accounts with over 10,000 followers | Those accounts' posts are read directly instead of fanned out (hybrid) |
 | Pins | Per-tile function, cached 60 s at CloudFront | Over 20,000 pinned places in a city | Vector map tiles made by PostGIS |
 | Search | Postgres full-text and trigram | Misses in the test set, or p95 above 300 ms | pgvector with Supabase's built-in `gte-small` embeddings; a search service only after that |
@@ -743,7 +752,7 @@ No over-the-air updates in production removes the per-user EAS Update charge.
 
 | Requirements | Where | Not designed yet |
 |---|---|---|
-| FR-AUTH-01 to 12 | F-01, F-02, AD-21, section 4.10, EC-28 | FR-AUTH-09 (phone recovery; no phone in the beta) |
+| FR-AUTH-01 to 19 | F-01, F-02, AD-21, section 4.10, EC-28 | FR-AUTH-03 to 06 Later (0009); FR-AUTH-09 open (E4); FR-AUTH-11 dropped |
 | FR-PROF-01 to 11 | F-02, `members`, `member_private` (interests) | |
 | FR-SOC-01 to 11 | F-05, F-06; FR-SOC-03 follow requests and FR-SOC-11 follower lists in section 4.3 (pass 3) | FR-SOC-08 suggestions: rules for "followed by people you follow", "posting near you" (public posts only) and "places in common" to write at build time. FR-SOC-09 contacts (Could): deferred; hashed phone numbers can be reversed by trying every number |
 | FR-MAP-01 to 12 | C-01 map, F-01, F-08, AD-11 (FR-MAP-03: pins need a public post with a photo, pass 3), AD-12 | |
@@ -760,8 +769,8 @@ No over-the-air updates in production removes the per-user EAS Update charge.
 | FR-TEAM-01 to 04 | F-19, F-17, cohorts and invite groups, weekly report | |
 | FR-VEN-01 to 06 | | Later; FR-VEN-06 needs a `venue_claims` table and a rating check |
 | NFR-PERF-01 to 06 | Section 8 | |
-| NFR-REL-01 to 06 | Sections 4.1, 9 | |
-| NFR-SEC-01 to 20 | Section 6, AD-02 to 05, AD-18, AD-21, AD-27 to 29 | |
+| NFR-REL-01 to 07 | Sections 4.1, 4.10, 9 | |
+| NFR-SEC-01 to 22 | Section 6, AD-02 to 05, AD-18, AD-21, AD-27 to 29; NFR-SEC-21 and 22 in sections 4.2, 4.10 and F-02 | NFR-SEC-21's limits per device and network are **not met** until the spike shows they can be enforced on the server (EC-127) |
 | NFR-PRIV-01 to 09 | Section 7, F-17, `beta_end_cleanup` (NFR-PRIV-07) | |
 | NFR-SAFE-01 to 03 | F-18, section 7 | |
 | NFR-USE-01 to 03 | C-01 | Designed with the screens |
@@ -782,9 +791,10 @@ No over-the-air updates in production removes the per-user EAS Update charge.
 4. Guest reads through the `edge` function (AD-27); no over-the-air updates in production (AD-23); backups in a separate account (AD-20).
 5. New vendors for the data map and legal item 24 (section 7.4).
 6. Proposed new requirements, numbered when accepted: feed and AI search speed targets; the AI cache rule; search always runs as the member; totals refresh hourly and taps and posts count after an hour; no times, sequence numbers or time-ordered IDs in any response; no score, rank or other number computed from hidden posts in any response, and every shared total, price or ordering only from values past their threshold (pass 3); a post that was live can never be published again, and a removed or deleted post never comes back (pass 3); staff functions require multi-factor sign-in; health alerts for stalled jobs and stale backups; two new threats (section 6.3).
-7. **Decision 0009** (phone and SMS code sign-in, proposed by Tolu, **accepted by Isaac on 2026-10-15** with foreign numbers from a founder-set allowlist): sections 4.2, 4.10 and F-02 must change before this design is locked (SMS provider instead of email codes, the tester-list hook and its timing rule move to the SMS hook, the country allowlist and the separate foreign-number cap in the SMS hook, recovery and the `email_exists` rule change).
-8. **Decision 0010** (proposed by Tolu on 2026-10-15, after this design was written, and **accepted by Isaac on 2026-10-15**; it also records Tolu's acceptance of this design apart from the spend cap): the member picks a post timer (about 1 hour by default, or 2 hours, 3 hours, tonight, tomorrow morning, plus up to about 30 random minutes), which replaces EC-18's 60–105 minutes in F-03 step 6, section 7.2 and AD-12; and hard spend caps apply only to SMS codes and AI search, so "Spend cap on in the beta (fail closed)" in C is replaced. Supabase and AWS are tracked but never stopped, so the `edge` function's global brake (section 4.6) becomes the main guard against a scraper running up the bill; the "quota used up with the spend cap on" row in section 9 applies only to SMS and AI. **Still to change in the design before it is locked:** F-03 step 6, section 7.2 and AD-12 to the member's timer.
-9. **AWS for all hosting** (Isaac's call, 2026-10-15; v5, AD-30): photos, the base map (Protomaps, replacing OpenFreeMap), guest reads, public pages and backups move from Cloudflare to AWS. This changes 0008 (OpenFreeMap, Mapbox as the fallback, Cloudflare Pages). **Kept on Cloudflare** (Isaac, 2026-10-15): Access for the admin console (FR-MOD-09) and Turnstile (a free bot check), free tools that host no member data. **Lost with Cloudflare:** its free CSAM scanning tool (EC-49); a replacement is needed before sign-ups open beyond invites. **For the spike:** tile caching on Android and iOS through the `tiles` function (EC-123), what the CloudFront flat-rate plan covers (EC-124), carriers reaching the Lagos edge (EC-68), and how complete OpenStreetMap is in Lagos.
+7. **Decision 0009** (phone and SMS code sign-in, proposed by Tolu, **accepted by Isaac on 2026-10-15** with foreign numbers from a founder-set allowlist): **brought into v6:** sections 4.1, 4.2, 4.4, 4.10, F-02, 7.4, 9 and 10 now describe phone and SMS code sign-in, the `send-sms` hook with the allowlist and caps, recovery by email or support check, and the new-device rule.
+8. **Decision 0010** (proposed by Tolu on 2026-10-15, after this design was written, and **accepted by Isaac on 2026-10-15**; it also records Tolu's acceptance of this design apart from the spend cap; **that acceptance covers v4 only**, so v5's move to AWS and v6's proposals need Tolu's agreement too): the member picks a post timer (about 1 hour by default, or 2 hours, 3 hours, tonight, tomorrow morning, plus up to about 30 random minutes), which replaces EC-18's 60–105 minutes in F-03 step 6, section 7.2 and AD-12; and hard spend caps apply only to SMS codes and AI search, so "Spend cap on in the beta (fail closed)" in C is replaced. Supabase and AWS are tracked but never stopped, so the `edge` function's global brake (section 4.6) becomes the main guard against a scraper running up the bill; the "quota used up with the spend cap on" row in section 9 applies only to SMS and AI. **Brought into v6:** F-03 step 6, section 7.2 and AD-12 use the member's timer; the spend-cap lines in sections 4.2 and 9 follow 0010.
+9. **AWS for all hosting** (Isaac's call, 2026-10-15; v5, AD-30; Tolu, who owns 0008 and this design, to agree): photos, the base map (Protomaps, replacing OpenFreeMap), guest reads, public pages and backups move from Cloudflare to AWS. This changes 0008 (OpenFreeMap, Mapbox as the fallback, Cloudflare Pages). **Kept on Cloudflare** (Isaac, 2026-10-15): Access for the admin console (FR-MOD-09) and Turnstile (a free bot check), free tools that host no member data. **Lost with Cloudflare:** its free CSAM scanning tool (EC-49). **Founder decision needed:** run the beta with reports only (no automated CSAM check), or require a hash-matching service (PhotoDNA or Arachnid Shield, both free after vetting) before the first tester; R-32 and EC-50 follow the answer. **For the spike:** tile caching on Android and iOS through the `tiles` function (EC-123), what the CloudFront flat-rate plan covers (EC-124), carriers reaching the Lagos edge (EC-68), and how complete OpenStreetMap is in Lagos.
+10. **Junior's proposals in v6** (beyond 0009 and 0010; founders accept or change): in the beta, SMS codes only to numbers on the tester list, with one clear message for everyone (EC-125); before public launch, a sign-in to an account unused for 90 days needs the recovery email or a support check (E14, EC-126); codes for account deletion and number changes never stopped by the SMS cap, with a support route as the fallback (EC-129); audience widenings wait for the default timer (F-07); "tonight" = 22:00 Lagos time, offered before 21:00, and "tomorrow morning" = 08:00 (Tolu sets the timer choices, 0010); the API refuses sessions that haven't registered a device (FR-AUTH-18).
 
 **B. Product rules the design had to assume** (the design's default in brackets):
 - EC-01 lists are snapshots (yes, taken at publish).
@@ -796,13 +806,13 @@ No over-the-air updates in production removes the per-user EAS Update charge.
 - EC-09 deleting a post removes its rating from totals (yes).
 - EC-78 (Tolu; decided 2026-10-14): FR-POST-13 uses flag mode during the private beta and hold mode before public launch.
 - EC-14 "posted near you" by home area (yes).
-- EC-18 posts appear 60–105 minutes after posting, ordered by day then at random (yes).
+- EC-18 ~~posts appear 60–105 minutes after posting~~ replaced by 0010: the member's timer, by default 60–105 minutes; ordered by day then at random (yes).
 - EC-21 photo links valid 30–60 minutes, and whether to build a revoked list (no list in the beta).
 - EC-45 unblocking doesn't restore hidden comments (yes).
 - EC-46 pending requests approved automatically on going public (yes).
 - EC-50 automated photo checks before open sign-ups (yes).
 - EC-62 refused age remembered for 30 days (yes).
-- EC-64 account recovery only with proof through a linked sign-in method or the original provider; otherwise a new account (yes); a 30-day cooling-off route for long-inactive accounts (no).
+- EC-64 account recovery only with proof: the verified recovery email or a founder-run, logged support check (FR-AUTH-19); otherwise a new account (yes); a 30-day cooling-off route for long-inactive accounts (no).
 - EC-67 widening a live post goes through the delay again, while the current audience keeps it (yes).
 - EC-92 deleting a list ends access to posts shared with it (yes).
 - RV1-09 blocks apply when signed in (yes).
@@ -827,15 +837,15 @@ No over-the-air updates in production removes the per-user EAS Update charge.
 - Accept 0008, then this design, in that order.
 
 **E. Documents to update in the same change that locks this design** (pass 2, RV2-24):
-- SRS: FR-POST-07 and decision 0006 row 13 say "1 hour"; the default becomes 60–105 minutes if EC-18 is accepted. NFR-AI-04 reworded. The new requirements in A.6. FR-PLC-10 to say anonymous totals are the exception (EC-07).
-- The same "1 hour" wording, if EC-18 is accepted (pass 3): following-and-friends §8, the user walkthrough, the beta plan (line 46), threat T-09, risk R-15 and decision 0002's note.
-- **Tester pack (participant notice)** (pass 3): it says Anthropic answers AI search "using public posts" and names four services. Under this design Anthropic receives the question only, and AWS (photos, map, backup account), Expo push, Sentry, GitHub, Google and Apple sign-in and TikTok also receive data (section 7.4). Testers consent to this text (legal item 1), so it must match before the first invite.
+- SRS: FR-POST-07 and FR-POST-19 already describe the member's timer (0010). NFR-AI-04 reworded. The new requirements in A.6. FR-PLC-10 to say anonymous totals are the exception (EC-07).
+- The "1 hour" wording should match the member's timer (0010): following-and-friends §8, the user walkthrough, the beta plan, threat T-09, risk R-15 and decision 0002's note (check in the consistency review).
+- **Tester pack (participant notice)** (pass 3): it says Anthropic answers AI search "using public posts". Under this design Anthropic receives the question only, and Cloudflare (Turnstile), the AWS backup account, Expo push, Sentry, GitHub and TikTok also receive data (section 7.4). Testers consent to this text (legal item 1), so it must match before the first invite.
 - Analytics plan §2 (pass 3): beta event rows deleted on the data-deletion date, aggregates kept; dates only on kept events (AD-15).
 - Data model (pass 3): post states (`hidden`), `post_audience_pending`, `age_refusals`, `price_givers`, the wider `revocation_log`, deleted posts erased after 30 days.
 - Privacy notice (when drafted): backups keep deleted data for up to 35 days.
 - Following and friends §9: the block test reworded to "when signed in" (RV1-09); deleting a list ends access (EC-92).
 - Beta plan: Android testers join a closed test through a Google Group, not internal testing.
-- Data map: AWS (photos, map, guest traffic, backup account), Cloudflare (Access and Turnstile), Expo push, sign-in providers, TikTok, Sentry, GitHub; testers' collected Play emails, `time_zone`, `interests`, `home_area_id`, `feed_items`, `revocation_log`; Supabase and AWS logs.
+- Data map: AWS (photos, map, guest traffic, backup account), Cloudflare (Access and Turnstile), Expo push, the SMS provider, TikTok, Sentry, GitHub; testers' collected Play emails, `time_zone`, `interests`, `home_area_id`, `feed_items`, `revocation_log`; Supabase and AWS logs.
 - Incident runbook: the restore-and-replay step (revoke all sessions first, pass 3); the `edge` function outage row; break-glass database access (EC-59).
 - Test strategy: positive twins, release-path tests, the property test.
 - Threat model: vendor console takeover and malicious app update, including store builds (section 6.3).
@@ -874,10 +884,10 @@ Status: **Resolved** (the design handles it; tested where marked ✓), **Founder
 | EC-22 | Launch | No product domain yet | Choose before the first test build | Founders |
 | EC-23 | Launch | Shared links open the browser | `.well-known` files | Resolved |
 | EC-24 | Beta | Invites through app-store installs | Invite page with TestFlight link, Play email collection, code | Resolved |
-| EC-25 | Email | Code floods exhaust Resend's 100 a day; codes guessed | Turnstile, tester-list hook, 8-digit codes valid 10 minutes, per-address limits, Resend Pro before public sign-ups | Resolved |
+| EC-25 | Email | Code floods exhaust Resend's 100 a day; codes guessed | Turnstile, tester-list hook, 8-digit codes valid 10 minutes, per-address limits, Resend Pro before public sign-ups (Later: email sign-in moved to Later by 0009; the same rules apply to SMS, EC-125) | Resolved |
 | EC-26 | Email | Supabase's default email limit is very low | Raise it after connecting the hook | Resolved |
 | EC-27 | Sign-in | Secure storage holds 2 KB | Encrypted session, key in secure storage | Resolved |
-| EC-28 | Stores | Apple token revocation at deletion | Re-authorise with Apple, then revoke | Resolved |
+| EC-28 | Stores | Apple token revocation at deletion | Re-authorise with Apple, then revoke (Later: no Apple sign-in in the beta, 0009) | Resolved |
 | EC-29 | Stores | Google Play web deletion page; abuse of it | `/delete-account` requires signing in | Resolved |
 | EC-30 | Backups | Project deletion deletes backups; retention | Locked copies in a separate account; 7 and 30 days | Founders |
 | EC-31 | Backups | Photos lost (bug, leaked key, lost account) | Photo mirror in the locked backup account, kept in step with deletions once locks end | Founders |
@@ -899,7 +909,7 @@ Status: **Resolved** (the design handles it; tested where marked ✓), **Founder
 | EC-47 | Share-in | TikTok tracking IDs | Stripped | Resolved |
 | EC-48 | Safety | Illegal images must be kept for the authorities | Separate locked quarantine bucket, key offline | Lawyer |
 | EC-49 | Safety | Known illegal images (CSAM) must be caught; Cloudflare's free scanning tool goes with the move to AWS (v5) | Check every upload in the `img` function before its post can go live, against a hash-matching service, before sign-ups open beyond invites; reports cover the beta. Candidates (researched 2026-10-15, Isaac to choose): Microsoft PhotoDNA Cloud Service and Project Arachnid's Shield (free after vetting), Google's Content Safety API (free after approval; a classifier that ranks unknown images for review), Thorn Safer (custom price). A match is never shown or forwarded; the lawyer sets preservation and reporting (EC-48) | Founders, lawyer |
-| EC-50 | Safety | R-32 says every photo is checked before it shows | CSAM scan and reports in the beta; automated checks before open sign-ups | Founders |
+| EC-50 | Safety | R-32 says every photo is checked before it shows | No automated CSAM check since the move to AWS (EC-49): reports only in the beta unless the founders require a hash-matching service first (section 15 A.9); automated checks before open sign-ups | Founders |
 | EC-51 | Data | Legal hold vs deletion | `legal_hold` stops the purge | Resolved |
 | EC-52 | Attack surface | GraphQL and Realtime on by default | Switched off | Resolved |
 | EC-53 | Maps | Base-map labels; attribution | Hidden; attribution kept | Resolved |
@@ -913,7 +923,7 @@ Status: **Resolved** (the design handles it; tested where marked ✓), **Founder
 | EC-61 | Privacy | Shared phones: cached data, queued posts and photos cross between members | Per-member stores, wipe on member change, acting-member check | Resolved |
 | EC-62 | Safety | An under-18 retries the age gate | Refusal remembered 30 days as a keyed hash of the sign-in identity (pass 3: on the login it was wiped after 7 days) | Founders |
 | EC-63 | Data | A restore brings back deleted data and removed access | Every access-removing event in `revocation_log` (widened in pass 3), pulled off-site hourly, replayed in time order before reopening; all sessions revoked first | Resolved |
-| EC-64 | Accounts | Account recovery without a phone; a thief claiming to be the owner | Linked backup sign-in; no handover without proof; silence is never proof | Founders |
+| EC-64 | Accounts | A lost or changed number; a thief claiming to be the owner | Verified recovery email or a founder-run, logged support check (FR-AUTH-19); no handover without proof; silence is never proof | Founders |
 | EC-65 | Photos | Removing a cached photo at once | CloudFront invalidation by path; the 10-minute cache bounds it | Spike (test when built) |
 | EC-66 | Privacy | Locations or IPs in logs | POST only; guests via the `edge` function; CloudFront logs off; no body logging | Resolved |
 | EC-67 | Posting | Widening a live post skips the delay and notifications | Goes through the delay again, through `change_audience` and its own job ✓ (pass 3: v3 had no code path for it) | Founders |
@@ -929,7 +939,7 @@ Status: **Resolved** (the design handles it; tested where marked ✓), **Founder
 | EC-77 | Speed | The single visibility rule is costly per row, so queries that check every row get slow (map tiles were 20 times slower with a function-based place rule) | Simple rules written inline; queries walk an index newest-first and stop early; rule cost tested at launch scale ✓ | Resolved |
 | EC-78 | Docs | T17 put FR-POST-17 in flag mode for the beta, but FR-POST-13 still holds young-account bursts, which is exactly what recruited friend groups look like | FR-POST-13 also uses flag mode during the beta and hold mode before public launch, with the same global setting | Resolved |
 | EC-79 | Security | Anyone posts to the `send-email` hook and makes it send NOW-branded phishing | Signed-webhook check; links only from our own site address | Resolved |
-| EC-80 | Privacy | The tester-list check answers differently for testers, revealing who uses NOW | Same answer for every address; non-testers just get no email | Resolved |
+| EC-80 | Privacy | The tester-list check answers differently for testers, revealing who uses NOW | Same answer for every number; non-testers get no code and the same "invite-only beta" message as anyone whose code is late (proposed with EC-125) | Founders |
 | EC-81 | Data | Posts vanish when their place closes or is merged | Closed places stay visible without a pin ✓; merges move posts and keep old links working | Resolved |
 | EC-82 | Privacy | `follow` answers "not allowed" when blocked, revealing the block | Block, unknown and inactive all answer "not found" ✓ | Resolved |
 | EC-83 | Security | Helpers that take any member ID answer questions about other people if ever reachable | API roles run only wrappers that decide for themselves ✓ | Resolved |
@@ -967,13 +977,18 @@ Status: **Resolved** (the design handles it; tested where marked ✓), **Founder
 | EC-115 | Posting | A post whose author is banned during the wait still publishes (RV3-17) | Held instead ✓ | Resolved |
 | EC-116 | Safety | The under-18 refusal is wiped by the 7-day clean-up (RV3-18) | Keyed hash kept 30 days in `age_refusals` | Resolved |
 | EC-117 | Privacy | A blocked member's follow request survives and is approved when the account goes public (RV3-19) | Block deletes requests both ways; automatic approval skips blocked members ✓ | Resolved |
-| EC-118 | Availability | Scrapers rotating addresses drive Supabase to its spend cap, switching NOW off (RV3-20) | Reserved concurrency on the `edge` function and AWS WAF rate limits; tile and size checks in the function and the database ✓ (database part) | Spike (AWS parts, v5) |
+| EC-118 | Availability | Scrapers rotating addresses run up the Supabase bill, which has no hard cap under 0010 (RV3-20) | Reserved concurrency on the `edge` function and AWS WAF rate limits; tile and size checks in the function and the database ✓ (database part) | Spike (AWS parts, v5) |
 | EC-119 | AI | Text removed by normalisation carries instructions into a shared cache entry (RV3-21) | The model gets the normalised text; only `ai-search` writes the cache | Resolved |
 | EC-120 | Privacy | Deleted posts and exact times kept forever (RV3-22) | Deleted posts erased after 30 days; times cut to dates after the abuse-signal retention | Resolved |
 | EC-121 | Cost | AWS has no hard spend cap; a scraper or a bug runs up Lambda, S3 or WAF charges (v5) | CloudFront on a flat-rate plan (no overage); reserved concurrency on every function; AWS Budgets alerts at 50% and 80% | Spike |
 | EC-122 | Security | A public S3 bucket or an over-broad role leaks photos or backups, the classic AWS breach (v5) | Block Public Access on every account; buckets reachable only through CloudFront Origin Access Control or named roles; one role per function; IAM Access Analyzer; AWS setup as code, reviewed in pull requests | Test when built |
 | EC-123 | Speed | Phones reading the Protomaps file directly may not cache tiles on Android (v5) | Phones get ordinary `z/x/y` tiles from the `tiles` function, cached by CloudFront and the phone | Spike |
 | EC-124 | Cost | A CloudFront flat-rate plan covers one distribution and one root domain; NOW needs several hostnames (photos, tiles, share pages, account) (v5) | Check whether one distribution can serve them all; any extra distribution runs pay-as-you-go with budget alerts | Spike |
+| EC-125 | Cost | SMS pumping: bots request codes to expensive numbers (T-12, 0009) | Allowlist of countries; Turnstile; per-number and per-country limits; a monthly cap with a smaller foreign cap; in the beta, codes only to testers' numbers (proposed) | Founders |
+| EC-126 | Accounts | A recycled number's new holder signs in to the old owner's account with the code (E14) | Accounts unused 90 days or more need the recovery email or a support check (proposed); new-device notice | Tolu (E14) |
+| EC-127 | Security | The SMS hook may not see the device or network, so per-device limits can't sit there (0009) | Check in the spike what the hook receives. App-side limits don't count (a bot skips the app), so until server-side device or network limits are shown to work, NFR-SEC-21 is not met and the founders decide whether to change it; Turnstile and Supabase Auth's per-IP limits apply meanwhile | Spike |
+| EC-128 | Photos | CloudFront Origin Access Control to a Lambda function URL needs the body's SHA-256 hash on every upload (v5 review) | The app sends the hash, or uploads use presigned S3 links with the function on the S3 event | Spike |
+| EC-129 | Accounts | A reached SMS cap stops the fresh code that account deletion needs (v6 review) | A reserved share of the cap for deletion and number-change codes; a founder-run, logged support deletion as the fallback (proposed, A.10) | Founders |
 
 ---
 
@@ -1060,6 +1075,7 @@ A working prototype of the core database runs the design on PGlite (PostgreSQL 1
 - **Pass 3 (2026-10-14 to 15, the last pass on Isaac's word):** the reviewer verified the 29 pass-2 items (16 fixed, 8 partly fixed, 4 where the fix made a new problem, 1 not fixed) and found 24 new issues: 3 High (deleted or removed posts could come back live; hiding and keeping a post re-published it to people added to a list since; search scores and pin prices revealed hidden posts below the threshold), 11 Medium, 10 Low, so v3 did not pass. Junior reproduced the three Highs on v3, fixed them and the testable Mediums and Lows in prototype schema v4, and tested those (section 17). Isaac then asked for the rest to be fixed in this document without further tests, to save cost. Those fixes cover the email-existence checks, pulled backups, the restore replay, logged reads, analytics unlinking, store builds, the under-18 memory, the AI cache, deleted posts and times, the stale evidence, and the cross-document list in section 15.E. They are design changes reviewed only by Junior. New founder decisions: EC-98, EC-99, EC-100, EC-107, EC-109 (section 15). Not done: the full-size property test and the speed test on v4, a fourth review pass, and the docs-consistency review.
 
 ## Change log
+- 2026-10-15, Junior for Isaac: v6, decisions 0009 (phone and SMS code sign-in) and 0010 (post timer, caps on SMS and AI only) brought in; Junior's proposals in section 15 A.10; EC-125 to EC-127. After the docs-consistency review (2 High, 8 Medium): no CSAM check in the beta made a founder decision (A.9), deletion codes protected from the SMS cap (EC-129), a monthly AI cap, E14 moved to before public launch, Tolu's acceptance limited to v4, the block rule marked proposed, and other documents aligned. Junior's own review of the AWS parts added the GET-only caching note, the upload-route check (EC-128), log retention and the image pixel limit. Prototype untouched (Isaac). No independent review or test.
 - 2026-10-15, Junior for Isaac: v5, all hosting outside Supabase moved from Cloudflare to AWS and the base map from OpenFreeMap to Protomaps on S3 (Isaac's call); AD-30, section 4.15, EC-121 to EC-124. Not reviewed and not tested.
 - 2026-10-15, Junior for Isaac: v4 after review pass 3 (prototype schema v4; document-only fixes untested at Isaac's request); merged with Tolu's EC-78 decision.
 - 2026-10-14, Junior for Isaac: v3 after review pass 2 (prototype schema v3).

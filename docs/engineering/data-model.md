@@ -7,7 +7,7 @@
 | Entity | Key fields | Personal data? | Who can see it |
 |---|---|---|---|
 | **Member** | member ID (unguessable), username, display name, photo, bio, home city, account type (public or private), "18 or over" flag, interests, created date, status (active, hidden for deletion, banned) | Yes | Profile fields per [following and friends](../product/following-and-friends.md) §4 |
-| **Sign-in method** | member ID, type (Google, Apple, email, phone; OQ E13), provider ID or email or phone | Yes | The member; founders only for support, logged |
+| **Sign-in method** | member ID, type (phone only in the beta, D0009; Google, Apple and email Later), phone number, optional recovery email | Yes | The member; founders only for support, logged |
 | **Session** | member ID, device, token reference, created, expires | Yes | Nobody (system) |
 | **Abuse signal** | member ID, IP address, device ID, rating time, place ID (FR-POST-17) | Yes | Moderators only through held items; founders for investigations, logged |
 | **Follow** | follower ID, followed ID, created | Yes | Per account type (FF §4) |
@@ -50,8 +50,8 @@ Location from the phone is used to centre the map and fetch nearby places. It is
 | Security logs (sign-ins, admin actions) | Security | Legitimate interests | 12 months |
 | Analytics events | Running the beta and improving NOW | Legitimate interests | 13 months, then aggregates only |
 | Beta participant sheet (names, numbers) | Running the beta | Consent | Deleted on the fixed date (legal item 2) |
-| Backups | Recovery | Legitimate interests | Rolling, 30 days |
-| Sent to Amazon Web Services (map tiles, photos, public place pages; D0008 as changed by Isaac on 2026-10-15) | Showing the map, photos and share pages: the viewer's IP address and the map area or page viewed at CloudFront (access logs off); photos stored in S3 in London; no account data | Legitimate interests | AWS's data processing terms (check, legal item 24) |
+| Backups (encrypted database dumps and photo copies in a separate AWS account) | Recovery | Legitimate interests | Rolling: dumps deleted at 35 days, after a 30-day lock (system architecture AD-20) |
+| Sent to Amazon Web Services (map tiles, photos, public place pages; D0008 as changed by Isaac on 2026-10-15) | Showing the map, photos and share pages: the viewer's IP address and the map area or page viewed at CloudFront (access logs off); photos stored in S3 in London; encrypted database dumps, photo copies and revocation-log rows (IDs only) in a separate backup account; no account data beyond the encrypted dumps | Legitimate interests | AWS's data processing terms (check, legal item 24) |
 | Sent to Cloudflare (Access for the staff console, Turnstile bot check; kept by Isaac on 2026-10-15) | Staff sign-ins to the admin console; for Turnstile, the visitor's IP address and browser signals when requesting a sign-in code; no member content | Legitimate interests | Cloudflare's own policy (check, legal item 24) |
 | Sent to Anthropic (AI search, D0008) | Answering a member's question: the question text and the public posts retrieved for it, with no member identity | Contract | Anthropic's API retention (check, legal item 24) |
 | Sent to Resend (recovery emails, D0008 as changed by D0009) | Sending recovery-email checks to members who add a recovery email (FR-AUTH-19): the email address and the one-time code | Contract | Resend's own policy (check, legal item 24) |

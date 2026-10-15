@@ -289,7 +289,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-SEC-11 | Uploaded images are checked for type and size and re-encoded on the server before anyone sees them. | Must | Beta | Junior | Proposed |
 | NFR-SEC-12 | Sign-in never reveals whether an email or phone number already has an account. | Should | Beta | Junior | Proposed |
 | NFR-SEC-13 | Session tokens are short-lived and stored in the phone's secure storage (Android Keystore, iOS Keychain). | Must | Beta | Junior | Proposed |
-| NFR-SEC-14 | Sign-in codes are protected against code guessing and code-sending abuse: email-code floods in the beta, SMS pumping once phone codes exist (limits per email address or number, device and network; attempt limits). | Must | Beta | Threat model T-12 | Proposed |
+| NFR-SEC-14 | Sign-in codes are protected against code guessing and code-sending abuse: SMS pumping in the beta (D0009), email-code floods once email codes return (limits per number or email address, device and network; attempt limits). | Must | Beta | Threat model T-12 | Proposed |
 | NFR-SEC-15 | AI search filters posts by the asker's permissions before the AI model receives anything, and treats post text as data, never as instructions. | Must | Beta | Threat model T-06, T-07 | Proposed |
 | NFR-SEC-16 | Post, member and photo IDs exposed to the app are unguessable. | Must | Beta | Threat model T-01 | Proposed |
 | NFR-SEC-17 | Moderators see only reported or held items; looking up a member's real identity is limited to the founders and logged. | Must | Beta | Threat model T-21 | Proposed |
