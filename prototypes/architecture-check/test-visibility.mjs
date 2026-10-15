@@ -5,6 +5,10 @@
 // publish, so lists edited or deleted during the wait), unblocking, re-friending after a block, closed
 // places, list deletion, holds and clears; it also checks the place read rule against the model
 // (RV2-19) and the signer's visibility function against RLS.
+// v4 (review pass 3) adds: staff hide and keep of live posts, which must never re-publish (RV3-02); attempts
+// to clear or publish removed and deleted posts (RV3-01); audience changes on live posts, applied now or
+// after the delay (RV3-13); authors banned while a post waits (RV3-17). The model follows the rules in the
+// architecture document (F-07, F-15), not the SQL.
 import { openDb, rng, uuid, q, loadPlaces, asMember, asGuest } from './lib.mjs';
 
 const N_MEMBERS = Number(process.env.N_MEMBERS || 800);
@@ -22,7 +26,7 @@ const follows = new Set();      // "a>b"
 const blocks = new Set();       // "a|b" both orders
 const blockers = new Map();     // "a|b" (sorted) -> blocker
 const lists = new Map();        // listId -> {owner, members:Set}
-const posts = new Map();        // id -> {author, audience, status, place, list, snap: Map(member -> sourceList|null)}
+const posts = new Map();        // id -> {author, audience, status, place, list, snap: Map(member -> sourceList|null), pending}
 const places = new Map();       // id -> {status, addedBy}
 const ids = [];
 const fk = (a, b) => `${a}>${b}`;
@@ -42,9 +46,42 @@ function followEnded(a, b) {
     if (L.owner === b) L.members.delete(a);
   }
   for (const p of posts.values()) {
-    if (p.author === a) p.snap.delete(b);
-    if (p.author === b) p.snap.delete(a);
+    if (p.author === a) { p.snap.delete(b); p.pending?.picks.delete(b); }
+    if (p.author === b) { p.snap.delete(a); p.pending?.picks.delete(a); }
   }
+}
+
+// Audience changes on live or hidden posts (architecture F-07, RV3-13): whoever loses access loses it at once;
+// whoever gains it gains it only when the change applies, from the list or picks as they are then; until then
+// only people in both audiences see the post. Lists and picks hold friends only.
+function modelChange(p, T, L, picks) {
+  p.pending = null;
+  if (T === 'only_me') { p.audience = 'only_me'; p.list = null; p.snap.clear(); return; }
+  if (T === 'list' || T === 'picked') {
+    const src = T === 'list' ? L : null;
+    const target = [...new Set(T === 'list' ? lists.get(L).members : picks)].filter((m) => isFriend(p.author, m));
+    if (p.audience === 'public' || p.audience === 'friends') {   // all friends could see it: a pure narrowing
+      p.snap = new Map(target.map((m) => [m, src])); p.audience = T; p.list = src; return;
+    }
+    if (p.audience === 'list' || p.audience === 'picked') {
+      for (const m of [...p.snap.keys()]) if (!target.includes(m)) p.snap.delete(m); else p.snap.set(m, src);
+    }
+    p.audience = T; p.list = src;
+    const adds = target.filter((m) => !p.snap.has(m));
+    if (adds.length) p.pending = { aud: T, list: src, picks: new Set(T === 'picked' ? adds : []) };
+    return;
+  }
+  if (T === 'friends' && p.audience === 'friends') return;
+  if (T === 'friends' && p.audience === 'public') { p.audience = 'friends'; return; }
+  if (T === 'public' && p.audience === 'public') return;
+  p.pending = { aud: T, list: null, picks: new Set() };   // a widening: current viewers keep it meanwhile
+}
+function modelApply(p) {
+  const w = p.pending; p.pending = null;
+  if (!w || !['live', 'hidden'].includes(p.status)) return;   // removed or deleted meanwhile: dropped
+  if (w.aud === 'public' || w.aud === 'friends') { p.audience = w.aud; p.list = null; p.snap.clear(); }
+  else if (w.aud === 'list') { if (lists.has(w.list)) for (const m of lists.get(w.list).members) if (isFriend(p.author, m)) p.snap.set(m, w.list); }
+  else for (const m of w.picks) if (isFriend(p.author, m)) p.snap.set(m, null);
 }
 
 function expectedVisible(viewer, p) {
@@ -90,7 +127,8 @@ const popular = () => ids[Math.floor(Math.pow(r.next(), 2.2) * ids.length)];
 
 const stats = { follow: 0, unfollow: 0, block: 0, unblock: 0, list: 0, listAdd: 0, listRemove: 0, listDelete: 0,
   post: 0, postAtPending: 0, publish: 0, publishHeld: 0, addPlace: 0, approve: 0, reject: 0, closePlace: 0,
-  privacy: 0, status: 0, hold: 0, remove: 0, del: 0, refriend: 0 };
+  privacy: 0, status: 0, hide: 0, unhide: 0, clearHeld: 0, clearDead: 0, audienceChange: 0, audienceApply: 0,
+  remove: 0, del: 0, refriend: 0 };
 const ended = [];
 
 async function doFollow(a, b) {
@@ -108,10 +146,12 @@ async function doUnfollow(a, b) {
   stats.unfollow++;
 }
 // The one publish step: list snapshot from the list as it is now (friends only); picks keep friends only.
+// A post whose author is no longer active, or whose list was deleted, is held instead (RV3-17, RV2-02).
 async function doPublish(pid) {
   const p = posts.get(pid);
   const res = (await db.query(`select private.publish_or_hold(${q(pid)}) r`)).rows[0].r;
   let expectHeld = false;
+  if (M.get(p.author).status !== 'active') expectHeld = true;
   if (p.audience === 'list' && !lists.has(p.list)) expectHeld = true;
   if (expectHeld) { p.status = 'held'; stats.publishHeld++; }
   else {
@@ -232,7 +272,7 @@ for (let e = 0; e < N_EVENTS; e++) {
       if (!friends.length) continue;
       for (const m of friends) if (r.chance(0.3)) snap.set(m, null);
     }
-    posts.set(pid, { author: a, audience: aud, status: 'scheduled', place, list: listId, snap });
+    posts.set(pid, { author: a, audience: aud, status: 'scheduled', place, list: listId, snap, pending: null });
     await db.exec(`insert into app.posts (id, client_id, author_id, place_id, audience, list_id, verdict, price_bucket, status)
       values (${q(pid)}, ${q(uuid(r))}, ${q(a)}, ${q(place)}, ${q(aud)}, ${q(listId)}, ${q(r.pick(['worth_it','worth_it','mid','no']))},
       ${r.chance(0.6) ? 1 + r.int(4) : 'null'}, 'scheduled');`);
@@ -258,10 +298,47 @@ for (let e = 0; e < N_EVENTS; e++) {
     if (all.length) {
       const [pid, p] = r.pick(all);
       const y = r.next();
-      if (p.status === 'live' && y < 0.4) { p.status = 'held'; await db.exec(`update app.posts set status = 'held' where id = ${q(pid)};`); stats.hold++; }
-      else if (p.status === 'held' && y < 0.7) { await doPublish(pid); }
-      else if (['live', 'held', 'scheduled'].includes(p.status) && y < 0.85) { p.status = 'removed'; await db.exec(`update app.posts set status = 'removed' where id = ${q(pid)};`); stats.remove++; }
+      if (p.status === 'live' && y < 0.4) { p.status = 'hidden'; await db.query(`select private.hide_post(${q(pid)}, 'staff')`); stats.hide++; }
+      // "keep": back exactly as it was, never re-published (RV3-02)
+      else if (p.status === 'hidden' && y < 0.7) { p.status = 'live'; await db.query(`select private.unhide_post(${q(pid)})`); stats.unhide++; }
+      else if (p.status === 'held' && y < 0.7) { await doPublish(pid); stats.clearHeld++; }
+      // clearing or publishing a removed or deleted post changes nothing (RV3-01)
+      else if ((p.status === 'removed' || p.status === 'deleted') && y < 0.7) {
+        await db.query(`select private.clear_hold(${q(pid)}), private.publish_or_hold(${q(pid)})`); stats.clearDead++;
+      }
+      else if (['live', 'hidden', 'held', 'scheduled'].includes(p.status) && y < 0.85) { p.status = 'removed'; await db.exec(`update app.posts set status = 'removed' where id = ${q(pid)};`); stats.remove++; }
       else if (p.status !== 'deleted') { p.status = 'deleted'; await db.exec(`update app.posts set status = 'deleted' where id = ${q(pid)};`); stats.del++; }
+    }
+  } else if (x < 0.875) {
+    // the author changes who sees a live or hidden post, sometimes with "Post now"
+    const mine = [...posts.entries()].filter(([, p]) => p.author === a && (p.status === 'live' || p.status === 'hidden'));
+    if (mine.length) {
+      const [pid, p] = r.pick(mine);
+      const T = r.pick(['public', 'friends', 'list', 'picked', 'only_me']);
+      let L = null, picks = [];
+      if (T === 'list') {
+        const myLists = [...lists.entries()].filter(([, l]) => l.owner === a);
+        if (!myLists.length) continue;
+        L = r.pick(myLists)[0];
+      } else if (T === 'picked') {
+        picks = ids.filter((m) => isFriend(a, m) && r.chance(0.3));
+        if (r.chance(0.3)) picks.push(r.pick(ids));                // a non-friend pick must be ignored
+        if (picks.length && r.chance(0.2)) picks.push(picks[0]);    // and a duplicate
+      }
+      const now = r.chance(0.3);
+      modelChange(p, T, L, picks);
+      if (now) modelApply(p);
+      await db.query(`select private.change_audience(${q(pid)}, ${q(T)}, ${q(L)}, ${picks.length ? `array[${picks.map(q).join(',')}]::uuid[]` : `'{}'::uuid[]`}, ${now})`);
+      stats.audienceChange++;
+    }
+  } else if (x < 0.88) {
+    // the job applies a waiting widening
+    const due = [...posts.entries()].filter(([, p]) => p.pending);
+    if (due.length) {
+      const [pid, p] = r.pick(due);
+      modelApply(p);
+      await db.query(`select private.apply_audience_change(${q(pid)})`);
+      stats.audienceApply++;
     }
   } else if (x < 0.90 && ended.length) {
     const [p1, p2] = ended[r.int(ended.length)];
