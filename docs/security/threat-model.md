@@ -65,6 +65,7 @@ Mobile apps · the API · public share pages · AI search · photo upload · sha
 | T-26 | AI search abused to run up costs | A9 | Daily cap per member; members only (NFR-AI-02, FR-SRCH-02) | Rate-limit tests |
 | T-27 | Under-18s join | — | Date-of-birth gate; under-18 reports (FR-AUTH-07, FR-MOD-07) | Functional tests |
 | T-28 | A member demands freebies for a good rating | A11 | Ban on report and evidence (FR-MOD-04) | Moderation drill |
+| T-30 | A misconfigured AWS bucket or an over-broad role exposes photos or backups, or a stolen AWS login switches off logging (the classic cloud breach) | A7, A8 | Block Public Access that accounts can't turn off; buckets reachable only through CloudFront or named roles; one role per function; organisation policies keep CloudTrail on; root and IAM-change alerts; the backup account outside the Organization; AWS setup as code, reviewed (system architecture section 6.1, EC-122, RV4-02, RV4-03) | IAM Access Analyzer clean; a test that an S3 photo URL without CloudFront is refused |
 | T-29 | Work done under the wrong person's identity on a shared machine | A8 | Own machine or Windows account and Git identity each (risk R-16; [CONTRIBUTING](../../CONTRIBUTING.md)) | Commit history check |
 
 ## 5. Requirements this model added to the SRS (Proposed, 2026-10-14)

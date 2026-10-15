@@ -54,7 +54,7 @@ The beta is a real app (0006), so the stack comes first. It must enforce who see
 | 9 | Share-in | Spike on Android and iOS: app open and closed, shortened or redirected links, unsupported links rejected safely, manual place pick when extraction fails; the server never follows a member's URL (NFR-SEC-05) | Tolu |
 | 10 | AI search | The release gate above, including a test that output off the filter menu is dropped | Tolu |
 | 11 | ~~Resend~~ | Replaced by 0009's conditions | — |
-| 12 | AWS parts (added by Isaac on acceptance, 2026-10-15) | One review pass of the AWS parts of the system architecture (v5: photos, map tiles, guest reads, public pages, backups) before they are built; the earlier three passes covered the Cloudflare version only | Tolu, with Junior |
+| 12 | AWS parts (added by Isaac on acceptance, 2026-10-15) | One review pass of the AWS parts of the system architecture (v5: photos, map tiles, guest reads, public pages, backups) before they are built; the earlier three passes covered the Cloudflare version only. **Done 2026-10-15** (pass 4, by Junior, not independent: 7 findings, all fixed in the text; system architecture Appendix C). The spike checks in condition 4 remain | Tolu, with Junior |
 
 ## Open
 - Minimum Android and iOS versions (NFR-COMP-03), at project setup. Owner: Tolu.

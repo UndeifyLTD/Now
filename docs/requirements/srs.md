@@ -361,7 +361,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 ### 4.11 Legal (NFR-LEG)
 | ID | Requirement | Priority | Release | Source | Status |
 |---|---|---|---|---|---|
-| NFR-LEG-01 | Overture attribution shown in the app; licence re-checked on each data release. | Must | Beta | LG23 | Accepted |
+| NFR-LEG-01 | Overture attribution shown in the app, and "© OpenStreetMap contributors" shown on the map at all times (the base map, D0008); licences re-checked on each data release. | Must | Beta | LG23 | Accepted |
 | NFR-LEG-02 | No creator media downloaded or reposted from TikTok or Instagram. | Must | Beta | D0006, LG26 | Accepted |
 | NFR-LEG-03 | Community rules and terms cover users' posts and photos before the beta. | Must | Beta | LG11, LG17 | Accepted |
 
