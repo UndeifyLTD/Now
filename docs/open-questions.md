@@ -13,7 +13,7 @@ The queue of NOW questions not yet decided, mapped on 2026-10-13 and updated on 
 
 ## 1. Before the beta starts
 
-- **T1. Who does what, and how many hours a week?** Building the beta (Tolu), seeding about 40 places, 20–30 interviews, recruiting, and daily moderation once it runs. Lingora is on hold, which frees time; the DPCO calls (to the 30 Nov gate) and the open ShiftOS findings still run. Owner: Isaac, Tolu. Blocks: the start date.
+- **T1. Who does what, and how many hours a week?** Building the beta (Tolu), seeding about 40 places, 20–30 interviews, recruiting, and daily moderation once it runs. Lingora is on hold, which frees time; the DPCO calls (to the 30 Nov gate) and the open ShiftOS findings still run. **Isaac's answer (2026-10-15):** about 10 hours a day to the end of November, covering recruiting and founding posters, the 20–30 interviews, moderation (Isaac leads, Tolu backs up), his share of seeding, and the DPCO sprint. Junior's proposal: Isaac also takes security work off Tolu's critical path (the access-control test suite, security reviews of each pull request, the threat model). **Waiting for Tolu:** his hours a week and whether he accepts the split. Owner: Isaac, Tolu. Blocks: the start date.
 - **T9. Where does the participant sheet live, and who can open it?** Founders only, two-factor sign-in, a fixed deletion date (legal item 2). Owner: Isaac. Blocks: recruiting.
 - **T11. Do beta testers get anything for taking part?** Paying people distorts posting and referral. Junior recommends a small thank-you only after the beta ends. Owner: Isaac. Blocks: recruiting.
 - **T15. The start date.** Set once Tolu can give a build-ready date. Owner: Isaac.
@@ -36,7 +36,7 @@ The queue of NOW questions not yet decided, mapped on 2026-10-13 and updated on 
 - **E8. Open source.** Parked (0002). Revisit before public release. Owner: Isaac, Tolu.
 - **E9. Share-in from TikTok and Instagram.** Proposed in [0008](decisions/0008-tech-stack.md); decided only after the Android and iOS spike (condition 9). Receiving shares on Android and iOS, TikTok's official lookup only, never fetching the user's link directly (0006). Owner: Tolu.
 - **E10. AI search provider and cost.** Proposed in [0008](decisions/0008-tech-stack.md): Claude Haiku 5.5, public posts only in the beta, off until the NFR-AI-01 test set passes. Billed in dollars per question. Searches only real posts on NOW; never invents a place, hours or a price (0006). Junior proposes AI search needs an account, to control cost and abuse. Owner: Tolu.
-- **E11. App store accounts.** Google Play and Apple developer accounts as an organisation (needs a D-U-N-S number), and private test distribution (Play internal testing, TestFlight). Owner: Isaac. Blocks: the beta.
+- **E11. App store accounts.** Google Play and Apple developer accounts as an organisation (needs a D-U-N-S number), and private test distribution (Play internal testing, TestFlight). **Isaac's direction (2026-10-15):** the beta goes out through Google Play internal testing first; Apple TestFlight only when the yearly Apple fee is affordable; no web build or web-view wrapper for testers (it would lose share-in, app attestation and the low-end phone test). Still open: open the accounts, check current fees (E11 prices in 0008), and start the D-U-N-S application early, with a personal account as the fallback if it drags. Owner: Isaac. Blocks: the beta.
 
 ## 4. Operations
 

@@ -46,7 +46,7 @@ The beta is a real app (0006), so the stack comes first. It must enforce who see
 | 1 | Expo + TypeScript | Week-1 test on a real Tecno or Infinix phone: map, scrolling compressed photos, opening place pages, navigation | Tolu |
 | 2 | Supabase + PostGIS + RLS | Access-control tests call the API directly as other users and fail to read what they shouldn't (NFR-SEC-02) | Tolu |
 | 3 | London region | Lawyer reviews the data flows and transfer basis before real tester data (legal items 12, 24) | Isaac |
-| 4 | MapLibre + OpenFreeMap | Tile-failure test: the app stays usable through the list view | Tolu |
+| 4 | MapLibre + OpenFreeMap | Tile-failure test: the app stays usable through the list view. **Coverage check** (added by Isaac, 2026-10-15): in 3–4 Lagos streets the team knows, compare the base map with Google Maps at zoom 14–18 on the week-1 phone, and log each gap as one of: missing from the data, in the data but hidden by the style, wrong or outdated shape, missing NOW place information, or slow drawing. Style fixes only for "hidden by the style". If building outlines are thin, test Overture's building data (OpenStreetMap plus machine-traced outlines) on the same streets before deciding to build our own map file. OpenStreetMap features never go into the `places` table (share-alike licence). | Tolu |
 | 5 | Self-hosted map backup | Deferred; revisit before a wider launch | Tolu |
 | 6 | Google, Apple, email sign-in; no SMS | Rate limits on email codes (NFR-SEC-06); account recovery without a phone works | Tolu |
 | 7 | Overture data + duplicates | Duplicate-merge checked on the chosen area; attribution shown (NFR-LEG-01) | Tolu |

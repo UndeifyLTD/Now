@@ -6,7 +6,7 @@ The list of every NOW project document: what it is for, who owns it, where it st
 
 ## Change control (decided by Isaac, 2026-10-14)
 - Only **Isaac, Tolu or Junior** (on Isaac's or Tolu's instruction) may change these documents.
-- Every change goes through a pull request approved by Isaac or Tolu. The repo's `.github/CODEOWNERS` names them; GitHub enforces it once branch protection requires code-owner review on `main` (a setting Isaac switches on in GitHub).
+- Document changes are committed straight to `main` by Isaac or Tolu, and the other reviews the history after the fact; code goes through a pull request approved by the other founder (CONTRIBUTING.md section 2, Isaac's change of 2026-10-15, Tolu to agree). `.github/CODEOWNERS` names them; GitHub enforces code review once branch protection requiring it is switched on, the day the first code is pushed.
 - Junior never commits or pushes to this repo unless Isaac or Tolu explicitly says so.
 - Each document carries a status line; a change that alters meaning adds a line to that document's change log.
 
