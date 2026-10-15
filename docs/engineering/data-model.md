@@ -51,8 +51,7 @@ Location from the phone is used to centre the map and fetch nearby places. It is
 | Analytics events | Running the beta and improving NOW | Legitimate interests | 13 months, then aggregates only |
 | Beta participant sheet (names, numbers) | Running the beta | Consent | Deleted on the fixed date (legal item 2) |
 | Backups | Recovery | Legitimate interests | Rolling, 30 days |
-| Sent to OpenFreeMap (map tiles, D0008) | Showing the map: the member's IP address and the map area viewed, sent by the phone with each tile request; no account data | Legitimate interests | OpenFreeMap's own policy (check, legal item 24) |
-| Sent to Cloudflare (public place pages, D0008) | Serving share pages: the viewer's IP address and the page viewed; no account data | Legitimate interests | Cloudflare's own policy (check, legal item 24) |
+| Sent to Amazon Web Services (map tiles, photos, public place pages; D0008 as changed by Isaac on 2026-10-15) | Showing the map, photos and share pages: the viewer's IP address and the map area or page viewed at CloudFront (access logs off); photos stored in S3 in London; no account data | Legitimate interests | AWS's data processing terms (check, legal item 24) |
 | Sent to Anthropic (AI search, D0008) | Answering a member's question: the question text and the public posts retrieved for it, with no member identity | Contract | Anthropic's API retention (check, legal item 24) |
 | Sent to Resend (recovery emails, D0008 as changed by D0009) | Sending recovery-email checks to members who add a recovery email (FR-AUTH-19): the email address and the one-time code | Contract | Resend's own policy (check, legal item 24) |
 | Phone number (verified; D0009) | Signing in and account security; never shown to anyone (FR-AUTH-15) | Contract | Until account deletion, then the 30-day grace period |
