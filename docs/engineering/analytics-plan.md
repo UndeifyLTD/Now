@@ -31,8 +31,10 @@
 | `ai_search_used` | AI search question asked | result_count (no question text) | AI usage |
 | `ai_answer_reported` | Member reports AI search results as wrong | — | AI quality (NFR-AI-01) |
 | `did_you_go_answered` | Answer to the "Did you go?" prompt | answer (yes, no, dismissed) | Activation, Saves |
-| `report_submitted` | Any report | target type, reason category | Moderation load |
+| `report_submitted` | Any report | target type, reason category, post_was_moved (yes/no) | Moderation load |
 | `place_added` / `place_approved` | Member adds a place; team approves it | — | Places |
+| `post_place_changed` | Author moves a post to another place (FR-POST-21, proposed) | outcome (moved, refused after the limit, cancelled); days since posting (0–1, 2–7, over 7); moves of this post so far | Places: whether the 7-day limit fits |
+| `place_problem_reported` | "Something's wrong with this place" (FR-PLC-13, proposed) | reason | Places, Moderation load |
 
 ## 3. Measure definitions for the beta (proposed; lock with T14)
 

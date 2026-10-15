@@ -59,7 +59,7 @@ Tolu's reasoning: sign-up friction only reaches people who have already shown th
 ## Open
 - E3: SMS provider, price per code, fallback channel. Owner: Tolu.
 - E14: recycled phone numbers. Owner: Tolu.
-- E15: which countries are on the allowlist. Owner: Isaac, Tolu.
+- E15: which countries are on the allowlist. **Answered 2026-10-15 by both founders:** +234, the UK, and the US and Canada (matched by country, not the +1 prefix); others added later only when a real tester needs one (open questions E15). Owner: Isaac, Tolu.
 - The delivery-test pass mark. Owner: Isaac, Tolu.
 
 ## Cost and risk
