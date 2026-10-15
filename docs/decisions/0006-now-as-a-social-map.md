@@ -2,7 +2,7 @@
 
 > **Proposed amendment:** decision [0010](0010-post-timer-seeding-and-spend-caps.md) (Tolu, 2026-10-15, waiting for Isaac) would replace rows 6 and 13 (one area first; 1 hour by default): a member-set post timer instead of a fixed hour (no live location), and seeding wherever the founders and founding posters go, with no focus area. Until Isaac accepts, this record stands.
 
-> **Proposed amendment:** decision [0009](0009-phone-sign-in.md) (Tolu, 2026-10-15, waiting for Isaac) would replace row 20 and the sign-up step with phone number and SMS code only in the beta. Guests still browse and open shared links without an account. Until Isaac accepts, this record stands.
+> **Amended by [0009](0009-phone-sign-in.md)** (proposed by Tolu, accepted by Isaac on 2026-10-15): row 20 and step 7 (sign-up) are replaced in the beta by phone number and SMS code only, for +234 numbers and numbers from a founder-set allowlist of countries. Guests still browse and open shared links without an account. Rows 20 and step 7 below are kept as history.
 
 **Status:** Accepted. Proposed by Tolu on 2026-10-13 (late evening, on Isaac's laptop, worked through with Junior); accepted by Isaac on 2026-10-14, including the company priority change. Where it conflicts with 0002, 0003, 0004 or the concierge test plan, this record wins. Detail: [user walkthrough](../product/user-walkthrough.md), [following and friends](../product/following-and-friends.md).
 

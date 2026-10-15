@@ -31,7 +31,7 @@
 ## 3. Signing up
 The app asks the user to sign up the moment they try to save, like, comment, follow, post or use AI search. After signing up, the action they tried completes.
 
-1. **Sign-in method (decided by Tolu, 2026-10-14):** Google, Apple or email (a one-time code, no passwords), phone optional (0006 row 20). **Proposed amendment ([0009](../decisions/0009-phone-sign-in.md), Tolu, 2026-10-15, waiting for Isaac):** in the beta, phone number and SMS code only (+234), asked for only when a guest tries something that needs an account; exploring and opening friends' shared links never need one.
+1. **Sign-in method ([0009](../decisions/0009-phone-sign-in.md), proposed by Tolu, accepted by Isaac on 2026-10-15):** in the beta, phone number and SMS code only, no password. +234 is preset; numbers from a short allowlist of countries the founders pick are also accepted, for Nigerians who use a foreign number. Asked for only when a guest tries something that needs an account; exploring and opening friends' shared links never need one. (Replaces Tolu's 2026-10-14 answer: Google, Apple or email, phone optional, 0006 row 20; those may come later as extra ways in.)
 2. **Date of birth.** Under 18 can't continue (adults only at launch). **(Accepted by Isaac 2026-10-14: ask for the date of birth, keep only "18 or over", don't store the date.)**
 3. **Username** (required, unique; letters, numbers, dot and underscore). **(Accepted by Isaac 2026-10-14: can be changed, at most once every 30 days, so people can't hop names to dodge reports.)**
 4. Optional: **display name** (real name or not), **photo**, **bio**, **home city**.

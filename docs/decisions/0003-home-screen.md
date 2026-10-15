@@ -127,7 +127,7 @@ Top to bottom:
 - Possible replacement later: a positive "Underrated" tag (high worth-it rate, few visits), once there is enough data.
 
 ## Open costs to price before building
-**Update 2026-10-14:** phone is optional (0006 row 20), and decision 0008 (proposed) ships the beta with no SMS. The two points below apply only once phone codes are added.
+**Update 2026-10-14:** phone is optional (0006 row 20), and decision 0008 (proposed) ships the beta with no SMS. The two points below apply only once phone codes are added. **Update 2026-10-15:** they now apply in the beta, because decision 0009 (accepted by Isaac) makes phone and SMS code the beta's sign-in; see 0009's conditions and FR-AUTH-18, FR-AUTH-19.
 - Phone sign-in codes are sent by SMS, which costs money per message in Nigeria. Compare Nigerian SMS providers before choosing.
 - SIM-swap attacks hijack phone-number accounts. Plan account recovery with that in mind.
 

@@ -19,7 +19,7 @@ NOW is a social map of places, starting in Lagos. People post about places they'
 9. `docs/decisions/0001-drop-life-focus-on-now.md`: why NOW and not LIFE.
 10. `docs/decisions/0007-low-cost-seeding.md`: filling the map for little money. Proposed by Isaac, accepted by Tolu on 2026-10-14.
 11. `docs/decisions/0008-tech-stack.md`: the tech stack for the beta. Proposed by Tolu, waiting for Isaac; accepted with conditions once he agrees.
-12. `docs/decisions/0009-phone-sign-in.md`: phone number and SMS code sign-in for the beta; exploring needs no account. Proposed by Tolu, waiting for Isaac; amends 0006 row 20.
+12. `docs/decisions/0009-phone-sign-in.md`: phone number and SMS code sign-in for the beta; exploring needs no account. Proposed by Tolu, accepted by Isaac on 2026-10-15 with foreign numbers from a founder-set allowlist; amends 0006 row 20.
 13. `docs/decisions/0010-post-timer-seeding-and-spend-caps.md`: post timer, seeding without a focus area, spend caps only on SMS and AI, and Tolu's answers to shared questions. Proposed by Tolu, waiting for Isaac.
 14. `docs/research/2026-10-13-concept-research.md`: the full background check.
 15. `docs/research/2026-10-13-tolu-brief-review.md`: Junior's review of Tolu's brief (filed in `docs/research/external/`); its "Kona" screenshots are Corner's.

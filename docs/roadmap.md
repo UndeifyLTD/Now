@@ -174,8 +174,8 @@ The plan, measures and draft pass marks are in the [beta plan](validation/beta-p
 
 ### Stages 10–12. Technical planning, build, testing and security
 
-- 🟡 Stack proposed in [decision 0008](decisions/0008-tech-stack.md) (Tolu, waiting for Isaac): E1, E2, E5, E6, E9, E10; SMS (E3, E4) after the beta; store accounts (E11, Isaac). Owner: Tolu.
-- 🟡 Phone and SMS code sign-in for the beta proposed in [decision 0009](decisions/0009-phone-sign-in.md) (Tolu, waiting for Isaac). If accepted: SMS provider spike and a delivery test on MTN, Airtel, Glo and 9mobile (0009 conditions 1 to 3), and E3, E4 and E14 move into the beta. Owner: Tolu.
+- 🟡 Stack proposed in [decision 0008](decisions/0008-tech-stack.md) (Tolu, waiting for Isaac): E1, E2, E5, E6, E9, E10; store accounts (E11, Isaac). Owner: Tolu.
+- 🟡 Phone and SMS code sign-in for the beta accepted in [decision 0009](decisions/0009-phone-sign-in.md) (Tolu's proposal, accepted by Isaac on 2026-10-15 with foreign numbers from an allowlist). Next: SMS provider spike and a delivery test on MTN, Airtel, Glo, 9mobile and each allowlisted country (0009 conditions 1 to 3); E3 and E4 are in the beta; both founders set the allowlist (E15). Owner: Tolu (E15: Isaac, Tolu).
 - ⬜ Week-1 spike (0008 conditions 1, 4, 9): real Tecno or Infinix phone test (map, photo scrolling, place pages, navigation); tile-failure test with the list view; share-in on Android and iOS. Owner: Tolu.
 - ⛔ Beta build: map, pins, place pages, posts with free text, follow and friends, Saved, "Been here", share link, share-in, AI search, reports and the moderation queue. Blocked until 0008 is accepted.
 - ⛔ The access-control tests in [0002 section 6](decisions/0002-content-trust-rule-and-launch-zone.md) and [following and friends](product/following-and-friends.md), automated before the beta.

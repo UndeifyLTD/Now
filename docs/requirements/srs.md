@@ -50,7 +50,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 - No paid ads; free or cheap services first.
 
 ### 2.4 Assumptions and dependencies
-- The tech stack, map provider and AI provider are proposed in decision 0008 (Tolu, waiting for Isaac; accepted with conditions once Isaac agrees). The sign-in method was decided on 2026-10-14 (OQ E13, 0006 row 20).
+- The tech stack, map provider and AI provider are proposed in decision 0008 (Tolu, waiting for Isaac; accepted with conditions once Isaac agrees). The sign-in method for the beta is phone number and SMS code, +234 plus a founder-set allowlist of countries (decision 0009, accepted by Isaac on 2026-10-15; it amends 0006 row 20).
 - The team seeds about 40 places in one area before the beta (BP).
 - The two founders moderate daily during the beta (OQ O1).
 
@@ -61,23 +61,23 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 |---|---|---|---|---|---|
 | FR-AUTH-01 | Let guests browse the public map, place pages, public posts and public profiles without an account. | Must | Beta | WT §2 | Accepted |
 | FR-AUTH-02 | Ask a guest to sign up when they try to save, like, comment, follow, post or use AI search, then complete that action after sign-up. | Must | Beta | WT §3 | Accepted |
-| FR-AUTH-03 | Offer sign-in by Google, Apple or email one-time code, with phone optional. | Must | Beta | D0006 row 20, OQ E13 | Accepted |
-| FR-AUTH-04 | Offer Sign in with Apple (or an equivalent private option) on iPhone whenever Google sign-in is offered. | Must | Beta | Apple guideline 4.8, OQ E13 | Accepted |
-| FR-AUTH-05 | Use one-time codes for email sign-in and store no passwords. | Should | Beta | OQ E13 | Accepted |
-| FR-AUTH-06 | Let a member link several sign-in methods to one account. | Should | Launch | OQ E13 | Accepted |
+| FR-AUTH-03 | Offer sign-in by Google, Apple or email one-time code, as alternatives to phone sign-in. (Moved to Later by D0009: phone and SMS code only in the beta.) | Must | Later | D0006 row 20, OQ E13, D0009 | Accepted |
+| FR-AUTH-04 | Offer Sign in with Apple (or an equivalent private option) on iPhone whenever Google sign-in is offered. (Applies only once Google sign-in is added, D0009.) | Must | Later | Apple guideline 4.8, OQ E13, D0009 | Accepted |
+| FR-AUTH-05 | Use one-time codes for email sign-in and store no passwords. (Moved to Later by D0009.) | Should | Later | OQ E13, D0009 | Accepted |
+| FR-AUTH-06 | Let a member link several sign-in methods to one account. (Moved to Later by D0009.) | Should | Later | OQ E13, D0009 | Accepted |
 | FR-AUTH-07 | Ask for date of birth at sign-up, stop anyone under 18, and keep only "18 or over" (not the date). | Must | Beta | D0006, WT §3 | Accepted |
 | FR-AUTH-08 | Let a member log out of all devices. | Should | Beta | WT §5 | Accepted |
 | FR-AUTH-09 | Provide account recovery that survives a SIM swap. | Must | Beta | OQ E4 | Open |
 | FR-AUTH-10 | Require members to accept the community rules at sign-up. | Must | Beta | D0006 | Accepted |
-| FR-AUTH-11 | Provide account recovery that does not depend on a phone number (FR-AUTH-09 covers members who add one). | Must | Beta | D0008 condition 6, OQ E13 | Proposed |
+| FR-AUTH-11 | Provide account recovery that does not depend on a phone number (FR-AUTH-09 covers members who add one). | Must | Beta | D0008 condition 6, OQ E13 | Dropped: replaced by FR-AUTH-19 (D0009) |
 | FR-AUTH-12 | Show one welcome screen on first open, no slideshow: "See where people actually go: their photos, what they spent, and whether it was worth it." with Explore (straight to the map as a guest) and Sign up / Log in. | Must | Beta | WT §2, OQ P13 | Accepted |
-| FR-AUTH-13 | In the beta, sign up and log in with a phone number and a one-time SMS code only: no password and no Google, Apple or email sign-in. The phone step appears only when a guest tries an action that needs an account (FR-AUTH-02); browsing and opening shared links never need one (FR-AUTH-01). | Must | Beta | D0009 | Proposed |
-| FR-AUTH-14 | Accept only Nigerian (+234) phone numbers in the beta, with +234 preset; other countries after the beta. | Must | Beta | D0009 | Proposed |
-| FR-AUTH-15 | Never show a member's phone number to other members, guests or venues; disclose it only under NFR-PRIV-04. | Must | Beta | D0009 | Proposed |
-| FR-AUTH-16 | Sign-up order: a short explanation, "Continue with phone", phone number, SMS code, confirm 18 or over (FR-AUTH-07), accept the community rules (FR-AUTH-10), username and display name (photo and bio optional), then complete the original action. | Must | Beta | D0009 | Proposed |
-| FR-AUTH-17 | When a code doesn't arrive: allow a resend after a cooldown, then offer a fallback channel (WhatsApp or voice code, OQ E3), with a clear message; the person can keep browsing as a guest. | Must | Beta | D0009 | Proposed |
-| FR-AUTH-18 | Tell the member about every sign-in from a new device, and ask for a fresh code before changing the phone number or deleting the account. | Must | Beta | D0009, OQ E4 | Proposed |
-| FR-AUTH-19 | Let a member who loses or changes their number recover the account through an optional verified recovery email or a founder-run, logged support check; never give an account to a number's new holder on the code alone (OQ E14). | Must | Beta | D0009, OQ E4, OQ E14 | Proposed |
+| FR-AUTH-13 | In the beta, sign up and log in with a phone number and a one-time SMS code only: no password and no Google, Apple or email sign-in. The phone step appears only when a guest tries an action that needs an account (FR-AUTH-02); browsing and opening shared links never need one (FR-AUTH-01). | Must | Beta | D0009 | Accepted |
+| FR-AUTH-14 | In the beta, accept Nigerian (+234) phone numbers, with +234 preset, and numbers from a founder-set allowlist of countries kept in server settings (OQ E15); refuse other countries with a clear message, and let the person keep browsing as a guest. | Must | Beta | D0009 (Isaac's change) | Accepted |
+| FR-AUTH-15 | Never show a member's phone number to other members, guests or venues; disclose it only under NFR-PRIV-04. | Must | Beta | D0009 | Accepted |
+| FR-AUTH-16 | Sign-up order: a short explanation, "Continue with phone", phone number, SMS code, confirm 18 or over (FR-AUTH-07), accept the community rules (FR-AUTH-10), username and display name (photo and bio optional), then complete the original action. | Must | Beta | D0009 | Accepted |
+| FR-AUTH-17 | When a code doesn't arrive: allow a resend after a cooldown, then offer a fallback channel (WhatsApp or voice code, OQ E3), with a clear message; the person can keep browsing as a guest. | Must | Beta | D0009 | Accepted |
+| FR-AUTH-18 | Tell the member about every sign-in from a new device, and ask for a fresh code before changing the phone number or deleting the account. | Must | Beta | D0009, OQ E4 | Accepted |
+| FR-AUTH-19 | Let a member who loses or changes their number recover the account through an optional verified recovery email or a founder-run, logged support check; never give an account to a number's new holder on the code alone (OQ E14). | Must | Beta | D0009, OQ E4, OQ E14 | Accepted |
 
 ### 3.2 Profiles (FR-PROF)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -271,7 +271,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-REL-04 | Errors, crashes and downtime are monitored, with an alert to the founders. | Must | Beta | Junior | Proposed |
 | NFR-REL-05 | Saved places and recently viewed places stay readable offline. | Could | Launch | Junior | Proposed |
 | NFR-REL-06 | When map tiles fail to load, discovery still works through the list view and search; places and coordinates never depend on the map provider. | Must | Beta | D0008 | Proposed |
-| NFR-REL-07 | Before the beta, SMS sign-in codes are tested on MTN, Airtel, Glo and 9mobile, including DND numbers; results are recorded and meet the pass mark the founders set. | Must | Beta | D0009 | Proposed |
+| NFR-REL-07 | Before the beta, SMS sign-in codes are tested on MTN, Airtel, Glo and 9mobile, including DND numbers, and on at least one number from each allowlisted country; results are recorded and meet the pass mark the founders set. | Must | Beta | D0009 | Accepted |
 
 ### 4.3 Security (NFR-SEC)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -296,8 +296,8 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-SEC-18 | Push notifications carry minimal content; the app fetches details only after a permission check. | Must | Beta | Threat model T-23 | Proposed |
 | NFR-SEC-19 | Limits against bulk copying: rate limits, no bulk endpoints, capped page sizes. | Should | Beta | Threat model T-20 | Proposed |
 | NFR-SEC-20 | Staging and production are separate Supabase projects; production credentials never appear in test or development configuration; access-control tests are written with each database permission rule. | Must | Beta | D0008 | Proposed |
-| NFR-SEC-21 | SMS sign-in codes: +234 numbers only in the beta; limits per number, device, network and IP; a resend cooldown; attempt limits and short code expiry; a monthly SMS spending cap with an alert (NFR-COST-02). Starting point from Tolu: at most 5 codes per number in 2 minutes and a 60-second resend cooldown; exact values are set in the technical design. | Must | Beta | D0009, D0010, threat model T-12 | Proposed |
-| NFR-SEC-22 | Automated tests cover guest access (public data only), every action that needs an account, ownership of a member's own data, and account enumeration at sign-in. | Must | Beta | D0009 | Proposed |
+| NFR-SEC-21 | SMS sign-in codes: +234 and allowlisted countries only in the beta (FR-AUTH-14); limits per number, device, network and IP; tighter limits and a separate small monthly cap for foreign numbers, which pauses only foreign codes when reached; a resend cooldown; attempt limits and short code expiry; a monthly SMS spending cap with an alert (NFR-COST-02). Starting point from Tolu: at most 5 codes per number in 2 minutes and a 60-second resend cooldown; exact values are set in the technical design. | Must | Beta | D0009, D0010, threat model T-12 | Accepted |
+| NFR-SEC-22 | Automated tests cover guest access (public data only), every action that needs an account, ownership of a member's own data, account enumeration at sign-in, and refusal of numbers from countries not on the allowlist. | Must | Beta | D0009 | Accepted |
 
 ### 4.4 Privacy (NFR-PRIV)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -379,12 +379,13 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 
 ## 6. Open items affecting requirements
 - **Retention of abuse-detection signals** (NFR-PRIV-09): both founders set it in the data map before the beta.
-- **Phone sign-in** (FR-AUTH-13 to 19, NFR-SEC-21, NFR-SEC-22, NFR-REL-07): proposed in decision 0009, waiting for Isaac. If accepted, FR-AUTH-03, 05 and 06 move to Later as alternative sign-in methods, FR-AUTH-04 applies only if Google sign-in is added, and FR-AUTH-11 is replaced by FR-AUTH-19.
+- **Phone sign-in country allowlist** (FR-AUTH-14, NFR-SEC-21): both founders set it before the beta (OQ E15, D0009 condition 7).
 - **SIM-swap-proof recovery** (FR-AUTH-09): OQ E4.
 - **Minimum OS versions** (NFR-COMP-03): at project setup, D0008.
 - **Proposed targets** in section 4: Tolu confirms or changes them once the stack is chosen.
 
 ## 7. Change log
+- 2026-10-15, Junior for Isaac: decision 0009 accepted with Isaac's change (foreign numbers from a founder-set allowlist, not +234 only). FR-AUTH-13 to 19, NFR-REL-07, NFR-SEC-21 and NFR-SEC-22 Accepted; FR-AUTH-14, NFR-REL-07, NFR-SEC-21 and NFR-SEC-22 reworded for the allowlist; FR-AUTH-03 to 06 moved to Later; FR-AUTH-11 Dropped (replaced by FR-AUTH-19). Counts unchanged: 128 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Tolu: E7 answered (FR-MOD-09 added, Accepted with Isaac's AD-18); E12 answered (FR-MAP-04 reworded with the ranking formula); decision 0010 proposed: FR-POST-19 (post timer) added, NFR-COST-02 and NFR-PRIV-09 reworded, NFR-SEC-21 gets Tolu's starting limit. Now 128 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Tolu: decision 0009 (phone and SMS code sign-in for the beta, proposed; amends 0006 row 20): added FR-AUTH-13 to 19, NFR-REL-07, NFR-SEC-21, NFR-SEC-22, all Proposed. Accepted FR-AUTH-03 to 06 and 11 are unchanged until Isaac decides. Now 126 functional and 67 non-functional requirements.
 - 2026-10-14, Tolu (EC-78): FR-POST-13 joins FR-POST-17 in flag mode during the private beta; flagged ratings stay in totals, and hold mode starts before public launch. Requirement counts unchanged: 119 functional and 64 non-functional.
