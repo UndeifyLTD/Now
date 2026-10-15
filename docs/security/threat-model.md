@@ -68,7 +68,7 @@ Mobile apps · the API · public share pages · AI search · photo upload · sha
 | T-29 | Work done under the wrong person's identity on a shared machine | A8 | Own machine or Windows account and Git identity each (risk R-16; [CONTRIBUTING](../../CONTRIBUTING.md)) | Commit history check |
 
 ## 5. Requirements this model added to the SRS (Proposed, 2026-10-14)
-NFR-SEC-14 (code-sending abuse and code guessing), NFR-SEC-15 (AI filtered by permission first; post text is data), NFR-SEC-16 (unguessable IDs), NFR-SEC-17 (moderator least privilege; identity lookup logged), NFR-SEC-18 (minimal push content), NFR-SEC-19 (anti-scraping limits).
+NFR-SEC-14 (code-sending abuse and code guessing), NFR-SEC-15 (the AI receives the question only; the search runs under the asker's permissions), NFR-SEC-16 (unguessable IDs), NFR-SEC-17 (moderator least privilege; identity lookup logged), NFR-SEC-18 (minimal push content), NFR-SEC-19 (anti-scraping limits).
 
 ## 6. When to update
 After the technical design (to add the real components and data flows), before the beta security review, and whenever a feature adds a new entry point (for example chat, live location or venue accounts).

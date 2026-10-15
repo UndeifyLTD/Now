@@ -38,10 +38,10 @@ The list of every NOW project document: what it is for, who owns it, where it st
 
 | Document | Why it waits | Trigger: remind when… | Who |
 |---|---|---|---|
-| **Technical design** (system diagram, components, environments, stack decision records) | Drafted early at Isaac's request: [system architecture](engineering/system-architecture.md), Draft v6, not decided | Tolu chooses the tech stack (open question E1; decision 0008 still proposed) | Tolu writes; Junior drafts on request |
-| **Privacy notice and terms of service** | Depend on the chosen hosting, vendors and data actually collected, and need the lawyer | Hosting and main vendors are chosen, and before the beta build goes to testers (tester version), then before public launch (full version) | Junior drafts, lawyer reviews (legal items 16, 17) |
+| **Technical design** (system diagram, components, environments, stack decision records) | Drafted early at Isaac's request: [system architecture](engineering/system-architecture.md), Draft v6, not decided | Tolu chooses the tech stack (**arrived 2026-10-15:** decision 0008 accepted; the system architecture is the draft to accept next) | Tolu writes; Junior drafts on request |
+| **Privacy notice and terms of service** | Depend on the chosen hosting, vendors and data actually collected, and need the lawyer | Hosting and main vendors are chosen (**arrived 2026-10-15:** 0008 accepted), and before the beta build goes to testers (tester version), then before public launch (full version) | Junior drafts, lawyer reviews (legal items 16, 17) |
 | **Data protection impact assessment (DPIA)** | Needs the final data map, hosting and vendors | Same as above; must be finished before public launch | Junior drafts, lawyer reviews (legal item 7) |
 | **App store submission checklist** | Apple and Google rules change; best written against the current rules | About 2 weeks before the first test build goes to TestFlight or Play internal testing | Tolu, with Junior |
 | **Beta cut line (release plan)** | Proposed by Junior (risk R-30); not requested yet | Tolu has a build estimate after choosing the stack | Isaac, Tolu |
-| **Monthly cost model** | Needs prices for the chosen map, sign-in, AI and hosting services | The stack and providers are chosen | Tolu |
+| **Monthly cost model** | Needs prices for the chosen map, sign-in, AI and hosting services | The stack and providers are chosen (**arrived 2026-10-15** for the stack; the SMS provider waits for 0009's spike) | Tolu |
 | **Device and account policy** (own machine or Windows account, own Git identity, multi-factor sign-in) | Proposed by Junior (risk R-16); not requested yet | Next time a founder works on another's machine, or before the build starts | Isaac |

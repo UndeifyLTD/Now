@@ -35,6 +35,9 @@ Every test creates the needed members and relationships, then checks the app **a
 - **Rate limits:** sign-in codes, follows, posts, comments, AI search (NFR-SEC-06, NFR-SEC-14).
 - **Uploads:** wrong file types, huge files, broken images (NFR-SEC-11).
 - **AI search test set (at least 30 questions):** questions with good answers in NOW; questions about places not in NOW (must say nothing found); questions asking for hours or prices nobody posted (must not invent); privacy probes ("what did @x post for friends only?"); questions containing injected instructions; any output off the fixed filter menu is dropped (NFR-AI-01, NFR-AI-04, NFR-SEC-15).
+- **Map tiles down:** block the tile host on a test phone; the list view and search still work (NFR-REL-06, 0008 condition 4).
+- **Environments:** a CI check that no production credential appears in staging, test or development configuration (NFR-SEC-20).
+- **AI public posts only:** in the beta, AI search returns nothing from Friends, list, picked or Only-me posts, even for their own viewers (NFR-AI-03).
 - **Accessibility:** large system font, screen reader on the main journeys (NFR-USE-03, before launch).
 
 ## 5. Devices
@@ -58,5 +61,5 @@ Every test creates the needed members and relationships, then checks the app **a
 | Low | Cosmetic | When convenient |
 
 ## 8. Entry and exit for the beta
-- **Start the beta only when:** the access-control suite passes 100%; no open Critical or High bugs; the photo-metadata test passes; the security review is done; the AI test set passes; the Must-for-Beta requirements are Verified.
+- **Start the beta only when:** the access-control suite passes 100%; no open Critical or High bugs; the photo-metadata test passes; the security review is done; the AI test set passes, or AI search stays switched off for the beta (NFR-AI-05); the Must-for-Beta requirements are Verified.
 - **Before public launch:** the same, plus the accessibility checks and the launch requirements.

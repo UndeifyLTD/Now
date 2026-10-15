@@ -72,7 +72,7 @@ What to do, in order, when something goes wrong. **Contain first, then investiga
 Follow section 6 of the [moderation playbook](moderation-playbook.md).
 
 **A cost spike (SMS pumping, AI abuse)**
-1. Cap or pause the service.
+1. SMS or AI search: the cap pauses it; pause it by hand if needed. AWS or Supabase (for example a scraper): tighten the `edge` brake and the firewall, because these are never stopped automatically (0010).
 2. Block the source.
 3. Check the provider's fraud tools.
 4. Review the rate limits.
@@ -84,6 +84,7 @@ Follow section 6 of the [moderation playbook](moderation-playbook.md).
 **Outage**
 1. Post a short status message where testers will see it.
 2. Restore from backup if needed.
+3. Map tiles down: the list view keeps working (NFR-REL-06); check S3 and CloudFront.
 3. Record the cause.
 
 ## 6. After the incident (within 7 days)

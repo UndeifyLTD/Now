@@ -29,7 +29,7 @@
 | `share_in_received` | Share from TikTok or Instagram arrives | source (TikTok, Instagram) | Share-in usage |
 | `share_in_resolved` | The member finishes "Which place is this?" | outcome (suggestion picked, searched, place added, abandoned) | Share-in usage |
 | `ai_search_used` | AI search question asked | result_count (no question text) | AI usage |
-| `ai_answer_reported` | Member reports an AI answer as wrong | — | AI quality (NFR-AI-01) |
+| `ai_answer_reported` | Member reports AI search results as wrong | — | AI quality (NFR-AI-01) |
 | `did_you_go_answered` | Answer to the "Did you go?" prompt | answer (yes, no, dismissed) | Activation, Saves |
 | `report_submitted` | Any report | target type, reason category | Moderation load |
 | `place_added` / `place_approved` | Member adds a place; team approves it | — | Places |

@@ -50,7 +50,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 - No paid ads; free or cheap services first.
 
 ### 2.4 Assumptions and dependencies
-- The tech stack, map provider and AI provider are proposed in decision 0008 (Tolu, waiting for Isaac; accepted with conditions once Isaac agrees). The sign-in method for the beta is phone number and SMS code, +234 plus a founder-set allowlist of countries (decision 0009, accepted by Isaac on 2026-10-15; it amends 0006 row 20).
+- The tech stack, map provider and AI provider are set by decision 0008 (proposed by Tolu, accepted with conditions by Isaac on 2026-10-15, with AWS hosting and AI search as a filter picker). The sign-in method for the beta is phone number and SMS code, +234 plus a founder-set allowlist of countries (decision 0009, accepted by Isaac on 2026-10-15; it amends 0006 row 20).
 - The team seeds about 40 places in one area before the beta (BP).
 - The two founders moderate daily during the beta (OQ O1).
 
@@ -202,7 +202,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | ID | The app/system shall… | Priority | Release | Source | Status |
 |---|---|---|---|---|---|
 | FR-SRCH-01 | Search places, areas and usernames, for guests and members. | Must | Beta | WT §2 | Accepted |
-| FR-SRCH-02 | Offer plain-English AI search to members only, answering only from real NOW posts the asking member is allowed to see, and saying so when nothing matches. | Must | Beta | D0006 row 12, OQ E10, FF §3 | Accepted |
+| FR-SRCH-02 | Offer plain-English AI search to members only, answering only from real NOW posts the asking member is allowed to see, and saying so when nothing matches. | Must | Beta | D0006 row 12, D0008, FF §3 | Accepted |
 
 ### 3.12 Notifications (FR-NOT)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -252,7 +252,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 
 ## 4. Non-functional requirements
 
-Targets marked **Proposed** are Junior's starting numbers, to be confirmed by Tolu once the stack is chosen.
+Targets marked **Proposed** are Junior's starting numbers, to be confirmed by Tolu now the stack is chosen (decision 0008, accepted 2026-10-15).
 
 ### 4.1 Performance and data use (NFR-PERF)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -272,7 +272,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-REL-03 | Monthly availability of 99.5% or better after public launch (best effort during the beta). | Should | Launch | Junior | Proposed |
 | NFR-REL-04 | Errors, crashes and downtime are monitored, with an alert to the founders. | Must | Beta | Junior | Proposed |
 | NFR-REL-05 | Saved places and recently viewed places stay readable offline. | Could | Launch | Junior | Proposed |
-| NFR-REL-06 | When map tiles fail to load, discovery still works through the list view and search; places and coordinates never depend on the map provider. | Must | Beta | D0008 | Proposed |
+| NFR-REL-06 | When map tiles fail to load, discovery still works through the list view and search; places and coordinates never depend on the map provider. | Must | Beta | D0008 | Accepted |
 | NFR-REL-07 | Before the beta, SMS sign-in codes are tested on MTN, Airtel, Glo and 9mobile, including DND numbers, and on at least one number from each allowlisted country; results are recorded and meet the pass mark the founders set. | Must | Beta | D0009 | Accepted |
 
 ### 4.3 Security (NFR-SEC)
@@ -292,12 +292,12 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-SEC-12 | Sign-in never reveals whether an email or phone number already has an account. | Should | Beta | Junior | Proposed |
 | NFR-SEC-13 | Session tokens are short-lived and stored in the phone's secure storage (Android Keystore, iOS Keychain). | Must | Beta | Junior | Proposed |
 | NFR-SEC-14 | Sign-in codes are protected against code guessing and code-sending abuse: SMS pumping in the beta (D0009), email-code floods once email codes return (limits per number or email address, device and network; attempt limits). | Must | Beta | Threat model T-12 | Proposed |
-| NFR-SEC-15 | AI search sends the AI model the question only, never post text; the search itself runs in the database under the asker's permissions, and the question is treated as data, never as instructions. (Isaac's change to D0008, 2026-10-15.) | Must | Beta | Threat model T-06, T-07 | Proposed |
+| NFR-SEC-15 | AI search sends the AI model the question only, never post text; the search itself runs in the database under the asker's permissions, and the question is treated as data, never as instructions. (Isaac's change to D0008, 2026-10-15.) | Must | Beta | Threat model T-06, T-07; D0008 | Accepted by Isaac; Tolu to agree (AD-08) |
 | NFR-SEC-16 | Post, member and photo IDs exposed to the app are unguessable. | Must | Beta | Threat model T-01 | Proposed |
 | NFR-SEC-17 | Moderators see only reported or held items; looking up a member's real identity is limited to the founders and logged. | Must | Beta | Threat model T-21 | Proposed |
 | NFR-SEC-18 | Push notifications carry minimal content; the app fetches details only after a permission check. | Must | Beta | Threat model T-23 | Proposed |
 | NFR-SEC-19 | Limits against bulk copying: rate limits, no bulk endpoints, capped page sizes. | Should | Beta | Threat model T-20 | Proposed |
-| NFR-SEC-20 | Staging and production are separate Supabase projects; production credentials never appear in test or development configuration; access-control tests are written with each database permission rule. | Must | Beta | D0008 | Proposed |
+| NFR-SEC-20 | Staging and production are separate Supabase projects; production credentials never appear in test or development configuration; access-control tests are written with each database permission rule. | Must | Beta | D0008 | Accepted |
 | NFR-SEC-21 | SMS sign-in codes: +234 and allowlisted countries only in the beta (FR-AUTH-14); limits per number, device, network and IP; tighter limits and a separate small monthly cap for foreign numbers, which pauses only foreign codes when reached; a resend cooldown; attempt limits and short code expiry; a monthly SMS spending cap with an alert (NFR-COST-02). Starting point from Tolu: at most 5 codes per number in 2 minutes and a 60-second resend cooldown; exact values are set in the technical design. | Must | Beta | D0009, D0010, threat model T-12 | Accepted |
 | NFR-SEC-22 | Automated tests cover guest access (public data only), every action that needs an account, ownership of a member's own data, account enumeration at sign-in, and refusal of numbers from countries not on the allowlist. | Must | Beta | D0009 | Accepted |
 
@@ -333,7 +333,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 |---|---|---|---|---|---|
 | NFR-COMP-01 | Runs on Android and iOS from the beta. | Must | Beta | D0006 row 11 | Accepted |
 | NFR-COMP-02 | Runs well on low-end Android phones with 3–4 GB RAM. | Must | Beta | Research | Accepted |
-| NFR-COMP-03 | Minimum Android and iOS versions are set at project setup from the chosen Expo SDK and MapLibre (MapLibre React Native needs Android 6.0 or later; the Expo SDK default may be higher). | Must | Beta | OQ E1, D0008 | Open |
+| NFR-COMP-03 | Minimum Android and iOS versions are set at project setup from the chosen Expo SDK and MapLibre (MapLibre React Native needs Android 6.0 or later; the Expo SDK default may be higher). | Must | Beta | D0008 (Open list) | Open |
 | NFR-COMP-04 | Meets Apple and Google rules for user-generated content, account deletion and sign-in options. | Must | Launch | LG22, LG25 | Accepted |
 
 ### 4.8 AI search (NFR-AI)
@@ -341,9 +341,9 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 |---|---|---|---|---|---|
 | NFR-AI-01 | AI answers come only from NOW posts and never invent a place, opening hours or a price; a test set of questions passes before the beta. | Must | Beta | D0006 | Accepted |
 | NFR-AI-02 | AI search is capped per member per day to control cost. | Should | Beta | Junior | Proposed |
-| NFR-AI-03 | In the beta, AI search uses public posts only. (Narrows FR-SRCH-02 for the beta; FR-SRCH-02 is unchanged.) | Must | Beta | D0008 | Proposed |
-| NFR-AI-04 | The AI model returns filters from a fixed menu only; the server rejects anything else and shows only database facts (names, prices, links), never the model's text. (Isaac's change to D0008, 2026-10-15; replaces "returns place and post IDs".) | Must | Beta | D0008 | Proposed |
-| NFR-AI-05 | AI search stays switched off until the NFR-AI-01 test set passes; if it fails, the beta launches without AI search, and the test set is never weakened to meet a date. | Must | Beta | D0008 | Proposed |
+| NFR-AI-03 | In the beta, AI search uses public posts only. (Narrows FR-SRCH-02 for the beta; FR-SRCH-02 is unchanged.) | Must | Beta | D0008 | Accepted |
+| NFR-AI-04 | The AI model returns filters from a fixed menu only; the server rejects anything else and shows only database facts (names, prices, links), never the model's text. (Isaac's change to D0008, 2026-10-15; replaces "returns place and post IDs".) | Must | Beta | D0008 | Accepted by Isaac; Tolu to agree (AD-08) |
+| NFR-AI-05 | AI search stays switched off until the NFR-AI-01 test set passes; if it fails, the beta launches without AI search, and the test set is never weakened to meet a date. | Must | Beta | D0008 | Accepted |
 
 ### 4.9 Cost (NFR-COST)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -384,9 +384,10 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 - **Phone sign-in country allowlist** (FR-AUTH-14, NFR-SEC-21): both founders set it before the beta (OQ E15, D0009 condition 7).
 - **SIM-swap-proof recovery** (FR-AUTH-09): OQ E4.
 - **Minimum OS versions** (NFR-COMP-03): at project setup, D0008.
-- **Proposed targets** in section 4: Tolu confirms or changes them once the stack is chosen.
+- **Proposed targets** in section 4: Tolu confirms or changes them now the stack is chosen (0008, 2026-10-15).
 
 ## 7. Change log
+- 2026-10-15, Junior for Isaac: decision 0008 accepted with conditions by Isaac. NFR-REL-06, NFR-SEC-20, NFR-AI-03 and 05 Accepted; NFR-AI-04 and NFR-SEC-15 accepted by Isaac, with Tolu still to agree to the filter picker (AD-08); NFR-SEC-15 now also sourced from D0008. Counts unchanged: 130 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Isaac: AI search design changed to the filter picker (system architecture AD-08; Isaac's change to 0008, Tolu to agree). NFR-AI-04 and NFR-SEC-15 reworded; still Proposed until 0008 is accepted. Counts unchanged: 130 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Tolu: NFR-PRIV-02 gains a proposed amendment from decision 0011 point 6 (three allowed uses of location; a place's pin is place data, not the member's location). Counts unchanged: 130 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Tolu: decision 0011 (proposed): added FR-PLC-11 (same-place prompt) and FR-POST-20 (photo-location check on the phone); FR-PLC-01 and FR-PLC-07 gain proposed notes (all-Lagos import; fixed spots only in the beta). Now 130 functional and 67 non-functional requirements.

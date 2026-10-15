@@ -1,6 +1,6 @@
 # NOW data model and data map
 
-**Owner:** Tolu. **Status:** Draft v1 by Junior, 2026-10-14. Logical model only: tables, field names and storage come with the technical design once the stack is chosen. Lawful bases and retention periods are **proposals for the lawyer** (legal items 10, 12, 19). **Change control:** Isaac, Tolu or Junior only, via an approved pull request ([document register](../document-register.md)). Rule: any change that touches personal data updates this document in the same pull request (NFR-PRIV-01).
+**Owner:** Tolu. **Status:** Draft v1 by Junior, 2026-10-14. Logical model only: tables, field names and storage come with the technical design (stack chosen: D0008, 2026-10-15). Lawful bases and retention periods are **proposals for the lawyer** (legal items 10, 12, 19). **Change control:** Isaac, Tolu or Junior only, via an approved pull request ([document register](../document-register.md)). Rule: any change that touches personal data updates this document in the same pull request (NFR-PRIV-01).
 
 ## 1. Entities (logical)
 
@@ -67,7 +67,7 @@ Location from the phone is used to centre the map and fetch nearby places. It is
 | Sent to the SMS provider (D0009, provider to choose; a second route for allowlisted foreign numbers if the first can't deliver there) | Sending sign-in codes: the phone number and the one-time code | Contract | The provider's own policy (check, legal item 24) |
 
 ## 3. Open points
-- Where the data is hosted, and the transfer basis if outside Nigeria (legal item 12, OQ E1). Proposed: Supabase London (D0008), provisional.
+- Where the data is hosted, and the transfer basis if outside Nigeria (legal item 12, D0008). Supabase London and AWS London (D0008, accepted 2026-10-15), provisional until legal item 12.
 - Which vendors process it (sign-in, maps, AI, analytics, storage) and their data agreements (legal item 24).
 - Whether members' quick verdicts without a post (from "Did you go?") need their own record or live inside Post.
 - The retention periods above, confirmed by the lawyer.

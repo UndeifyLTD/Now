@@ -1,6 +1,6 @@
 # 0009: Phone number and SMS code sign-in for the beta
 
-**Status:** Accepted with conditions. Proposed by Tolu on 2026-10-15, with Junior; accepted by Isaac on 2026-10-15 with one change: foreign numbers from a short allowlist of countries are accepted alongside +234, not +234 only (see "Isaac's change"). Each condition below must be met before phone sign-in ships to testers. **It amends an accepted decision:** 0006 row 20 (E13, decided 2026-10-14: Google, Apple or email, phone optional). It also changes 0008 (still proposed), which said no SMS in the beta.
+**Status:** Accepted with conditions. Proposed by Tolu on 2026-10-15, with Junior; accepted by Isaac on 2026-10-15 with one change: foreign numbers from a short allowlist of countries are accepted alongside +234, not +234 only (see "Isaac's change"). Each condition below must be met before phone sign-in ships to testers. **It amends an accepted decision:** 0006 row 20 (E13, decided 2026-10-14: Google, Apple or email, phone optional). It also changed 0008, which said no SMS in the beta; folded into 0008 when Isaac accepted it on 2026-10-15.
 
 ## Decision
 In the beta, a member signs up and logs in with a phone number and a one-time code sent by SMS, and nothing else: no password, and no Google, Apple or email sign-in. The number is Nigerian (+234, preset) or from a country on the founders' allowlist. **Exploring needs no account at all:** guests browse the map, places, public posts and public profiles, search, and open links friends send them (FR-AUTH-01). The app asks for a phone number only when someone tries an action that needs an account, such as saving, liking, commenting, following, posting or AI search, and then completes that action for them (FR-AUTH-02).
@@ -51,7 +51,7 @@ Tolu's reasoning: sign-up friction only reaches people who have already shown th
 
 ## What changes
 - 0006 row 20 and step 7 (sign-up): phone and SMS code only in the beta, +234 plus allowlisted countries.
-- 0008: an SMS provider replaces "no SMS in the beta"; Resend is needed only for optional recovery emails; conditions 6 and 11 are replaced by the conditions above. Folded into 0008 when Isaac decides it.
+- 0008: an SMS provider replaces "no SMS in the beta"; Resend is needed only for optional recovery emails; conditions 6 and 11 are replaced by the conditions above. Folded into 0008 when Isaac accepted it on 2026-10-15.
 - SRS: FR-AUTH-03, 05 and 06 move to Later as alternative sign-in methods; FR-AUTH-04 applies only if Google sign-in is added; FR-AUTH-11 is dropped, replaced by FR-AUTH-19; FR-AUTH-14 reworded for the allowlist; FR-AUTH-13 to 19, NFR-SEC-21, NFR-SEC-22 and NFR-REL-07 are Accepted.
 - Open questions E3 and E4 move into the beta; E15 (the allowlist) added.
 - The system architecture draft (`docs/engineering/system-architecture.md`, Isaac's review passes) is updated to phone sign-in.

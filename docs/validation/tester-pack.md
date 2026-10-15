@@ -1,6 +1,6 @@
 # NOW beta tester pack
 
-**Owner:** Isaac. **Status:** Draft v1 by Junior, 2026-10-14. The participant notice is a **draft for the lawyer** with [placeholders] that depend on the stack, hosting and open questions T9 and T11. Install instructions wait for the test builds (see the [document register](../document-register.md)). **Change control:** Isaac, Tolu or Junior only, via an approved pull request.
+**Owner:** Isaac. **Status:** Draft v1 by Junior, 2026-10-14. The participant notice is a **draft for the lawyer** with [placeholders] that depend on open questions T9 and T11 and the lawyer. Install instructions wait for the test builds (see the [document register](../document-register.md)). **Change control:** Isaac, Tolu or Junior only, via an approved pull request.
 
 Everything a beta tester sees or is asked, in one place.
 
@@ -35,7 +35,7 @@ Undeify Ltd runs this test of NOW. Please read this before you join.
   - your posts are seen by the people you choose (Public, Friends, your lists, people you pick, or only you)
   - your name and number are seen only by Isaac and Tolu
   - nothing is sold or shared with venues or advertisers
-- **Where it's kept:** [hosting provider and location, to be confirmed].
+- **Where it's kept:** Supabase and Amazon Web Services, stored in London (UK); photos and pages are delivered through Amazon's servers worldwide [to be confirmed by our lawyer, legal item 12].
 - **How long:**
   - test data is deleted on [deletion date, T9]
   - if you move to the public app, it stays until you delete it

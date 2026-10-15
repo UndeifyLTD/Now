@@ -11,14 +11,14 @@ NOW is a social map of places, starting in Lagos. People post about places they'
 1. `docs/decisions/0006-now-as-a-social-map.md`: **what NOW is now.** Proposed by Tolu, accepted by Isaac on 2026-10-14. Where it conflicts with earlier decisions, it wins.
 2. `docs/product/user-walkthrough.md`: the app from install to everyday use.
 3. `docs/product/following-and-friends.md`: follows, friends, who sees what, and the tests the build must pass.
-4. `docs/validation/beta-plan.md`: the 4-week private beta (accepted; pass marks still to lock).
+4. `docs/validation/beta-plan.md`: the 4-week private beta (accepted; pass marks locked 2026-10-15 by 0010).
 5. `docs/decisions/0002-content-trust-rule-and-launch-zone.md`: the trust rule, one area first, safety and privacy rules. Accepted as amended by 0006.
 6. `docs/decisions/0004-rating-rules-and-venue-complaints.md`: how raters stay safe; venue complaints with no opt-out. Accepted as amended by 0006.
 7. `docs/decisions/0003-home-screen.md`: the home-screen options and anti-gaming rules. Decided by 0006.
 8. `docs/decisions/0005-working-name-and-public-copy.md`: "NOW" is a working name; the public line.
 9. `docs/decisions/0001-drop-life-focus-on-now.md`: why NOW and not LIFE.
 10. `docs/decisions/0007-low-cost-seeding.md`: filling the map for little money. Proposed by Isaac, accepted by Tolu on 2026-10-14.
-11. `docs/decisions/0008-tech-stack.md`: the tech stack for the beta. Proposed by Tolu, waiting for Isaac; accepted with conditions once he agrees.
+11. `docs/decisions/0008-tech-stack.md`: the tech stack for the beta. Proposed by Tolu, accepted with conditions by Isaac on 2026-10-15 (AWS hosting; AI search as a filter picker).
 12. `docs/decisions/0009-phone-sign-in.md`: phone number and SMS code sign-in for the beta; exploring needs no account. Proposed by Tolu, accepted by Isaac on 2026-10-15 with foreign numbers from a founder-set allowlist; amends 0006 row 20.
 13. `docs/decisions/0010-post-timer-seeding-and-spend-caps.md`: post timer, seeding without a focus area, spend caps only on SMS and AI, and Tolu's answers to shared questions. Proposed by Tolu, accepted by Isaac on 2026-10-15.
 14. `docs/decisions/0011-adding-places-and-photo-location.md`: adding places (a same-place prompt), the photo-location check on the phone, fixed spots only in the beta, all-Lagos place data. Proposed by Tolu, waiting for Isaac.
@@ -33,6 +33,6 @@ NOW is a social map of places, starting in Lagos. People post about places they'
 
 ## Open items
 The full list is in `docs/open-questions.md` and the roadmap's "Start here". The top three:
-- **Tolu:** the tech stack is proposed in decision 0008 (waiting for Isaac); then the week-1 spike.
-- **Both founders:** lock the beta pass marks (T14) and set the abuse-signal retention (NFR-PRIV-09).
-- **Isaac:** capacity and area (T1, T2), recruiting founding posters at least 14 days before the beta, then the start date once the build date is known.
+- **Tolu:** the tech stack is accepted (decision 0008, 2026-10-15); next the week-1 spike and the review of the AWS parts (0008 conditions 1, 4, 9, 12).
+- **Both founders:** accept the system architecture (after the AWS review pass, 0008 condition 12) and set the phone allowlist (E15).
+- **Isaac:** capacity (T1, waiting for Tolu's hours), decision 0011, recruiting founding posters at least 14 days before the beta, then the start date once the build date is known.

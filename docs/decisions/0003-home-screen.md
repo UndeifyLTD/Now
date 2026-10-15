@@ -107,7 +107,7 @@ Top to bottom:
 - **Spots that only come from Overture and have no photo** never appear on the home screen. They live in search and the map.
 
 ### Anti-gaming (cheapest version that works on day one)
-- ~~Sign-in uses a phone-number code (OTP). Accounts tied to a vendor's claimed number can't rate that spot.~~ **Replaced 2026-10-14:** sign-in is Google, Apple or email with phone optional (0006 row 20); accounts linked to a venue's claimed page can't rate it once venue claims ship (FR-VEN-06, later).
+- ~~Sign-in uses a phone-number code (OTP). Accounts tied to a vendor's claimed number can't rate that spot.~~ **Replaced 2026-10-14 (changed again by 0009, 2026-10-15):** sign-in is Google, Apple or email with phone optional (0006 row 20); accounts linked to a venue's claimed page can't rate it once venue claims ship (FR-VEN-06, later).
 - One rating per account, per spot, per 30 days.
 - A new account's ratings count half until it has rated 3+ different spots and is 14+ days old.
 - Price is tapped as a bucket (under ₦10k, ₦10–20k, ₦20–35k, ₦35k+), never typed. The median bucket is shown, so one fake "₦3k" does nothing.
