@@ -1,6 +1,6 @@
 # Contracts between the two builders
 
-**Owners:** Isaac and Tolu, jointly. **Status:** Draft v1 by Junior for Isaac, 2026-10-15; becomes v1 when both founders agree it (CON-01). Tolu's parts are proposed until he agrees. **Change control:** Isaac, Tolu or Junior on their instruction ([CONTRIBUTING](../../CONTRIBUTING.md) §2); a change to a contract needs **both** founders (section 1).
+**Owners:** Isaac and Tolu, jointly. **Status:** v1, agreed by Isaac and Tolu on 2026-10-15 (CON-01); drafted by Junior for Isaac. **Two open points before the M1 freeze (CON-02):** (1) open question P16 may change the totals behind `place_stats`, `get_pins_tile`, `get_follow_pins` and the place reads (public posts only, waiting for Isaac); (2) what `acting_member` in `create_post` is for and how the server checks it (assumed: team accounts only, never posting as another member), for the security review. **Change control:** Isaac, Tolu or Junior on their instruction ([CONTRIBUTING](../../CONTRIBUTING.md) §2); a change to a contract needs **both** founders (section 1).
 
 A contract is the fixed shape of something one founder builds and the other uses: a database function, a shared table read, a server endpoint or an app component. Agreeing them first lets both founders build at the same time: each writes against the contract, with stubs or mock data, and nobody waits for the other's code, only for the agreed shape. The design behind every function is in [system architecture](../engineering/system-architecture.md) §4.3; the tasks that build them are in the [workstreams](plan.md#2-workstreams-and-who-owns-what). Sections: 1 rules, 2 database helpers between owners, 3 who owns which table, 4 functions the app and web call, 5 shared app components, 6 server endpoints.
 
@@ -93,7 +93,7 @@ Each table has one owner, who writes its migration and its rules. The other foun
 | Component or module | Provider (task) | Used by | Props or calls |
 |---|---|---|---|
 | `requireAccount(action)` and `useSession()` | Tolu (APP-03, APP-10) | Every screen with a member-only action | Runs sign-in when needed, then the action; the session, the member ID, sign-out |
-| API client and query keys | Tolu (APP-04) | Every screen | Typed calls to the functions in section 3; per-member cache keys; the wipe |
+| API client and query keys | Tolu (APP-04) | Every screen | Typed calls to the functions in section 4; per-member cache keys; the wipe |
 | Design kit | Tolu (APP-02) | Every screen | Tokens and components from DES-01 |
 | `uploadPhotos(files, { checkLocation })` and `<Photo id size />` | Isaac (APP-27) | Posting (APP-33, APP-34), edit profile (APP-14), every photo on screen | `files → [{ receipt, locationResult }]` with progress and retries; `checkLocation` (Tolu's, APP-34) runs on each original before anything is stripped, and only its three-way result is kept; the photo component renews signed links itself |
 | `<AudiencePicker value onChange allowLists />` | Isaac (APP-23, APP-29) | Posting (APP-33), settings default audience (APP-13) | `{ audience, listId?, picks? }` |
