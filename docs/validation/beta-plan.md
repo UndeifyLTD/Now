@@ -43,7 +43,7 @@ Also track (no pass mark):
 - **Kill:** repeat use is under 25% in week 4, or under 10% of people post.
 
 ## Rules during the beta
-- No live location. Posts show the date, never the time, and appear 1 hour later by default.
+- No live location. Posts show the date, never the time, and appear 1 hour later by default (a member-set timer if decision 0010 is accepted).
 - Places participants add show only to them and their friends until the team checks them.
 - Adults only.
 - Participants' names and numbers stay in a private sheet, never in the repo or the vault.

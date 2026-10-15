@@ -1,5 +1,7 @@
 # 0002: Content model, trust rule and launch zone
 
+> **Proposed amendment:** decision [0010](0010-post-timer-seeding-and-spend-caps.md) (Tolu, 2026-10-15, waiting for Isaac) would replace §3's focus on Lekki Phase 1 and VI: a member-set post timer instead of a fixed hour (no live location), and seeding wherever the founders and founding posters go, with no focus area. Until Isaac accepts, this record stands.
+
 **Status:** Accepted as amended by 0006 on 2026-10-14. Proposed by Isaac on 2026-10-13; Tolu's 0006 keeps the parts it doesn't change; Isaac accepted 0006.
 
 > **Amended by 0006.** Where they conflict, 0006 wins: users build the content and the team seeds one area (§1); no venue sales until users and interactions are proven (§3); posts appear 1 hour later by default and show the date, never the time, replacing the 24-hour delay on friends' visits (§5). The trust rule, one area first and the other safety rules stand.

@@ -145,7 +145,7 @@ The plan, measures and draft pass marks are in the [beta plan](validation/beta-p
 - ⬜ No-freebies rule for team posts (T4). Owner: Isaac, Tolu.
 - ⬜ About 40–80 honest posts from the founders and 5–10 founding posters, using the low-cost plan ([0007](decisions/0007-low-cost-seeding.md)); team posts labelled "NOW team". Owner: Isaac, Tolu.
 
-**Gate:** the beta area has enough seeded places that the map isn't empty anywhere in it.
+**Gate:** the beta area has enough seeded places that the map isn't empty anywhere in it. **If 0010 is accepted:** 40–80 seeded posts and at least one post from each recruited group in week 1 (no focus area).
 
 ---
 

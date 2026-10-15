@@ -115,7 +115,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-MAP-01 | Open on the map as the home screen. | Must | Beta | D0006 row 1 | Accepted |
 | FR-MAP-02 | Explain why before asking for location; if refused, let the member pick an area by hand; never show anyone's location to others. | Must | Beta | WT §2 | Accepted |
 | FR-MAP-03 | Pin only places with at least one visible post with a photo; other places are searchable but unpinned. | Must | Beta | WT §2 | Accepted |
-| FR-MAP-04 | Rank pins by popularity (worth-it rate, posts, saves over the last 90 days), show the top ones when zoomed out, and group dense pins into a count bubble. | Must | Beta | WT §2, OQ E12 | Accepted |
+| FR-MAP-04 | Rank pins by popularity: a smoothed worth-it rate (each place starts with about 5 imaginary average ratings, so small samples don't top the map), counting people not posts, over the last 90 days, with saves breaking ties, all through the one weighting function (F-17); paid promotion never changes ranking (0002). Show the top ones when zoomed out, and group dense pins into a count bubble. The exact numbers are founder settings tuned in the beta. | Must | Beta | WT §2, OQ E12 | Accepted |
 | FR-MAP-05 | Label each pin with a category icon and a line such as "₦15–25k · 8 of 10 worth it". | Must | Beta | WT §2 | Accepted |
 | FR-MAP-06 | Filter by category: All, Eat, Drinks, Cafés, Go out, Outdoors, Free or cheap. | Must | Beta | WT §2 | Accepted |
 | FR-MAP-07 | Switch between Everyone and People I follow (members only). | Must | Beta | WT §2 | Accepted |
@@ -160,6 +160,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-POST-16 | Keep ratings held for review out of every displayed total, verdict and ranking until a moderator clears them. | Must | Beta | OQ E13 | Accepted |
 | FR-POST-17 | Hold coordinated rating bursts for review using several signals together (account ages, accounts created close together, shared device or network, many ratings on one place in a short window), for accounts of any age; never act on one signal alone. **Amended 2026-10-14 (T17):** in the private beta, detection runs in flag mode: bursts go to the moderation queue for review within a day but stay in totals; hold mode (FR-POST-16) is switched on before public launch. The mode is one global setting, changed only by founders and logged (NFR-SEC-09), never set per account. | Must | Beta | OQ E13, OQ T17 | Accepted |
 | FR-POST-18 | Let rating influence grow gradually with sustained normal behaviour over time, never with posting volume alone. | Should | Launch | OQ E13 | Accepted |
+| FR-POST-19 | Let the member pick when a post appears: about 1 hour by default, or 2 hours, 3 hours, tonight or tomorrow morning, plus a random extra of up to about 30 minutes; "Post now" stays one tap away. Never use live location to decide when someone has left. (Replaces FR-POST-07's fixed 1 hour if decision 0010 is accepted.) | Must | Beta | D0010 | Proposed |
 
 ### 3.7 Audiences and lists (FR-AUD)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -220,6 +221,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-MOD-06 | Let the team approve or reject member-added places. | Must | Beta | D0006 row 14 | Accepted |
 | FR-MOD-07 | Let anyone report a member as under 18; the team removes the account on evidence. | Must | Beta | D0006, LG8 | Proposed |
 | FR-MOD-08 | Let moderators temporarily restrict a suspicious account's rating or ask it for an extra verification step; a phone number is one option, never the only way to clear a flag. Manual in the beta, automatic later. | Must | Beta | OQ E13 | Accepted |
+| FR-MOD-09 | Run the moderation console as a web-only build of the app's staff screens, never shipped in the member app, behind Cloudflare Access with separate multi-factor staff logins (system architecture AD-18); in the beta, one queue sorted by deadline, and every staff action logged. | Must | Beta | OQ E7 | Accepted |
 
 ### 3.14 Settings and data (FR-SET)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -294,7 +296,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-SEC-18 | Push notifications carry minimal content; the app fetches details only after a permission check. | Must | Beta | Threat model T-23 | Proposed |
 | NFR-SEC-19 | Limits against bulk copying: rate limits, no bulk endpoints, capped page sizes. | Should | Beta | Threat model T-20 | Proposed |
 | NFR-SEC-20 | Staging and production are separate Supabase projects; production credentials never appear in test or development configuration; access-control tests are written with each database permission rule. | Must | Beta | D0008 | Proposed |
-| NFR-SEC-21 | SMS sign-in codes: +234 numbers only in the beta; limits per number, device, network and IP; a resend cooldown; attempt limits and short code expiry; a monthly SMS spending cap with an alert (NFR-COST-02). Exact values are set in the technical design. | Must | Beta | D0009, threat model T-12 | Proposed |
+| NFR-SEC-21 | SMS sign-in codes: +234 numbers only in the beta; limits per number, device, network and IP; a resend cooldown; attempt limits and short code expiry; a monthly SMS spending cap with an alert (NFR-COST-02). Starting point from Tolu: at most 5 codes per number in 2 minutes and a 60-second resend cooldown; exact values are set in the technical design. | Must | Beta | D0009, D0010, threat model T-12 | Proposed |
 | NFR-SEC-22 | Automated tests cover guest access (public data only), every action that needs an account, ownership of a member's own data, and account enumeration at sign-in. | Must | Beta | D0009 | Proposed |
 
 ### 4.4 Privacy (NFR-PRIV)
@@ -308,7 +310,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-PRIV-06 | Hosting location and transfer basis documented. | Must | Launch | LG12 | Accepted |
 | NFR-PRIV-07 | Beta participant data deleted on a fixed date. | Must | Beta | BP, LG2 | Accepted |
 | NFR-PRIV-08 | Location and time metadata (EXIF GPS and timestamps) is stripped from every photo on the phone before upload, and again on the server. A phone photo can carry the exact spot and minute it was taken, which would defeat "date, never time" and expose homes. | Must | Beta | D0002 §5, D0006 | Proposed |
-| NFR-PRIV-09 | Signals used for abuse detection (IP address, device ID) are listed in the data map, used only for abuse detection, and deleted after a retention limit the founders set there before the beta. | Must | Beta | OQ E13, FR-POST-17 | Proposed |
+| NFR-PRIV-09 | Signals used for abuse detection (IP address, device ID) are listed in the data map, used only for abuse detection, and deleted after a retention limit the founders set there before the beta. Tolu proposes 90 days on a rolling basis, longer only for accounts under an open investigation, stored hashed (D0010; Isaac to agree; lawyer to confirm). | Must | Beta | OQ E13, FR-POST-17, D0010 | Proposed |
 
 ### 4.5 Safety (NFR-SAFE)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -345,7 +347,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | ID | Requirement | Priority | Release | Source | Status |
 |---|---|---|---|---|---|
 | NFR-COST-01 | Monthly cost per active member (maps, sign-in codes, AI, hosting, storage) is measured during the beta. | Must | Beta | Roadmap stage 4 | Accepted |
-| NFR-COST-02 | A spending alert fires when any paid service passes a set monthly cap. | Must | Beta | Junior | Proposed |
+| NFR-COST-02 | Alerts fire at 50% and 80% of every paid service's monthly budget. Only SMS sign-in codes and AI search have hard caps that stop them when reached; database, hosting and photos are tracked, never stopped (D0010). | Must | Beta | Junior, D0010 | Proposed |
 
 ### 4.10 Maintainability and measurement (NFR-MAINT)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -383,6 +385,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 - **Proposed targets** in section 4: Tolu confirms or changes them once the stack is chosen.
 
 ## 7. Change log
+- 2026-10-15, Junior for Tolu: E7 answered (FR-MOD-09 added, Accepted with Isaac's AD-18); E12 answered (FR-MAP-04 reworded with the ranking formula); decision 0010 proposed: FR-POST-19 (post timer) added, NFR-COST-02 and NFR-PRIV-09 reworded, NFR-SEC-21 gets Tolu's starting limit. Now 128 functional and 67 non-functional requirements.
 - 2026-10-15, Junior for Tolu: decision 0009 (phone and SMS code sign-in for the beta, proposed; amends 0006 row 20): added FR-AUTH-13 to 19, NFR-REL-07, NFR-SEC-21, NFR-SEC-22, all Proposed. Accepted FR-AUTH-03 to 06 and 11 are unchanged until Isaac decides. Now 126 functional and 67 non-functional requirements.
 - 2026-10-14, Tolu (EC-78): FR-POST-13 joins FR-POST-17 in flag mode during the private beta; flagged ratings stay in totals, and hold mode starts before public launch. Requirement counts unchanged: 119 functional and 64 non-functional.
 - 2026-10-14, Junior for Tolu: P13 decided; added FR-AUTH-12 (one welcome screen, no slideshow, line without unprovable claims). Now 119 functional and 64 non-functional requirements.
