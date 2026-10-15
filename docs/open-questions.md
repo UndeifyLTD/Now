@@ -22,6 +22,8 @@ The queue of NOW questions not yet decided, mapped on 2026-10-13 and updated on 
 ## 2. Product
 
 - **P6. Team and tastemaker posts.** Beyond the "NOW team" label: will there be ambassadors or tastemakers, are they paid, and what are their rules under the trust rule? Owner: Isaac.
+- **P16. Which posts feed a place's public summary?** Today every post counts anonymously in totals, including friends-only and "Only me" posts and private "Been here" taps, and totals show only from 3 people (FR-PLC-04, architecture EC-07; accepted by Isaac 2026-10-14). The outside review (2026-10-15) proposes instead: public summaries built from public posts only, shown from the first post and labelled ("Worth it · 1 public post"); private posts never in any public summary, ranking or search; each count judged on whether it reveals private activity. It would also change FR-PLC-02 (been and saved counts on the preview card), FR-PLC-08 (save counts), FR-MAP-04 (saves break ranking ties) and the tag minimum in FR-PLC-14; a friend's view may still include posts that friend can see (FR-PLC-10). The wording stays factual at every size: "1 public post · Worth it", "80% Worth it · 5 public posts". Questions: (a) keep the current rule, or switch? (b) if keeping it, should "Only me" posts count at all? (c) a 1-post summary conflicts with Isaac's condition on FR-MAP-12 (one person's post must never look like the place's verdict). See threat T-33. **Tolu's answer (2026-10-15), waiting for Isaac:** a middle option. (1) Public summaries count public posts only; friends-only and "Only me" posts, "Been here" taps and saves never change anything a stranger sees. (2) Under 3 public posts there is no summary: the preview shows the posts themselves, with their authors, as Isaac's FR-MAP-12 condition requires. (3) From 3 public posts the summary shows ("80% Worth it · 5 public posts"); the 3 is now a quality rule, not a privacy rule. (4) A friend's view may also count the friends-only posts that friend can see (FR-PLC-10). (5) In the beta, saves and "Been here" taps feed nothing public: no public save count, no ranking tie-breaks. It changes FR-PLC-04, FR-PLC-02, FR-PLC-08 and FR-MAP-04 once Isaac accepts. Owner: Isaac, Tolu.
+- **P17. Which time window do place prices use?** All time, or recent only (for example the same 90 days as ranking, FR-MAP-04), since Lagos prices change fast (FR-PLC-15). **Answered by Tolu (2026-10-15):** the last 6 months, counted by visit date, not posting date, labelled "Price from the last 6 months"; checked after the beta. Owner: Tolu.
 - **P12. Do we use Lingora's review loop for NOW decisions** (at least three independent edge-case passes before a decision is locked)? Owner: Isaac.
 
 ## 3. Platform and engineering (before the beta)
@@ -39,7 +41,7 @@ The queue of NOW questions not yet decided, mapped on 2026-10-13 and updated on 
 
 ## 4. Operations
 
-- **O1. Who handles held posts, reports, photo complaints and new places, and how fast?** Daily from beta day 1. Owner: Isaac, Tolu.
+- **O1. Who handles held posts, reports, photo complaints and new places, and how fast?** Daily from beta day 1. Both place reviews (2026-10-15) ask for a written target before the beta: time to first review of a new place or report, who may approve, and what happens if nothing is reviewed for several days. Owner: Isaac, Tolu.
 - **O3. Support channel** for users (an email address on a domain we control). Owner: Isaac.
 
 ## 5. Later (after the beta proves users and interactions)
