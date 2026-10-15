@@ -56,6 +56,8 @@ Location from the phone is used to centre the map and fetch nearby places. It is
 | Sent to Anthropic (AI search, D0008) | Answering a member's question: the question text and the public posts retrieved for it, with no member identity | Contract | Anthropic's API retention (check, legal item 24) |
 | Sent to Resend (recovery emails, D0008 as changed by D0009) | Sending recovery-email checks to members who add a recovery email (FR-AUTH-19): the email address and the one-time code | Contract | Resend's own policy (check, legal item 24) |
 | Phone number (verified; D0009) | Signing in and account security; never shown to anyone (FR-AUTH-15) | Contract | Until account deletion, then the 30-day grace period |
+| Send tickets and device counters (proposed, system architecture EC-127) | Limiting sign-in code requests per device and network, against SMS pumping (NFR-SEC-21): a keyed hash of the phone number, the App Attest key ID or Play Integrity device signals, the caller's IP address | Legitimate interests | Tickets deleted when used or after about 2 minutes; counters kept as keyed hashes for 24 hours |
+| Sent to Google (Play Integrity) and Apple (App Attest) (proposed, system architecture EC-127) | Proving a code request comes from our real app on a real phone: the app's attestation with device and app integrity signals; no phone number | Legitimate interests | Google's and Apple's own policies (check, legal item 24) |
 | Sent to the SMS provider (D0009, provider to choose; a second route for allowlisted foreign numbers if the first can't deliver there) | Sending sign-in codes: the phone number and the one-time code | Contract | The provider's own policy (check, legal item 24) |
 
 ## 3. Open points
