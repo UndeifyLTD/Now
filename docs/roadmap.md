@@ -15,7 +15,7 @@ Read this section first. It says what is happening now and what to do next. If s
   2. Beta pass marks locked 2026-10-15 (T14, decision 0010); welcome screen (P13) decided 2026-10-14; sign-in decided by 0009 (accepted 2026-10-15, allowlist E15 to pick). Owner: Isaac, Tolu.
   3. Capacity (T1); the area is settled (no focus area, 0010); seed budget decided by 0007. Owner: Isaac, Tolu.
   4. Junior drafts the participant notice (legal item 1), the community rules and the interview script. Owner: Junior.
-- **Waiting on:** both founders (backups in a separate AWS account, E16; T1 capacity; E15 country allowlist), Tolu (agreeing to the system architecture as Isaac accepted it on 2026-10-15), Isaac (T9, T11; a domain; engaging the lawyer; applying for PhotoDNA and Arachnid Shield).
+- **Waiting on:** both founders (backups in a separate AWS account, E16; T1 capacity; E15 country allowlist), Tolu (agreeing to the system architecture as Isaac accepted it on 2026-10-15), Isaac (a domain; engaging the lawyer; applying for PhotoDNA and Arachnid Shield).
 - **Where things live:** requirements in [requirements/srs.md](requirements/srs.md) and risks in [requirements/risk-register.md](requirements/risk-register.md); decisions in [decisions/](decisions/); the beta in [validation/beta-plan.md](validation/beta-plan.md); product detail in [product/](product/); undecided questions in [open-questions.md](open-questions.md); legal items in the [legal action list](legal/legal-action-list.md); research in [research/](research/).
 
 ### Status key
@@ -117,7 +117,7 @@ The plan, measures and locked pass marks are in the [beta plan](validation/beta-
 - ⬜ Tech stack chosen and the beta built (Track D). Owner: Tolu.
 - ⬜ Capacity and owners (T1). Area (T2: no focus area) and no-freebies rule (T4) decided in 0010. Seed budget decided (0007). Owner: Isaac, Tolu.
 - ✅ Pass marks locked (T14), 2026-10-15.
-- ⬜ Participant notice and deletion date (legal items 1, 2); participant sheet (T9). Owner: Junior, Isaac.
+- 🟡 Participant notice drafted, waiting for the lawyer (legal item 1); deletion date 30 days after the beta ends and participant sheet set (legal item 2, T9, Isaac 2026-10-15); no material reward for testers (T11). Owner: Junior, Isaac.
 - ⬜ 20–30 behaviour interviews. Owner: Isaac, Tolu.
 - ⬜ Recruit 5–10 founding posters **at least 14 days before day 1**, so their ratings count in full by day 1 (0007, T16). Owner: Isaac, Tolu.
 - ⬜ Recruit 8–12 friend groups; seed the area with the low-cost plan (decision 0007, accepted): about 40–80 posts. Owner: Isaac, Tolu.

@@ -1,6 +1,6 @@
 # NOW beta tester pack
 
-**Owner:** Isaac. **Status:** Draft v1 by Junior, 2026-10-14. The participant notice is a **draft for the lawyer** with [placeholders] that depend on open questions T9 and T11 and the lawyer. Install instructions wait for the test builds (see the [document register](../document-register.md)). **Change control:** Isaac, Tolu or Junior only, via an approved pull request.
+**Owner:** Isaac. **Status:** Draft v1 by Junior, 2026-10-14. The participant notice is a **draft for the lawyer** with [placeholders] that depend on the lawyer. Install instructions wait for the test builds (see the [document register](../document-register.md)). **Change control:** Isaac, Tolu or Junior only, via an approved pull request.
 
 Everything a beta tester sees or is asked, in one place.
 
@@ -38,11 +38,11 @@ Undeify Ltd runs this test of NOW. Please read this before you join.
   - nothing is sold or shared with venues or advertisers
 - **Where it's kept:** Supabase and Amazon Web Services, stored in London (UK); photos and pages are delivered through Amazon's servers worldwide [to be confirmed by our lawyer, legal item 12].
 - **How long:**
-  - test data is deleted on [deletion date, T9]
+  - test data (your name, number, Google email and interview notes) is deleted 30 days after the beta ends; we keep only totals with no names
   - if you move to the public app, it stays until you delete it
 - **Your rights:** ask what we hold about you, ask us to correct or delete it, or leave the test at any time, by messaging [support contact].
 - **Age:** you must be 18 or over.
-- **Taking part:** [any thank-you for testers, after the test ends, T11]. You won't be paid to post or invite people.
+- **Taking part:** it's voluntary and unpaid. You won't be paid to post or invite people, and venues never give testers anything through us. After the test we'll thank you personally, credit you as a founding tester, and give you first access when NOW launches.
 
 By joining, you agree to this notice and the community rules below. The full [privacy notice](../legal/privacy-notice.md) and [terms](../legal/terms-of-service.md) give the details.
 
@@ -75,7 +75,7 @@ Breaking the rules gets content removed, then a pause, then a ban. Some things m
 
 **Closing:** "Anything else about how you pick places that we should know?"
 
-**Notes:** no names or numbers in the notes; store them in the private beta sheet only (T9).
+**Notes:** no names or numbers in the notes; store them in the private beta sheet only (founders only, deleted 30 days after the beta ends; T9).
 
 ## 5. Week-4 survey (short)
 1. Did a post on NOW change where you went? (Yes / No / Not sure)

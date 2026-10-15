@@ -29,7 +29,7 @@ Paying for 40 full visits was estimated at ₦600k–1M (open question T3). Mone
 ## Rules that come with it
 - Past-visit posts: last 3 months only; "visited [month]" shown; the same writing, photo and no-freebies rules as the [seeding guide](../operations/seeding-guide.md).
 - Founding posters agree to the community rules and the participant notice, post under their own usernames (not the "NOW team" label), and are excluded from the beta measures ([analytics plan](../engineering/analytics-plan.md) §4).
-- Nobody is paid to post (open question T11 still applies to testers).
+- Nobody is paid to post. Testers get no material reward either (T11, Isaac 2026-10-15).
 
 ## New-account weighting (T16, decided by Tolu 2026-10-14)
 - Ratings from accounts under 14 days old count half (FR-POST-12). Founding posters join at least 14 days before the beta opens, so they pass that period before day 1 and their ratings count in full, with **no exemption in the code**. Rejected: exempting invited accounts, because a switch that bypasses anti-gaming is what a fake-rating ring or an insider would abuse. Fallback if recruiting runs late: accept the half weight.

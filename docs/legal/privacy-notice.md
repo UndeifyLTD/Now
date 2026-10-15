@@ -70,8 +70,8 @@ Our main storage is in London, UK, and some services above are in the EU and US.
 | Abuse signals (IP, device ID, rating times) | 90 days rolling, scrambled |
 | Reports and moderation decisions | 12 months after closing, longer if a legal matter is open |
 | Security logs | 12 months |
-| Anonymous usage counts | Beta records deleted on [deletion date, T9]; only weekly totals kept |
-| Beta participant details (name, number, interview notes, the Google account email Android testers give us) | Deleted on [deletion date, T9] |
+| Anonymous usage counts | Beta records deleted 30 days after the beta ends; only weekly totals kept |
+| Beta participant details (name, number, interview notes, the Google account email Android testers give us) | Deleted 30 days after the beta ends |
 | Backups | Up to 35 days after the data is deleted [depends on open question E16] |
 
 [The lawyer confirms these periods, legal items 10 and 19.]

@@ -54,7 +54,7 @@ Location from the phone is used for three things only (NFR-PRIV-02, D0011): cent
 | Legal and government requests | Legal obligation and accountability | Legal obligation | 3 years |
 | Security logs (sign-ins, admin actions) | Security | Legitimate interests | 12 months |
 | Analytics events | Running the beta and improving NOW | Legitimate interests | Beta event rows deleted on the beta data-deletion date, weekly aggregates kept; after launch 13 months with dates only, then aggregates (AD-15) |
-| Beta participant sheet (names, numbers, Android testers' Google account emails for Play internal testing) | Running the beta | Consent | Deleted on the fixed date (legal item 2) |
+| Beta participant sheet (names, numbers, Android testers' Google account emails for Play internal testing, interview notes) | Running the beta | Consent | Deleted 30 days after the beta ends (legal item 2, T9); one Google Sheet, founders' own accounts only |
 | Profile extras: home area (optional), time zone, interests | Near you, "posted near you", the post timer, suggestions | Contract | Until removed or account deletion |
 | Feed inbox (`feed_items`) | Building the Following feed fast; candidates only, re-checked on every read | Contract | Rebuilt as needed; removed with the post or follow |
 | Revocation log (`revocation_log`): kinds and IDs of access removals, no content | Replaying removals after a restore, and applying deletions to backup copies | Legitimate interests | As long as backups that predate the event exist |
