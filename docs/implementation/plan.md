@@ -108,7 +108,7 @@ A spike is a short, throwaway experiment that answers a question the build depen
 | SPK-07 | **Client IP header** (EC-13): which address header the functions and database can trust behind Supabase and CloudFront. | Isaac | Tolu | FND-08, FND-10 | NFR-PRIV-09 | M1 | S | Docs | ⬜ |
 | SPK-08 | **Push on low-end phones** (EC-17): visible notifications arrive on release builds with Tecno and Infinix battery savers on. | Tolu | Isaac | APP-41 | FR-NOT-01 | M2 | S | Docs | ⬜ |
 | SPK-09 | **App attestation** (EC-127, EC-131): Play Integrity on Tecno and Infinix, App Attest on TestFlight, Play Integrity's daily quota. **Before public sign-ups.** | Tolu | Isaac | APP-01 | NFR-SEC-21 | Later | M | Docs | ⏸️ |
-| SPK-10 | **Supabase checks:** the Pro spend cap off, the hook's payload, code expiry and attempt limits, how a successful verification can be counted (EC-130). | Tolu | Isaac | FND-08 | NFR-SEC-14 | M0 | S | Docs | ⬜ |
+| SPK-10 | **Supabase checks:** the Pro spend cap off, the hook's payload, code expiry and attempt limits, how a successful verification can be counted (EC-130). **Done 2026-10-16:** [SPK-10 note](../research/2026-10-16-spk-10-supabase-checks.md); the production spend cap is switched off at FND-08. | Tolu | Isaac | FND-08 | NFR-SEC-14 | M0 | S | Docs | ✅ |
 
 ## 6. Contracts and design
 

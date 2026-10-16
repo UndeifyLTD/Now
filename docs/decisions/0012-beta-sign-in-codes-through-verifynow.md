@@ -66,6 +66,7 @@ For the private beta, sign-in codes are sent and checked by **Message Central's 
   - The tester pack says codes come from **"IGCentral"**, so testers don't take it for phishing.
 - **Fallback:** a resend after the cooldown, then a founder-run support check (FR-AUTH-17, FR-AUTH-19). VerifyNow's WhatsApp channel on the new platform is to be checked; there is no voice channel.
 - **Kill switch:** a server setting stops all code sending at once (the SMS cap, NFR-COST-02).
+- **Supabase's limits per IP address** (SPK-10, 2026-10-16): `check-code` exchanges sign-in tokens from Supabase's own servers, so without forwarding every member counts as one IP, with about 30 sign-ins per 5 minutes in total. Switch on **IP address forwarding** (Authentication → Rate Limits) and send each member's IP, or raise that limit. Nigerian carriers' shared IPs are a second reason ([SPK-10 note](../research/2026-10-16-spk-10-supabase-checks.md)).
 
 ## Conditions before testers (spike, owner Tolu, reviewed by Isaac)
 | # | Condition |

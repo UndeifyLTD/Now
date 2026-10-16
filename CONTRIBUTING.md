@@ -10,7 +10,7 @@ The rules for how work gets into this repo. They apply to the founders, to any h
 - **Junior** prepares changes and may open pull requests when asked, but never commits, pushes or merges in this repo unless Isaac or Tolu explicitly says so in that conversation. Section 2 does not change this.
 
 ## 2. Branches
-Changed by Isaac on 2026-10-15 to match how the founders work (Tolu to agree).
+Changed by Isaac on 2026-10-15 to match how the founders work; agreed by Tolu on 2026-10-16.
 - **`main` is never force-pushed or deleted.** Branch protection on GitHub enforces this, so history can't be rewritten.
 - **Documents** (`docs/`, `README.md`, this file, `CLAUDE.md`, `.claude/`, `.github/`): Isaac and Tolu may commit straight to `main`. The commit message says what changed and whose decision or instruction it records. The other founder reviews after the fact by reading `main`'s history; anything they disagree with is fixed in a new commit, never by rewriting history. Proposed is still not decided: a decision is in force only when its named founder accepts it.
 - **Code** (everything else, once code exists): short-lived branches (`feature/<what>`, `fix/<what>`), merged into `main` only through a pull request approved by the other founder (section 3).
