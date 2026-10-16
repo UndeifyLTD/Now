@@ -17,7 +17,8 @@ Changed by Isaac on 2026-10-15 to match how the founders work; agreed by Tolu on
 - **Trigger:** the day the first code is pushed, Isaac switches on branch protection for `main` that requires a pull request and code-owner review. Junior reminds the founders when that day comes.
 
 ## 3. Pull requests and review (code)
-- Every pull request needs approval from Isaac or Tolu, and not from its own author.
+- Every pull request needs approval from Isaac or Tolu, and not from its own author. **This includes Dependabot's pull requests**: a dependency or CI update is a code change (added by Tolu, 2026-10-16, after the FND-06 review; Isaac to agree).
+- The shared UndeifyIT account never merges or approves anything (SR-013).
 - `.github/CODEOWNERS` lists them; GitHub enforces it once branch protection requires code-owner review.
 - A pull request says what changed, why, which requirement IDs it touches (for example `FR-POST-07`), and how it was tested.
 - The reviewer checks the security points in section 6 for anything touching accounts, posts, visibility, uploads, payments or personal data.
