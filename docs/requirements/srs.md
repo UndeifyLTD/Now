@@ -358,7 +358,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 |---|---|---|---|---|---|
 | NFR-COMP-01 | Runs on Android and iOS from the beta. | Must | Beta | D0006 row 11 | Accepted |
 | NFR-COMP-02 | Runs well on low-end Android phones with 3–4 GB RAM. | Must | Beta | Research | Accepted |
-| NFR-COMP-03 | Minimum Android and iOS versions are set at project setup from the chosen Expo SDK and MapLibre (MapLibre React Native needs Android 6.0 or later; the Expo SDK default may be higher). | Must | Beta | D0008 (Open list) | Open |
+| NFR-COMP-03 | Minimum Android and iOS versions are set at project setup from the chosen Expo SDK and MapLibre (MapLibre React Native needs Android 6.0 or later; the Expo SDK default may be higher). **Set by APP-01 (2026-10-16) with Expo SDK 57:** Android 7.0 (API level 24) or later, building against API 36; iOS 16.4 or later. Recheck when moving to SDK 58. | Must | Beta | D0008 (Open list) | Accepted |
 | NFR-COMP-04 | Meets Apple and Google rules for user-generated content, account deletion and sign-in options. | Must | Launch | LG22, LG25 | Accepted |
 
 ### 4.8 AI search (NFR-AI)
@@ -413,6 +413,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 - **Proposed targets** in section 4: Tolu confirms or changes them now the stack is chosen (0008, 2026-10-15).
 
 ## 7. Change log
+- 2026-10-16, Claude for Tolu (APP-01): NFR-COMP-03 set from Expo SDK 57: Android 7.0 (API 24) or later, iOS 16.4 or later; status Accepted (it records the SDK's fixed minimums). Counts unchanged: 145 functional and 78 non-functional requirements.
 - 2026-10-16, Claude for Tolu: decision 0012 (proposed): beta sign-in codes through VerifyNow until Undeify Ltd is registered; added FR-AUTH-20 and NFR-SEC-25, both Proposed. Now 145 functional and 78 non-functional requirements.
 - 2026-10-15, Claude for Tolu: Tolu accepted the system architecture as Isaac did (except AD-20, E16): NFR-PERF-07 and 08, NFR-REL-08 and 09, NFR-SEC-23 and 24, NFR-PRIV-10 to 12 and NFR-AI-06 Accepted. E15 agreed by both founders (+234, UK, US and Canada). Counts unchanged: 144 functional and 77 non-functional requirements.
 - 2026-10-15, Claude for Tolu: added FR-PLC-21 (moderators reviewing a new place see the photo-location result for its first post), Proposed, accepted by Tolu, waiting for Isaac. Now 144 functional and 77 non-functional requirements.

@@ -1,9 +1,32 @@
 {
   "name": "@now/app",
   "private": true,
-  "version": "0.0.0",
-  "type": "module",
+  "version": "0.1.0",
+  "main": "expo-router/entry",
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "start": "expo start --dev-client",
+    "android": "expo start --dev-client --android",
+    "typecheck": "tsc -p tsconfig.json",
+    "doctor": "expo-doctor"
+  },
+  "dependencies": {
+    "expo": "57.0.27",
+    "expo-constants": "57.0.21",
+    "expo-dev-client": "57.0.19",
+    "expo-linking": "57.0.12",
+    "expo-router": "57.0.25",
+    "expo-status-bar": "57.0.1",
+    "expo-system-ui": "57.0.4",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-reanimated": "4.5.1",
+    "react-native-safe-area-context": "5.7.0",
+    "react-native-screens": "4.26.2",
+    "react-native-worklets": "0.10.1"
+  },
+  "devDependencies": {
+    "@react-native/metro-config": "0.86.3",
+    "@types/react": "~19.2.18"
   }
 }

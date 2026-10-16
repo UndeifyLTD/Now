@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "NOW",
+    "slug": "now",
+    "owner": "undeifyltd",
+    "scheme": "now",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["android", "ios"],
+    "android": {
+      "package": "com.undeify.now"
+    },
+    "ios": {
+      "bundleIdentifier": "com.undeify.now",
+      "supportsTablet": false
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "ec0de20f-ec76-4efe-a64b-ecb2a379c1b6"
+      }
+    }
+  }
+}
