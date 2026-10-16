@@ -12,7 +12,7 @@ Read this section first. It says what is happening now and what to do next. If s
 - **The test:** a 4-week private beta of the real app on Android and iOS ([validation/beta-plan.md](validation/beta-plan.md)), replacing the WhatsApp concierge test. Because the beta is a real app, **the tech stack comes first**.
 - **Next actions, in order:**
   1. Stack accepted (0008, 2026-10-15). Tolu: the week-1 spike and the AWS review pass (0008 conditions 1, 4, 9, 12); E3, E4 (0009), E5, E6, E9 in the spike; E11 is Isaac's. See [open questions](open-questions.md). Owner: Tolu, with Isaac.
-  2. Beta pass marks locked 2026-10-15 (T14, decision 0010); welcome screen (P13) decided 2026-10-14; sign-in decided by 0009 (accepted 2026-10-15, allowlist E15 to pick). Owner: Isaac, Tolu.
+  2. Beta pass marks locked 2026-10-15 (T14, decision 0010); welcome screen (P13) decided 2026-10-14; sign-in decided by 0009 (accepted 2026-10-15); 🟡 0012 proposed 2026-10-16: VerifyNow codes until Undeify Ltd is registered, waiting for Isaac. Owner: Isaac, Tolu.
   3. Capacity (T1); the area is settled (no focus area, 0010); seed budget decided by 0007. Owner: Isaac, Tolu.
   4. Junior drafts the participant notice (legal item 1), the community rules and the interview script. Owner: Junior.
 - **Waiting on:** both founders (backups in a separate AWS account, E16; the place requirements and P16 from 2026-10-15), Isaac (a domain; engaging the lawyer; applying for PhotoDNA and Arachnid Shield).
@@ -50,7 +50,7 @@ Read this section first. It says what is happening now and what to do next. If s
 | Beta build | ⛔ | — | Blocked by the week-1 spike and Tolu's agreement to the system architecture (accepted by Isaac 2026-10-15, except E16) | Tolu | Track D below |
 | Place data (Overture extract) | ✅ | 2026-10-13 | Merge duplicates before seeding | Tolu | [data/](../data/) |
 | Open questions map | ✅ | 2026-10-14 | Answer and delete one by one | Everyone | [open-questions.md](open-questions.md) |
-| Requirements (SRS) | ✅ | 2026-10-14 | 144 functional, 77 non-functional; Tolu confirms the Proposed items now the stack is chosen | Tolu, Isaac | [requirements/srs.md](requirements/srs.md) |
+| Requirements (SRS) | ✅ | 2026-10-14 | 145 functional, 78 non-functional; Tolu confirms the Proposed items now the stack is chosen | Tolu, Isaac | [requirements/srs.md](requirements/srs.md) |
 | Risk register | ✅ | 2026-10-14 | 34 risks; review weekly | Isaac | [requirements/risk-register.md](requirements/risk-register.md) |
 | Engineering and operations documents | 🔄 | 2026-10-14 | Drafts written (threat model, data model, CONTRIBUTING, analytics, tests, moderation, seeding, incidents, tester pack); premature ones wait for triggers | Isaac, Tolu | [document-register.md](document-register.md) |
 | Legal action list (34 items) | 🔄 | 2026-10-14 | Do the V items before the beta | Isaac | [legal/legal-action-list.md](legal/legal-action-list.md) |

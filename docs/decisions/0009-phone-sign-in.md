@@ -1,3 +1,5 @@
+> **Amended by [0012](0012-beta-sign-in-codes-through-verifynow.md) (proposed by Tolu, 2026-10-16, waiting for Isaac):** for the beta, codes are sent and checked by VerifyNow until Undeify Ltd is registered; everything else in 0009 stands.
+
 # 0009: Phone number and SMS code sign-in for the beta
 
 **Status:** Accepted with conditions. Proposed by Tolu on 2026-10-15, with Junior; accepted by Isaac on 2026-10-15 with one change: foreign numbers from a short allowlist of countries are accepted alongside +234, not +234 only (see "Isaac's change"). Each condition below must be met before phone sign-in ships to testers. **It amends an accepted decision:** 0006 row 20 (E13, decided 2026-10-14: Google, Apple or email, phone optional). It also changed 0008, which said no SMS in the beta; folded into 0008 when Isaac accepted it on 2026-10-15.

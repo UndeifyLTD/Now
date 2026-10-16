@@ -78,6 +78,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-AUTH-17 | When a code doesn't arrive: allow a resend after a cooldown, then offer a fallback channel (WhatsApp or voice code, OQ E3), with a clear message; the person can keep browsing as a guest. | Must | Beta | D0009 | Accepted |
 | FR-AUTH-18 | Tell the member about every sign-in from a new device, and ask for a fresh code before changing the phone number or deleting the account. | Must | Beta | D0009, OQ E4 | Accepted |
 | FR-AUTH-19 | Let a member who loses or changes their number recover the account through an optional verified recovery email or a founder-run, logged support check; never give an account to a number's new holder on the code alone (OQ E14). | Must | Beta | D0009, OQ E4, OQ E14 | Accepted |
+| FR-AUTH-20 | In the beta, until Undeify Ltd is registered (D0012): sign-in codes are sent and checked by VerifyNow through two server functions. `request-code` applies the bot check, country allowlist, rate limits and tester list, always gives the same answer at once and sends in the background; `check-code` allows 5 wrong guesses per attempt, ties an attempt to one device, marks it used in one database step, and only then starts a normal Supabase session from an admin sign-in token exchanged on the server. Public sign-up, email sign-in and the built-in phone provider stay off. | Must | Beta | D0012 | Proposed |
 
 ### 3.2 Profiles (FR-PROF)
 | ID | The app/system shall… | Priority | Release | Source | Status |
@@ -320,6 +321,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 | NFR-SEC-22 | Automated tests cover guest access (public data only), every action that needs an account, ownership of a member's own data, account enumeration at sign-in, and refusal of numbers from countries not on the allowlist. | Must | Beta | D0009 | Accepted |
 | NFR-SEC-23 | Every search, keyword or AI, runs in the database as the member asking, under their permissions. | Must | Beta | SA §15 A.6 | Accepted |
 | NFR-SEC-24 | Staff functions need a separate staff login, multi-factor sign-in and a recent sign-in, checked in every staff function. | Must | Beta | SA §15 A.6 | Accepted |
+| NFR-SEC-25 | Sign-in through VerifyNow (D0012): sessions come only from Supabase (never tokens we sign); the VerifyNow `verificationId`, codes, sign-in tokens, sessions and full phone numbers are never logged or sent to the app; Message Central credentials and the service key live only in Edge Function secrets; tests cover code reuse, simultaneous checks, the 5-guess lock, another device, guessed attempt IDs, equal answers for testers and others, and no other route to create an account. | Must | Beta | D0012 | Proposed |
 
 ### 4.4 Privacy (NFR-PRIV)
 | ID | Requirement | Priority | Release | Source | Status |
@@ -411,6 +413,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 - **Proposed targets** in section 4: Tolu confirms or changes them now the stack is chosen (0008, 2026-10-15).
 
 ## 7. Change log
+- 2026-10-16, Claude for Tolu: decision 0012 (proposed): beta sign-in codes through VerifyNow until Undeify Ltd is registered; added FR-AUTH-20 and NFR-SEC-25, both Proposed. Now 145 functional and 78 non-functional requirements.
 - 2026-10-15, Claude for Tolu: Tolu accepted the system architecture as Isaac did (except AD-20, E16): NFR-PERF-07 and 08, NFR-REL-08 and 09, NFR-SEC-23 and 24, NFR-PRIV-10 to 12 and NFR-AI-06 Accepted. E15 agreed by both founders (+234, UK, US and Canada). Counts unchanged: 144 functional and 77 non-functional requirements.
 - 2026-10-15, Claude for Tolu: added FR-PLC-21 (moderators reviewing a new place see the photo-location result for its first post), Proposed, accepted by Tolu, waiting for Isaac. Now 144 functional and 77 non-functional requirements.
 - 2026-10-15, Claude for Tolu: Tolu accepted the place-review requirements (FR-POST-21 to 23, FR-PLC-13 to 20, FR-MOD-10), all still Proposed until Isaac accepts; FR-PLC-15 gets Tolu's P17 answer (last 6 months, by visit date). P16: Tolu chose the middle option, waiting for Isaac. Counts unchanged: 143 functional and 77 non-functional requirements.
