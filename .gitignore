@@ -6,5 +6,30 @@ venv/
 .env.*
 __MACOSX/
 .DS_Store
+.vscode/
+.idea/
 .claude/settings.local.json
 node_modules/
+
+# Build and tool output
+dist/
+build/
+coverage/
+*.tsbuildinfo
+cdk.out/
+.expo/
+.eslintcache
+.pnpm-store/
+supabase/.branches/
+supabase/.temp/
+
+# Secrets and signing material: never in the repo (NFR-SEC-03, CONTRIBUTING section 5)
+*.pem
+*.key
+*.p8
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+credentials.json
+service-account*.json

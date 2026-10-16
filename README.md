@@ -27,6 +27,12 @@ NOW is a social map of places, starting in Lagos. People post about places they'
 17. `docs/research/2026-10-13-tolu-brief-review.md`: Junior's review of Tolu's brief (filed in `docs/research/external/`); its "Kona" screenshots are Corner's.
 18. `docs/validation/test-plan.md`: the WhatsApp concierge test, superseded by the beta. History only.
 
+## Code
+The monorepo layout is in system architecture §12; each folder's README names the task that fills it. Built on 2026-10-16 (FND-06); only placeholders so far.
+- **One-time setup:** Node 24 and pnpm. Install pnpm with `npm install -g pnpm@12.8.2`, or `corepack enable pnpm` from an administrator shell. The repo pins the exact pnpm version itself.
+- **Install and check:** `pnpm install`, then `pnpm check` (lint, format and type checks across every workspace).
+- **Supply-chain guards** (`pnpm-workspace.yaml`): no package version younger than 7 days; no dependency install scripts unless reviewed and listed; exact versions only.
+
 ## Data
 `data/overture-lekki-vi-places-2026-09-23.1.csv` lists 8,679 places in VI, Oniru, Lekki Phase 1 and part of Ikoyi, about 691 of them food and drink. It comes from Overture Maps. Licence and attribution are in `data/NOTICE.md`.
 - **Coverage:** 16 of 18 well-known venues are in it, but only 2 of the 14 new late-2025 openings.

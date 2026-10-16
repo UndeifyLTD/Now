@@ -1,0 +1,17 @@
+# Workspaces (system architecture section 12). supabase/ is not a Node workspace:
+# its Edge Functions run on Deno and get their own checks in BE-01.
+packages:
+  - app
+  - web
+  - packages/*
+  - aws/*
+
+# Supply-chain guards (CONTRIBUTING section 6, NFR-SEC-08).
+# Never install a version published less than 7 days ago (in minutes).
+minimumReleaseAge: 10080
+# Dependencies may not run install scripts unless listed under allowBuilds after review.
+strictDepBuilds: true
+# Save exact versions, never ranges.
+savePrefix: ''
+# Refuse to install on a Node version outside "engines".
+engineStrict: true

@@ -1,0 +1,15 @@
+# Documents keep their hand-written layout (tables, line breaks).
+docs/
+*.md
+data/
+prototypes/
+.claude/
+.github/CODEOWNERS
+pnpm-lock.yaml
+supabase/
+node_modules/
+dist/
+build/
+coverage/
+cdk.out/
+.expo/
