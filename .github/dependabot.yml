@@ -14,6 +14,11 @@ updates:
     cooldown:
       default-days: 7
     versioning-strategy: increase
+    # @types/node follows the Node version in .node-version (24), not the newest Node.
+    # Move it to a new major only together with .node-version and package.json "engines".
+    ignore:
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     open-pull-requests-limit: 5
     labels: [dependencies]
     commit-message:

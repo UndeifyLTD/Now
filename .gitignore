@@ -4,6 +4,8 @@ venv/
 *.pyc
 .env
 .env.*
+# Templates with placeholder values only, never real secrets.
+!.env.example
 __MACOSX/
 .DS_Store
 .vscode/
