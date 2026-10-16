@@ -1,0 +1,43 @@
+# Dependabot (FND-07, NFR-SEC-08). Security updates are switched on in the repo settings
+# and ignore the cooldown, so a fix for a known hole arrives at once.
+version: 2
+updates:
+  # Every pnpm workspace, from the root lockfile.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '07:00'
+      timezone: Africa/Lagos
+    # Match pnpm's minimumReleaseAge (7 days): no version younger than a week.
+    cooldown:
+      default-days: 7
+    versioning-strategy: increase
+    open-pull-requests-limit: 5
+    labels: [dependencies]
+    commit-message:
+      prefix: deps
+    groups:
+      # One pull request a week for minor and patch updates of the dev tools.
+      dev-tooling:
+        dependency-type: development
+        update-types: [minor, patch]
+
+  # Keeps the commit hashes in .github/workflows current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '07:00'
+      timezone: Africa/Lagos
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    labels: [dependencies]
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
