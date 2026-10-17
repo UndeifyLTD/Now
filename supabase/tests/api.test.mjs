@@ -63,11 +63,30 @@ function runQuery(sql) {
     [...supabasePrefix, 'db', 'query', '--local', '--output-format', 'json', sql],
     { encoding: 'utf8' },
   );
-  const jsonStart = output.indexOf('{');
-  const jsonEnd = output.lastIndexOf('}');
-  if (jsonStart < 0 || jsonEnd < jsonStart) return [];
-  const result = JSON.parse(output.slice(jsonStart, jsonEnd + 1));
-  return result.rows ?? [];
+
+  const candidates = [];
+  const startIndex = output.indexOf('{');
+  if (startIndex >= 0) {
+    for (let i = startIndex; i < output.length; i += 1) {
+      if (output[i] !== '{') continue;
+      for (let j = output.length; j > i; j -= 1) {
+        if (output[j - 1] !== '}') continue;
+        const candidate = output.slice(i, j);
+        try {
+          const parsed = JSON.parse(candidate);
+          if (parsed && typeof parsed === 'object') {
+            candidates.push(parsed);
+          }
+        } catch {
+          // Ignore non-JSON snippets and keep scanning for the actual result payload.
+        }
+        break;
+      }
+    }
+  }
+
+  const result = candidates.at(-1) ?? null;
+  return result?.rows ?? [];
 }
 
 function createIdentityProbe() {
