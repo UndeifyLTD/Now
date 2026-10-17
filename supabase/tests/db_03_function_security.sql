@@ -11,6 +11,9 @@ CREATE TEMP TABLE db03_function_allowlist (
 ) ON COMMIT DROP;
 
 -- Add a row whenever a reviewed function becomes callable. Keep roles explicit.
+INSERT INTO db03_function_allowlist (schema_name, function_name, identity_arguments, allowed_roles)
+VALUES ('api', 'get_app_config', '', ARRAY['anon', 'authenticated']);
+
 CREATE TEMP VIEW db03_functions AS
 SELECT
   namespace.nspname::text AS schema_name,

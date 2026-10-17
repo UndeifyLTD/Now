@@ -148,6 +148,20 @@ test('signed-in member sees their identity while a guest does not', async () => 
   });
 });
 
+test('guest and member receive the same app configuration', async () => {
+  const [guestConfig, memberConfig] = await Promise.all([
+    guest.schema('api').rpc('get_app_config'),
+    member.client.schema('api').rpc('get_app_config'),
+  ]);
+
+  assert.equal(guestConfig.error, null);
+  assert.equal(memberConfig.error, null);
+  assert.deepEqual(guestConfig.data, memberConfig.data);
+  assert.equal(guestConfig.data.require_invite, true);
+  assert.equal(guestConfig.data.ai_search_enabled, false);
+  assert.equal(guestConfig.data.sms_limits.foreign_codes_enabled, false);
+});
+
 test('follow, place and post fixture factories seed isolated database rows', async () => {
   const fixtures = [
     ['follow', { id: randomUUID(), payload: { follower_id: member.id, followee_id: randomUUID() } }],
