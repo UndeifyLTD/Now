@@ -65,28 +65,36 @@ function runQuery(sql) {
   );
 
   const candidates = [];
-  const startIndex = output.indexOf('{');
-  if (startIndex >= 0) {
-    for (let i = startIndex; i < output.length; i += 1) {
-      if (output[i] !== '{') continue;
-      for (let j = output.length; j > i; j -= 1) {
-        if (output[j - 1] !== '}') continue;
-        const candidate = output.slice(i, j);
+  let depth = 0;
+  let startIndex = -1;
+
+  for (let index = 0; index < output.length; index += 1) {
+    const char = output[index];
+    if (char === '{') {
+      if (depth === 0) startIndex = index;
+      depth += 1;
+      continue;
+    }
+
+    if (char === '}') {
+      depth -= 1;
+      if (depth === 0 && startIndex >= 0) {
+        const candidate = output.slice(startIndex, index + 1);
         try {
           const parsed = JSON.parse(candidate);
           if (parsed && typeof parsed === 'object') {
             candidates.push(parsed);
           }
         } catch {
-          // Ignore non-JSON snippets and keep scanning for the actual result payload.
+          // Ignore non-JSON fragments and keep scanning for the actual query result payload.
         }
-        break;
+        startIndex = -1;
       }
     }
   }
 
-  const result = candidates.at(-1) ?? null;
-  return result?.rows ?? [];
+  const rowPayload = candidates.find((candidate) => Object.prototype.hasOwnProperty.call(candidate, 'rows'));
+  return rowPayload?.rows ?? candidates.at(-1)?.rows ?? [];
 }
 
 function createIdentityProbe() {
