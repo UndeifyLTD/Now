@@ -1,6 +1,6 @@
 # 0003: Home screen
 
-**Status:** Decided by 0006 on 2026-10-14: the map is home, with option D folded in as a "This weekend near you" strip. Of Isaac's changes below, 1 (no groups or voting; a plain share link) and 3 (rating in two steps) stand; 2 (link pasting deferred) is replaced by the cheap share-in; 4 (no free text) is reversed. Price per head is optional.
+**Status:** Decided by 0006 on 2026-10-14: the map is home, with option D folded in as a "This weekend near you" strip. Amended by P16, accepted by Isaac on 2026-10-17, for the place-summary threshold and public visibility rules below. Of Isaac's changes below, 1 (no groups or voting; a plain share link) and 3 (rating in two steps) stand; 2 (link pasting deferred) is replaced by the cheap share-in; 4 (no free text) is reversed. Price per head is optional.
 
 ## The question
 What is the first thing someone sees when they open NOW? This is the screen that has to bring Lagos Gen Z back several times a week.
@@ -101,8 +101,8 @@ Top to bottom:
 ## Rules that come with D
 
 ### Honesty on day one (nothing is faked)
-- **Spot visited only by the NOW team:** the card shows our photo, our verdict and what we paid, labelled "NOW team · visited 3 Oct · 1 visit".
-- **1–2 visitors:** "2 visitors so far", with their photos and words. No percentage and no median price until at least 3 people have rated.
+- **Spot visited only by the NOW team:** show the team's individual post (photo, verdict and what was paid), labelled "NOW team · visited 3 Oct · 1 visit"; this is not a rolled-up place summary.
+- **Below the public-summary threshold:** show the posts the viewer can see with their authors, not a rolled-up place summary. Public summaries use eligible public posts only and appear only after at least 3 eligible public posts. A friends' view may include friends-only posts the viewer can see; private posts, saves and "Been here" taps never change public outputs (P16, accepted by Isaac 2026-10-17).
 - **New opening with no verdicts:** "New · no verdicts yet · be the first". A menu price is shown only if it is sourced, labelled "menu says".
 - **Spots that only come from Overture and have no photo** never appear on the home screen. They live in search and the map.
 
@@ -112,7 +112,7 @@ Top to bottom:
 - A new account's ratings count half until it has rated 3+ different spots and is 14+ days old.
 - Price is tapped as a bucket (under ₦10k, ₦10–20k, ₦20–35k, ₦35k+), never typed. The median bucket is shown, so one fake "₦3k" does nothing.
 - More than 5 ratings on one spot within 24 hours from young accounts are flagged for review during the private beta and remain visible and in totals; before public launch, hold them out of totals until a moderator clears them (EC-78).
-- Saving or sending a spot before visiting adds weight, but is not required.
+- Saving or sending a spot before visiting adds weight, but is not required. **Superseded for public outputs by P16, accepted by Isaac on 2026-10-17:** saves never affect public summaries, ranking or search.
 - No receipt uploads in v1. Receipts carry names, card digits and phone numbers, which is a liability under the Nigeria Data Protection Act. Revisit if fraud actually shows up.
 - The thresholds (3 spots, 14 days, 5 ratings in 24 hours) are guesses to tune on live data.
 
@@ -128,7 +128,7 @@ Top to bottom:
 
 ## Open costs to price before building
 **Update 2026-10-14:** phone is optional (0006 row 20), and decision 0008 (proposed) ships the beta with no SMS. The two points below apply only once phone codes are added. **Update 2026-10-15:** they now apply in the beta, because decision 0009 (accepted by Isaac) makes phone and SMS code the beta's sign-in; see 0009's conditions and FR-AUTH-18, FR-AUTH-19.
-- Phone sign-in codes are sent by SMS, which costs money per message in Nigeria. Compare Nigerian SMS providers before choosing.
+- Phone sign-in codes are sent by SMS, which costs money per message in Nigeria. The beta provider route is VerifyNow under decision 0012; the post-registration Send SMS hook still needs an approved sender and provider.
 - SIM-swap attacks hijack phone-number accounts. Plan account recovery with that in mind.
 
 ## Isaac's changes (2026-10-13)

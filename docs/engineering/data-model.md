@@ -19,12 +19,14 @@
 | **Post** | post ID (unguessable), author ID, place ID, verdict (Worth it, Mid, No), price bucket (optional), vibe and practical tags, text (optional), audience (public, friends, list ID, picked, only me), publish time, created date, status (scheduled, live, held, hidden, removed, deleted) | Yes | Per audience (FF §3). Shown with date only |
 | **Pending audience change** (`post_audience_pending`) | post ID, new audience, list or picks, due time | Yes | Author only (system architecture F-07) |
 | **Age refusal** (`age_refusals`) | keyed hash of the phone number, date | Pseudonymous | Nobody (system); kept 30 days |
-| **Price giver** (`price_givers`) | place ID, member ID (who gave a price, for the 3-person price threshold) | Yes | Nobody (system) |
+| **Sign-in attempt** (decision 0012) | random attempt ID, keyed phone hash, VerifyNow `verificationId`, install ID, expiry, wrong-guess count | Yes | Sign-in service only; expire after use or code expiry |
+| **Internal sign-in address** (decision 0012) | random `.invalid` address used only by Supabase Auth to create and start a session for a phone-based account | Yes | Supabase Auth only; never shown or used for mail; deleted with the account |
+| **Price giver** (`price_givers`) | place ID, member ID (who gave a price, for the 3-distinct-person price threshold) | Yes | Nobody (system) |
 | **Picked audience** | post ID, member ID | Yes | Author only |
 | **Post photo** | photo ID, post ID, stored file reference (metadata stripped, NFR-PRIV-08), order | Yes (may show people) | Same as the post |
 | **Ranking comparison** | member ID, place A, place B, preferred, date | Yes | The member only (private ranked list) |
-| **Been here** | member ID, place ID, date | Yes | The member only; counted anonymously in totals |
-| **Save** | member ID, place ID, date, attached link (share-in) | Yes | The member only; total count public |
+| **Been here** | member ID, place ID, date | Yes | The member only; never used in public outputs or ranking (P16) |
+| **Save** | member ID, place ID, date, attached link (share-in) | Yes | The member only; no public count and never used in public outputs or ranking (P16) |
 | **Like / Comment** | member ID, post ID, text (comments), date, status | Yes | Anyone who can see the post |
 | **Report** | report ID, reporter ID, target (post, comment, photo, profile, place), reason, note, date, outcome | Yes | Moderators |
 | **Moderation action** | action ID, moderator ID, target, action, reason, date | Yes | Founders |
@@ -32,7 +34,7 @@
 | **Notification** | member ID, type, related item, created, read | Yes | The member |
 | **Push token** | member ID, device token | Yes | Nobody (system) |
 | **Analytics event** | pseudonymous member ID, event name, properties (no free text, no exact location), time | Pseudonymous | Founders (aggregates) |
-| **Place totals** | place ID, been count, post count, worth-it count, price bucket counts, save count | No (anonymous, shown only from 3) | Public |
+| **Place totals** | place ID, eligible public-post count, worth-it count, price bucket counts | No (derived from public posts only; no public summary below 3 eligible posts; saves and "Been here" taps excluded) | Public |
 
 Location from the phone is used for three things only (NFR-PRIV-02, D0011): centring the map and fetching nearby places, place suggestions when posting, and one exact reading for a new place's starting pin. It is never stored against a member and never written to logs; only a confirmed place pin is kept, as the place's location.
 
@@ -71,7 +73,8 @@ Location from the phone is used for three things only (NFR-PRIV-02, D0011): cent
 | Phone number (verified; D0009) | Signing in and account security; never shown to anyone (FR-AUTH-15) | Contract | Until account deletion, then the 30-day grace period |
 | Send tickets and device counters (proposed, system architecture EC-127) | Limiting sign-in code requests per device and network, against SMS pumping (NFR-SEC-21): a keyed hash of the phone number, the App Attest key ID or Play Integrity device signals, the caller's IP address | Legitimate interests | Tickets deleted when used or after about 2 minutes; counters kept as keyed hashes for 24 hours |
 | Sent to Google (Play Integrity) and Apple (App Attest) (proposed, system architecture EC-127) | Proving a code request comes from our real app on a real phone: the app's attestation with device and app integrity signals; no phone number | Legitimate interests | Google's and Apple's own policies (check, legal item 24) |
-| Sent to the SMS provider (D0009, provider to choose; a second route for allowlisted foreign numbers if the first can't deliver there) | Sending sign-in codes: the phone number and the one-time code | Contract | The provider's own policy (check, legal item 24) |
+| Sent to Message Central (VerifyNow, D0012; planned beta route) | Sending and checking sign-in codes: the phone number and one-time code; VerifyNow returns a `verificationId` to NOW's server | Contract | VerifyNow may log phone numbers and codes in URL requests; confirm data location and retention, ask for request-body support, and complete the DPA before tester data (D0012 condition 5) |
+| Internal sign-in address (D0012) | Starting a normal Supabase session for a phone-based account; a random address on `.invalid`, not a contact address | Contract | Kept only with the account in Supabase Auth; deleted with the account |
 
 ## 3. Open points
 - Where the data is hosted, and the transfer basis if outside Nigeria (legal item 12, D0008). Supabase London and AWS London (D0008, accepted 2026-10-15), provisional until legal item 12.

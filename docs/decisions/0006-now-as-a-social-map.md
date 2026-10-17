@@ -30,7 +30,7 @@ NOW is a social app for places. People post about places they've been (photos, t
 | 15 | Money | Not now. Focus on users and interactions first; visibility sales later | 0002 §3 (vendor sales can start), test plan venue interviews |
 | 16 | Name | "NOW" will change | None (matches 0005) |
 | 17 | Company focus | NOW goes first; Lingora continues but is on hold for now. **Isaac, 2026-10-14:** Lingora on hold until further notice, because there is no data yet on whether users need it; resume once that data arrives (expected end of 2026 or early 2027) | Company priority (accepted by Isaac) |
-| 18 | Price per head | Optional on every post. A place shows a price range only once at least 3 people have given one; team-seeded posts always include it | 0003 (price asked on every "Did you go?") |
+| 18 | Price per head | Optional on every post. A public price summary uses eligible public posts only and appears once at least 3 distinct people have given a price; team-seeded posts always include it. A friends' view may also use friends-only posts the viewer can see (FR-PLC-15; P16, accepted by Isaac 2026-10-17). | 0003 (price asked on every "Did you go?") |
 | 19 | Rating | Isaac, 2026-10-14: keep Worth it / Mid / No over star ratings (stars inflate and don't measure value for money); the wording may change later | None |
 | 20 | Sign-in method | **Decided by Tolu, 2026-10-14:** Google, Apple or email (one-time code, no passwords), phone optional, as Isaac proposed. Phone verification is optional. Rating integrity relies on new-account weighting, per-account rating limits, coordinated-activity detection and review of suspicious rating bursts. These controls reduce abuse risk but do not eliminate it. | 0003 (phone sign-in) |
 
@@ -40,8 +40,8 @@ NOW is a social app for places. People post about places they've been (photos, t
 - **Profile:** a unique username (required, like TikTok), an optional display name (real name or not), photo, bio, home city, and a public or private account.
 - **Place:** a pin. It comes from the free Overture place data, or a user adds it when it's missing (businesses and public spots; users are advised never to pin homes).
 - **Post:** always about a place. 1–5 photos, optional text, **Worth it / Mid / No**, an optional price-per-head bucket (one tap, skippable), vibe tags (chill, turn up, date spot, amapiano…) and practical tags (dress code, parking, noise, group size).
-- **"Been here":** one tap, no post needed, so places get counted even when people don't post.
-- **Save ("want to go"):** private. The place shows the total ("80 people saved this"), never who saved it. One save per account; anti-gaming rules apply.
+- **"Been here":** one tap, no post needed, private to the member; never changes public summaries, ranking or search (P16, accepted by Isaac 2026-10-17).
+- **Save ("want to go"):** private. Never show a public save count or let saves change public summaries, ranking or search (P16, accepted by Isaac 2026-10-17). One save per account; anti-gaming rules apply.
 - **Likes and comments** on posts.
 
 ### Following and friends
@@ -64,8 +64,8 @@ The first time someone posts, the app asks them to choose their default.
 ### A new user's first open
 1. **No sign-up wall.** Anyone can browse the public map. An account is needed to post, save, like or follow.
 2. **"See spots near you?"** The app explains why, then asks for location. Saying no means picking an area by hand. Location only centres the map and is never shown to anyone.
-3. **The map.** Public pins, with the most popular (worth-it rate, posts, saves over the last 90 days) first when zoomed out. Places with no posts and no photo get no pin but are searchable. Each pin: a category icon and a line such as "₦15–25k · 8 of 10 worth it". Category chips (All, Eat, Drinks, Cafés, Go out, Outdoors, Free or cheap), an **Everyone / People I follow** switch, the **"This weekend near you"** strip, and a list view for light data use. Bottom bar: Map · Search · + · Feed · Profile.
-4. **Tap a pin:** name, area, best photo, "56 people have been · 23 posts · 18 say worth it · 80 saved", the usual price per head, top tags, "3 people you follow went". Buttons: Save · Share · Open.
+3. **The map.** Public pins, with the most popular (eligible public-post ratings over the last 90 days) first when zoomed out; saves do not affect ranking or break ties (FR-MAP-04, P16). Places with no posts and no photo get no pin but are searchable. Public summary values appear only after 3 eligible public posts; price additionally needs 3 distinct price-givers. Each pin: a category icon and a line such as "₦15–25k · 8 of 10 worth it". Category chips (All, Eat, Drinks, Cafés, Go out, Outdoors, Free or cheap), an **Everyone / People I follow** switch, the **"This weekend near you"** strip, and a list view for light data use. Bottom bar: Map · Search · + · Feed · Profile.
+4. **Tap a pin:** name, area and best photo. A public summary appears only after 3 eligible public posts; below that, show visible posts with their authors. Friend-specific views may include friends-only posts the viewer can see. Never show public "Been here" or save counts. Also show people the viewer follows who went. Buttons: Save · Share · Open.
 5. **Place page:** photo grid, summary (worth-it %, price, tags), posts (people you follow first, then newest or most liked), venue replies clearly labelled, Directions (opens Google Maps), Report.
 6. **Tap a post:** photos, words, likes, comments, the poster's profile and a Follow button.
 7. **Sign-up** (when the user tries to save, like, follow or post): Google, Apple or an email one-time code, phone optional (row 20); confirm 18 or over; choose a username; then optional display name, photo, bio, "follow a few people" suggestions and interests.
@@ -95,8 +95,8 @@ A venue claims its page, replies once per post, and reports factual errors or fa
 ## Kept from earlier decisions
 - The trust rule (0002), for when visibility sales start.
 - Price per head, Worth it / Mid / No, practical tags, outing spots and the "Free or cheap" chip (0002, 0003).
-- Anti-gaming: one rating per place per 30 days, new accounts count half, price as buckets, coordinated rating bursts use flag mode during the private beta and hold mode before public launch, no verdict until 3 people have rated, extra checks for suspicious accounts, no receipts from users (0003; FR-POST-11 to 13 and 16 to 18, FR-MAP-12, FR-MOD-08); accounts linked to a venue's claimed page can't rate it once venue claims ship (FR-VEN-06, later). Phone is optional; see row 20. **Update 2026-10-14 (T17, Tolu):** FR-POST-17 bursts are flagged for review within a day and stay in totals during the private beta; hold mode starts before public launch. **Update 2026-10-14 (EC-78, Tolu):** FR-POST-13 young-account bursts use that same flag mode during the beta.
-- Honesty labels on team-seeded places ("NOW team · visited [date]") and no percentages until 3 people have rated (0003).
+- Anti-gaming: one rating per place per 30 days, new accounts count half, price as buckets, coordinated rating bursts use flag mode during the private beta and hold mode before public launch, public place summaries appear only after 3 eligible public posts (P16, accepted by Isaac 2026-10-17), extra checks for suspicious accounts, no receipts from users (0003; FR-POST-11 to 13 and 16 to 18, FR-MAP-12, FR-MOD-08); accounts linked to a venue's claimed page can't rate it once venue claims ship (FR-VEN-06, later). Phone is optional; see row 20. **Update 2026-10-14 (T17, Tolu):** FR-POST-17 bursts are flagged for review within a day and stay in totals during the private beta; hold mode starts before public launch. **Update 2026-10-14 (EC-78, Tolu):** FR-POST-13 young-account bursts use that same flag mode during the beta.
+- Honesty labels on team-seeded places ("NOW team · visited [date]") and no public summary until at least 3 eligible public posts (0003; amended by P16, accepted 2026-10-17).
 - No live location in the first release, no home pins, date never time, 18+ at launch (0002, 0006).
 - Groups, voting and chat out of the first release; a plain Share link stays (0003, Isaac's changes).
 - One area first for founder effort (0002 §3).
