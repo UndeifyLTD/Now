@@ -16,7 +16,7 @@ How the app is tested outside the security suites (which are in [security.md](se
 
 | ID | Task | Owner | Reviewer | Depends on | Delivers | M | Size | Gate | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| QA-01 | **App test setup:** unit and component tests (Jest and React Native Testing Library) running in CI. | Tolu | Isaac | APP-01, FND-07 | — | M1 | S | Code | ⬜ |
+| QA-01 | **App test setup:** unit and component tests (Jest and React Native Testing Library) running in CI. **Done 2026-10-17 (Tolu with Claude):** Jest 29 with jest-expo 57 and React Native Testing Library 13.3 (the version expo-router's test helpers are built for); test functions imported from `@jest/globals`; `pnpm test` from the root; CI runs the tests on every pull request and push to `main`. | Tolu | Isaac | APP-01, FND-07 | — | M1 | S | Code | ✅ |
 | QA-02 | **End-to-end smoke tests on a device** (Maestro): the M1 journey (sign in, map, post, a friend sees it, a stranger doesn't), extended at M2 to every main journey. | Tolu | Isaac | APP-33, MAP-08 | NFR-COMP-01 | M2 | M | Code | ⬜ |
 | QA-03 | **Device lab** (test strategy §5): a recent low-end Android with 3 GB RAM (Tecno or Infinix), a mid-range Android, a recent iPhone and an older iPhone on the chosen minimum iOS version; SIMs on MTN, Airtel, Glo and 9mobile, and numbers from each allowlisted country, for the SMS spike. | Isaac | Tolu | — | NFR-COMP-02 | M0 | S | — | ⬜ |
 | QA-04 | **Speed and data budgets on the devices:** photos about 200 KB, a 5-minute session under 10 MB, the feed within 1 second; the map's own budget is MAP-14 and the preview card's is APP-30. | Tolu | Isaac | QA-03, APP-27, APP-36, MAP-14 | NFR-PERF-03, NFR-PERF-05, NFR-PERF-07 | M3 | M | Code | ⬜ |

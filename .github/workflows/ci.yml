@@ -46,6 +46,23 @@ jobs:
       - name: Lint, format and type checks
         run: pnpm check
 
+      # Unit and component tests (QA-01).
+      - name: Tests
+        run: pnpm test
+
+      # The development-only test sign-in (app/src/app/sign-in.tsx) must never reach a
+      # release bundle (security review of APP-03). Release bundles set __DEV__ to false.
+      - name: Release bundle has no development sign-in
+        working-directory: app
+        env:
+          EXPO_NO_TELEMETRY: '1'
+        run: |
+          pnpm exec expo export --platform android --no-bytecode --output-dir "$RUNNER_TEMP/release-bundle"
+          if grep -rq "dev-member" "$RUNNER_TEMP/release-bundle"; then
+            echo "The development-only sign-in is in a release bundle."
+            exit 1
+          fi
+
   audit:
     name: Dependency audit
     runs-on: ubuntu-24.04

@@ -7,7 +7,8 @@
     "start": "expo start --dev-client",
     "android": "expo start --dev-client --android",
     "typecheck": "tsc -p tsconfig.json",
-    "doctor": "expo-doctor"
+    "doctor": "expo-doctor",
+    "test": "jest"
   },
   "dependencies": {
     "expo": "57.0.27",
@@ -26,7 +27,20 @@
     "react-native-worklets": "0.10.1"
   },
   "devDependencies": {
+    "@babel/runtime": "7.29.10",
+    "@jest/globals": "29.7.0",
+    "@react-native/jest-preset": "0.86.3",
     "@react-native/metro-config": "0.86.3",
-    "@types/react": "~19.2.18"
+    "@testing-library/react-native": "13.3.3",
+    "@types/react": "19.2.18",
+    "jest": "29.7.0",
+    "jest-expo": "57.0.5",
+    "react-test-renderer": "19.2.3"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "transformIgnorePatterns": [
+      "node_modules/(?!(?:\\.pnpm/)?((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg|standard-navigation))"
+    ]
   }
 }
