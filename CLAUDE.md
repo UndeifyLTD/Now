@@ -2,6 +2,8 @@
 
 NOW is Undeify's social map of places, starting in Lagos. This repo holds its decisions, requirements, plans and (later) code. Start with `docs/roadmap.md` ("Start here") and `docs/document-register.md`.
 
+**When Isaac pulls, or anyone asks "what is next":** first show the "Waiting on Isaac" list in `docs/roadmap.md` ("Start here"). It holds the decisions and tasks that block Tolu. Keep it up to date as items clear.
+
 ## Hard rules
 - **Never commit or push** unless Isaac or Tolu explicitly says so in this conversation. Approving content is not approval to commit. Leave changes in the working tree and report them.
 - **Documents may be changed only by Isaac, Tolu, or Claude on their instruction**, through a pull request approved by Isaac or Tolu (`CONTRIBUTING.md`, `.github/CODEOWNERS`).

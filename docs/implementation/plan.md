@@ -137,7 +137,7 @@ Things outside the code that the beta can't start without. Several take weeks fr
 
 | ID | Task | Owner | Reviewer | Depends on | Delivers | M | Size | Gate | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| OPS-01 | **Domain:** choose and buy one that can survive a rename (NOW is a working name, decision 0005). Needed for share links, invites, email and app links. Start by: M0. | Isaac | Tolu | — | FR-SHR-01 | M0 | S | — | ⬜ |
+| OPS-01 | **Domain:** choose and buy one that can survive a rename (NOW is a working name, decision 0005). Needed for share links, invites, email and app links. Start by: M0. **Done 2026-10-16 by Tolu:** undeify.com on Namecheap (registrar lock, domain privacy, auto-renew; registered to Tolu personally until Undeify Ltd exists); email on Zoho Mail Free (info@; SPF and DMARC set, DKIM to check). | Isaac | Tolu | — | FR-SHR-01 | M0 | S | — | ✅ |
 | OPS-02 | **Engage the lawyer:** legal items 1, 2, 7, 12, 16, 17, 24 and 35, and the drafts (privacy notice, terms, DPIA). Production can't hold real people's data before this review (0008 condition 3). Start by: M0. | Isaac | Tolu | — | NFR-PRIV-05 | M0 | M | — | ⬜ |
 | OPS-03 | **Apply for PhotoDNA and Arachnid Shield** (vetting takes weeks; needed before sign-ups open beyond invites). Start by: M0. | Isaac | Tolu | OPS-01 | FR-MOD-01 | M0 | S | — | ⬜ |
 | OPS-04 | **SMS provider account:** sender ID registration and prices in writing, after SPK-03. | Tolu | Isaac | SPK-03 | NFR-REL-07 | M1 | S | — | ⬜ |

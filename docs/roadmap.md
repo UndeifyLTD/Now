@@ -6,7 +6,7 @@ Status: **Draft v2, updated by Junior on 2026-10-14** after Isaac accepted decis
 
 Read this section first. It says what is happening now and what to do next. If something is not written here or in a linked document, ask Isaac; don't guess.
 
-- **Phase:** design, moving to the build of a private beta. No product code exists yet.
+- **Phase (2026-10-17):** building the private beta (milestone M0, foundations). Built so far: the repo skeleton and CI (FND-06, FND-07), the Expo app on SDK 57 (APP-01, opens on Tolu's iPhone in Expo Go), app tests (QA-01), and navigation with the sign-in gate (APP-03). The domain **undeify.com** is bought, with email on Zoho.
 - **What NOW is (since 2026-10-14):** a social map of places. Users post about places they've been (photos, their own words, Worth it / Mid / No, an optional price per head), follow each other by username, and open a map of public pins. The team seeds one area so the map isn't empty; users build the rest. Decision [0006](decisions/0006-now-as-a-social-map.md), proposed by Tolu and accepted by Isaac. The full walkthrough is in [product/user-walkthrough.md](product/user-walkthrough.md); following and friends in [product/following-and-friends.md](product/following-and-friends.md).
 - **Company priority (Isaac, 2026-10-14):** NOW goes first. Lingora is on hold until further notice, to resume once there is data on whether users need it (expected end of 2026 or early 2027).
 - **The test:** a 4-week private beta of the real app on Android and iOS ([validation/beta-plan.md](validation/beta-plan.md)), replacing the WhatsApp concierge test. Because the beta is a real app, **the tech stack comes first**.
@@ -15,8 +15,49 @@ Read this section first. It says what is happening now and what to do next. If s
   2. Beta pass marks locked 2026-10-15 (T14, decision 0010); welcome screen (P13) decided 2026-10-14; sign-in decided by 0009 (accepted 2026-10-15); 🟡 0012 proposed 2026-10-16: VerifyNow codes until Undeify Ltd is registered, waiting for Isaac. Owner: Isaac, Tolu.
   3. Capacity (T1); the area is settled (no focus area, 0010); seed budget decided by 0007. Owner: Isaac, Tolu.
   4. Junior drafts the participant notice (legal item 1), the community rules and the interview script. Owner: Junior.
-- **Waiting on:** both founders (backups in a separate AWS account, E16; the place requirements and P16 from 2026-10-15), Isaac (a domain; engaging the lawyer; applying for PhotoDNA and Arachnid Shield).
+- **Waiting on:** see **"Waiting on Isaac"** just below.
 - **Where things live:** requirements in [requirements/srs.md](requirements/srs.md) and risks in [requirements/risk-register.md](requirements/risk-register.md); decisions in [decisions/](decisions/); the beta in [validation/beta-plan.md](validation/beta-plan.md); product detail in [product/](product/); undecided questions in [open-questions.md](open-questions.md); legal items in the [legal action list](legal/legal-action-list.md); research in [research/](research/).
+
+## Waiting on Isaac (recorded by Tolu, 2026-10-17)
+
+**Isaac, or Isaac's Claude: read this first when you pull or ask what is next.** Tolu's work is blocked on the items below. Clear them in this order, and update this list as you go.
+
+**1. Decisions only Isaac can unblock**
+- **Decision [0012](decisions/0012-beta-sign-in-codes-through-verifynow.md):** VerifyNow sign-in codes until Undeify Ltd is registered (tested on MTN, Airtel, Glo and T2, including DND). It blocks BE-28 and APP-10 (sign-in).
+- **Open question P16** (public summaries from public posts only; Tolu chose the middle option) and the **14 place requirements** FR-POST-21 to 23, FR-PLC-13 to 21 and FR-MOD-10, all accepted by Tolu ([SRS](requirements/srs.md)). Their tasks are already in the plan, marked "waiting for Isaac".
+- **The contracts' two open points** ([contracts.md](implementation/contracts.md) status line): how P16 changes `place_stats` and the pin reads, and what `acting_member` in `create_post` is for and how the server checks it.
+- **CONTRIBUTING §3:** Tolu's addition that Dependabot pull requests need the other founder's approval, and that UndeifyIT never merges or approves.
+- **FND-06 no longer waiting for FND-01:** code review by agreement until GitHub Team is paid for.
+
+**2. Joint decisions (Isaac and Tolu)**
+- **DES-01, the design direction:** pick one from [prototypes/design-directions](../prototypes/design-directions/README.md). It blocks APP-02 and DES-02.
+- **GitHub Team** (about $4 per user per month): needed for FND-01 (branch protection) before any sign-in or member-data code is merged.
+- **E16 / OPS-16:** backups in a separate AWS account or not.
+- **Register Undeify Ltd with CAC:** unlocks our own SMS sender name and DND route, Meta (WhatsApp) verification, organisation store accounts (D-U-N-S) and the legal set-up.
+- **The estimate:** the plan says about 465 working days is "roughly 5 months"; at 40 hours a week for Tolu it looks closer to 10. Agree the beta cut line ([plan.md](implementation/plan.md) §10).
+
+**3. Isaac's tasks that block Tolu**
+| Isaac's task | Unblocks for Tolu |
+|---|---|
+| **DB-01** schemas, roles and settings | DB-10, DB-17, DB-30, FND-15: all of Tolu's database work (the biggest blocker) |
+| **FND-08** Supabase environments | Tolu already created the staging organisation and project (`now-staging`); finish local Docker and the rest. Unblocks 0012 condition 1. |
+| **QA-03** device lab (a low-end 3 GB Android) | SPK-01, the week-1 device test |
+| **SPK-02** map spike | the map work (MAP-*) |
+| **FND-07** CI, last steps | switch on Dependabot alerts and security updates in the repo settings |
+| **FND-09, FND-10** AWS | photos, tiles, backups |
+
+**4. Isaac's other M0 items**
+- **OPS-02, engage the lawyer** (critical path for the whole beta).
+- **OPS-03, apply for PhotoDNA and Arachnid Shield:** now possible, since undeify.com exists; vetting takes weeks.
+- FND-03, FND-04, SEC-01, SEC-03, DB-02, DB-03, SPK-05.
+
+**5. For Isaac's information**
+- **OPS-01 done by Tolu:** undeify.com bought on Namecheap (2026-10-16, registrar lock, domain privacy, auto-renew); email on Zoho Mail Free (info@, with SPF and DMARC; check DKIM). Registered to Tolu personally until Undeify Ltd exists.
+- **Pushed straight to `main` at Tolu's request, for review after the fact:** APP-01 (5fce7e5), QA-01 and APP-03 (665ad37, with a now-security-reviewer pass: no Critical or High, four findings fixed).
+- **Sentry:** the free plan allows one user, so Tolu signs in and Isaac gets alerts by email (FND-12).
+- **UndeifyIT** is still a member of the GitHub organisation, with read access to the repo. Remove it, and require two-factor sign-in for the organisation.
+- **pnpm on Windows:** pnpm hangs when it hands off to the pinned copy named in `packageManager`. Workaround: run the pinned copy directly. A likely fix is `managePackageManagerVersions: false` in `pnpm-workspace.yaml` (Isaac's call).
+- **Expo:** project `@undeifyltd/now`; the old empty "Undeify LTD" project can be deleted. Isaac should use his own Expo account, invited to `undeifyltd`, not a shared one.
 
 ### Status key
 
