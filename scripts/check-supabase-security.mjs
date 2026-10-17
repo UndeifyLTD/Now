@@ -11,7 +11,10 @@ const configPath = path.join(repoRoot, 'supabase', 'config.toml');
 
 const readText = (filePath) => fs.readFileSync(filePath, 'utf8');
 const migrationFiles = fs.existsSync(migrationDir)
-  ? fs.readdirSync(migrationDir).filter((name) => name.endsWith('.sql')).sort()
+  ? fs
+      .readdirSync(migrationDir)
+      .filter((name) => name.endsWith('.sql'))
+      .sort()
   : [];
 
 const configText = readText(configPath);
@@ -20,11 +23,31 @@ const migrationText = migrationFiles
   .join('\n');
 
 const requiredConfigChecks = [
-  { name: 'API schema allowlist', check: /schemas\s*=\s*\[\s*"api"\s*,\s*"admin_api"\s*\]/.test(configText), message: 'config.toml must expose only api and admin_api.' },
-  { name: 'max_rows limit', check: /max_rows\s*=\s*100/.test(configText), message: 'config.toml must cap max_rows at 100.' },
-  { name: 'Realtime disabled', check: /^\[realtime\][\s\S]*?enabled\s*=\s*false/m.test(configText), message: 'Realtime must be disabled in local Supabase config.' },
-  { name: 'Storage disabled', check: /^\[storage\][\s\S]*?enabled\s*=\s*false/m.test(configText), message: 'Storage must be disabled in local Supabase config.' },
-  { name: 'Seed disabled', check: /^\[db\.seed\][\s\S]*?enabled\s*=\s*false/m.test(configText), message: 'DB seed must stay disabled.' },
+  {
+    name: 'API schema allowlist',
+    check: /schemas\s*=\s*\[\s*"api"\s*,\s*"admin_api"\s*\]/.test(configText),
+    message: 'config.toml must expose only api and admin_api.',
+  },
+  {
+    name: 'max_rows limit',
+    check: /max_rows\s*=\s*100/.test(configText),
+    message: 'config.toml must cap max_rows at 100.',
+  },
+  {
+    name: 'Realtime disabled',
+    check: /^\[realtime\][\s\S]*?enabled\s*=\s*false/m.test(configText),
+    message: 'Realtime must be disabled in local Supabase config.',
+  },
+  {
+    name: 'Storage disabled',
+    check: /^\[storage\][\s\S]*?enabled\s*=\s*false/m.test(configText),
+    message: 'Storage must be disabled in local Supabase config.',
+  },
+  {
+    name: 'Seed disabled',
+    check: /^\[db\.seed\][\s\S]*?enabled\s*=\s*false/m.test(configText),
+    message: 'DB seed must stay disabled.',
+  },
 ];
 
 const schemaChecks = [
@@ -34,8 +57,15 @@ const schemaChecks = [
   { name: 'private schema', pattern: /create\s+schema\s+if\s+not\s+exists\s+private/i },
   { name: 'analytics schema', pattern: /create\s+schema\s+if\s+not\s+exists\s+analytics/i },
   { name: 'extensions schema', pattern: /create\s+schema\s+if\s+not\s+exists\s+extensions/i },
-  { name: 'public privilege revocation', pattern: /revoke\s+create\s+on\s+schema\s+public\s+from\s+public,\s*anon,\s*authenticated/i },
-  { name: 'sensitive schema revocation', pattern: /revoke\s+all\s+on\s+schema\s+api,\s*admin_api,\s*app,\s*private,\s*analytics\s+from\s+public,\s*anon,\s*authenticated/i },
+  {
+    name: 'public privilege revocation',
+    pattern: /revoke\s+create\s+on\s+schema\s+public\s+from\s+public,\s*anon,\s*authenticated/i,
+  },
+  {
+    name: 'sensitive schema revocation',
+    pattern:
+      /revoke\s+all\s+on\s+schema\s+api,\s*admin_api,\s*app,\s*private,\s*analytics\s+from\s+public,\s*anon,\s*authenticated/i,
+  },
 ];
 
 const failures = [];
@@ -52,7 +82,11 @@ for (const check of schemaChecks) {
   }
 }
 
-const functionBlocks = [...migrationText.matchAll(/create\s+(?:or\s+replace\s+)?function\s+([a-zA-Z_][\w$]*)\.([a-zA-Z_][\w$]*)\s*\(([^)]*?)\)\s*(?:returns\s+[^;]+)?\s*(?:language\s+[^\n]+)?\s*as\s*\$\$([\s\S]*?)\$\$/gi)];
+const functionBlocks = [
+  ...migrationText.matchAll(
+    /create\s+(?:or\s+replace\s+)?function\s+([a-zA-Z_][\w$]*)\.([a-zA-Z_][\w$]*)\s*\(([^)]*?)\)\s*(?:returns\s+[^;]+)?\s*(?:language\s+[^\n]+)?\s*as\s*\$\$([\s\S]*?)\$\$/gi,
+  ),
+];
 const allowList = {
   api: new Set(),
   admin_api: new Set(),
@@ -71,11 +105,11 @@ for (const block of functionBlocks) {
 }
 
 if (failures.length > 0) {
-  console.error('Supabase security checks failed:');
+  process.stderr.write('Supabase security checks failed:\n');
   for (const failure of failures) {
-    console.error(`- ${failure}`);
+    process.stderr.write(`- ${failure}\n`);
   }
   process.exit(1);
 }
 
-console.log('Supabase security checks passed.');
+process.stdout.write('Supabase security checks passed.\n');

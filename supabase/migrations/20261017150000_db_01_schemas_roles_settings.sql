@@ -12,6 +12,7 @@ create extension if not exists pgcrypto with schema extensions;
 revoke create on schema public from public, anon, authenticated;
 revoke all on schema api, admin_api, app, private, analytics from public, anon, authenticated;
 grant usage on schema api to anon, authenticated;
+grant usage on schema admin_api to authenticated;
 grant usage on schema extensions to anon, authenticated;
 
 revoke all privileges on all tables in schema api, admin_api, app, private, analytics
