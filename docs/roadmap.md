@@ -6,7 +6,7 @@ Status: **Draft v2, updated by Junior on 2026-10-14** after Isaac accepted decis
 
 Read this section first. It says what is happening now and what to do next. If something is not written here or in a linked document, ask Isaac; don't guess.
 
-- **Phase (2026-10-17):** building the private beta (milestone M0, foundations). Built so far: the repo skeleton and CI (FND-06, FND-07), the Expo app on SDK 57 (APP-01, opens on Tolu's iPhone in Expo Go), app tests (QA-01), and navigation with the sign-in gate (APP-03). The domain **undeify.com** is bought, with email on Zoho.
+- **Phase (2026-10-17):** building the private beta (milestone M0, foundations). Built so far: the repo skeleton and CI (FND-06, FND-07), the Expo app on SDK 57 (APP-01, opens on Tolu's iPhone in Expo Go), app tests (QA-01), navigation with the sign-in gate (APP-03), DB-01 schemas and roles on staging, and FND-15 shared types and validation (PR #7). DB-02 and DB-03 are in progress. The domain **undeify.com** is bought, with email on Zoho.
 - **What NOW is (since 2026-10-14):** a social map of places. Users post about places they've been (photos, their own words, Worth it / Mid / No, an optional price per head), follow each other by username, and open a map of public pins. The team seeds one area so the map isn't empty; users build the rest. Decision [0006](decisions/0006-now-as-a-social-map.md), proposed by Tolu and accepted by Isaac. The full walkthrough is in [product/user-walkthrough.md](product/user-walkthrough.md); following and friends in [product/following-and-friends.md](product/following-and-friends.md).
 - **Company priority (Isaac, 2026-10-14):** NOW goes first. Lingora is on hold until further notice, to resume once there is data on whether users need it (expected end of 2026 or early 2027).
 - **The test:** a 4-week private beta of the real app on Android and iOS ([validation/beta-plan.md](validation/beta-plan.md)), replacing the WhatsApp concierge test. Because the beta is a real app, **the tech stack comes first**.
@@ -38,8 +38,7 @@ Read this section first. It says what is happening now and what to do next. If s
 **3. Isaac's tasks that block Tolu**
 | Isaac's task | Unblocks for Tolu |
 |---|---|
-| **DB-01** schemas, roles and settings | DB-10, DB-17, DB-30, FND-15: all of Tolu's database work (the biggest blocker) |
-| **FND-08** Supabase environments | Tolu already created the staging organisation and project (`now-staging`); finish local Docker and the rest. Unblocks decision 0012 condition 1. |
+| **DB-02, DB-03** SQL/API test harness and database CI guards | Initial harness and guards are in CI; finish feature-specific access tests as DB-10/20/30/31 add real functions and tables, before those surfaces are accepted |
 | **QA-03** device lab (a low-end 3 GB Android) | SPK-01, the week-1 device test |
 | **SPK-02** map spike | the map work (MAP-*) |
 | **FND-07** CI, last steps | switch on Dependabot alerts and security updates in the repo settings |
@@ -48,7 +47,7 @@ Read this section first. It says what is happening now and what to do next. If s
 **4. Isaac's other M0 items**
 - **OPS-02, engage the lawyer** (critical path for the whole beta).
 - **OPS-03, apply for PhotoDNA and Arachnid Shield:** now possible, since undeify.com exists; vetting takes weeks.
-- FND-03, FND-04, SEC-01, SEC-03, DB-02, DB-03, SPK-05.
+- FND-03, FND-04, SEC-01, SEC-03, SPK-05.
 
 **5. For Isaac's information**
 - **OPS-01 done by Tolu:** undeify.com bought on Namecheap (2026-10-16, registrar lock, domain privacy, auto-renew); email on Zoho Mail Free (info@, with SPF and DMARC; check DKIM). Registered to Tolu personally until Undeify Ltd exists.
