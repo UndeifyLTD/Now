@@ -14,7 +14,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r --workspace-concurrency=1 run typecheck",
-    "test": "pnpm -r --workspace-concurrency=1 --if-present run test"
+    "test": "pnpm -r --workspace-concurrency=1 --if-present run test",
+    "supabase:check": "node scripts/check-supabase-security.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

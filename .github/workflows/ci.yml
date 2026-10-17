@@ -58,6 +58,9 @@ jobs:
       - name: Database access tests
         run: supabase test db
 
+      - name: Supabase security checks
+        run: pnpm supabase:check
+
       - name: Lint, format and type checks
         run: pnpm check
 

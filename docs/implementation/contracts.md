@@ -1,6 +1,6 @@
 # Contracts between the two builders
 
-**Owners:** Isaac and Tolu, jointly. **Status:** v1, agreed by Isaac and Tolu on 2026-10-15 (CON-01); drafted by Junior for Isaac. **Two open points before the M1 freeze (CON-02):** (1) open question P16 may change the totals behind `place_stats`, `get_pins_tile`, `get_follow_pins` and the place reads (public posts only, waiting for Isaac); (2) what `acting_member` in `create_post` is for and how the server checks it (assumed: team accounts only, never posting as another member), for the security review. **Change control:** Isaac, Tolu or Junior on their instruction ([CONTRIBUTING](../../CONTRIBUTING.md) §2); a change to a contract needs **both** founders (section 1).
+**Owners:** Isaac and Tolu, jointly. **Status:** v1, agreed by Isaac and Tolu on 2026-10-15 (CON-01); P16 resolved by both founders on 2026-10-17 and reflected here. **One open point before the M1 freeze (CON-02):** what `acting_member` in `create_post` is for and how the server checks it (assumed: team accounts only, never posting as another member), for the security review. Public place summaries use public posts only; a friends' view may include friends-only posts the viewer can see. "Been here" taps and saves do not affect public summaries or ranking. `place_stats` remains inaccessible to API roles and functions return only view-appropriate values. **Change control:** Isaac, Tolu or Junior on their instruction ([CONTRIBUTING](../../CONTRIBUTING.md) §2); a change to a contract needs **both** founders (section 1).
 
 A contract is the fixed shape of something one founder builds and the other uses: a database function, a shared table read, a server endpoint or an app component. Agreeing them first lets both founders build at the same time: each writes against the contract, with stubs or mock data, and nobody waits for the other's code, only for the agreed shape. The design behind every function is in [system architecture](../engineering/system-architecture.md) §4.3; the tasks that build them are in the [workstreams](plan.md#2-workstreams-and-who-owns-what). Sections: 1 rules, 2 database helpers between owners, 3 who owns which table, 4 functions the app and web call, 5 shared app components, 6 server endpoints.
 
@@ -34,7 +34,7 @@ These live in the `private` schema and are never exposed to the app.
 | `private.drop_from_inbox(member, author)` | Tolu (DB-41) | Isaac's unfollow, remove follower and block (DB-22, DB-23) | `(member uuid, author uuid) → void` | Yes (DB-17): does nothing |
 | `private.publish_post(post)` | Tolu (DB-34) | Isaac's "clear a hold" staff function (DB-61) | `(post uuid) → void`; the one way a post goes live; refuses a once-live post | No, real at M1 |
 | `private.merge_places(from, into)` | Tolu (DB-48) | Isaac's staff merge (DB-61) | `(from uuid, into uuid) → void` | No |
-| `place_stats` read for pins | Tolu (DB-37) | Isaac's `get_pins_tile` (DB-55) | Isaac reads `public_pin`, `category`, verdict and price fields **already past their thresholds**; `place_stats` itself is never readable by API roles | No |
+| `place_stats` read for pins | Tolu (DB-37) | Isaac's `get_pins_tile` (DB-55) | Isaac reads `public_pin`, `category`, verdict and price fields derived from public posts only and **already past their thresholds**; `place_stats` itself is never readable by API roles. Friend-specific place reads may include friends-only posts the viewer can see. Saves and "Been here" taps do not affect public results. | No |
 | `private.check_rate(key, action)` | Isaac (DB-04) | Every write that has a limit, and `send-sms` (per number, per country) | `(key text, action text) → void or "too many" error`; the key is a member ID or a keyed hash | No |
 | `private.erase_member_social(member)`, `private.delete_member_photos(member)`, `private.delete_post_photos(post)` | Isaac (DB-65) | Tolu's account and post purges (DB-14, DB-35) | Delete the rows, log each to `revocation_log`, queue the file deletions | No |
 | `private.queue_review(kind, ref, note)` | Isaac (DB-60) | Tolu's import when a match isn't clear (DB-47), place corrections | Adds an item to the moderation queue | No |
@@ -74,7 +74,7 @@ Each table has one owner, who writes its migration and its rules. The other foun
 | Places | `add_place(name, category, lat, lng)`, `find_same_place(name, lat, lng)` | Member | → pending place; matches only from places the member may see | Tolu (DB-36) | M2 |
 | Photos | `request_photo_uploads(count)` | Member | → photo IDs and 10-minute tickets | Isaac (DB-51) | M1 |
 | Posts | `create_post(acting_member, place, photos[{receipt, location_result}], verdict, price, tags, text, audience, list, picks, timer, post_now, visited_month)` | Member | → post ID, status `scheduled` or `held` | Tolu (DB-32) | M1 |
-| Posts | `move_post(post, new_place)` (proposed, FR-POST-21) | Member (author) | → post at the new place; within 7 days | Tolu (DB-54) | M2 |
+| Posts | `move_post(post, new_place)` (FR-POST-21, accepted by Isaac 2026-10-17) | Member (author) | → post at the new place; within 7 days | Tolu (DB-54) | M2 |
 | Posts | `get_post(id)`, `update_post(...)`, `delete_post(id)` | Member | → post; held edit keeps old text | Tolu (DB-35) | M2 |
 | Posts | `change_audience(post, audience, list, picks, post_now)` | Member (author) | → current and waiting audience | Isaac (DB-27) | M2 |
 | Feed | `get_following_feed(cursor)`, `get_near_feed(lat, lng, cursor)` | Member (Near you also guest) | → posts, date only | Tolu (DB-41) | M1 |
@@ -100,7 +100,7 @@ Each table has one owner, who writes its migration and its rules. The other foun
 | `<NowMap mode filters onPinPress />` | Isaac (MAP-06) | Map home (MAP-08), profile map tab (MAP-12) | Draws the base map and pins; reports a tapped place |
 | `<PlacePreviewCard pin />` | Tolu (APP-30) | Map home (MAP-08, MAP-13) | Takes the tapped pin's data (place ID, name, category, totals) and shows it at once, then fetches the preview |
 | `<WeekendStrip location />` | Tolu (APP-37) | Map home (MAP-08) | The rounded location or the chosen area |
-| `<ReportButton target />` | Isaac (APP-50, APP-52) | Post, comment, photo, profile and place screens | `{ type, id }`; places get "Something's wrong with this place", posts get "Wrong place" (proposed) |
+| `<ReportButton target />` | Isaac (APP-50, APP-52) | Post, comment, photo, profile and place screens | `{ type, id }`; places get "Something's wrong with this place", posts get "Wrong place" (FR-PLC-13 and FR-MOD-10, accepted by Isaac 2026-10-17) |
 | `<FollowButton username />` | Isaac (APP-21) | Profile, suggestions, place page | Shows and changes the relationship |
 
 ## 6. Server endpoints

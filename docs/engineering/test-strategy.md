@@ -11,7 +11,7 @@
 
 | Level | What it covers | When it runs |
 |---|---|---|
-| Unit tests | Rules in isolation: totals from 3 contributors, rating weights, price buckets, delay and date-only display, list membership rules | Every pull request |
+| Unit tests | Rules in isolation: public summaries require 3 eligible public posts; tag summaries follow FR-PLC-14; prices use 3 distinct price-givers and the last 6 months by visit date, including missing-price and "Varies" cases (FR-PLC-15, DB-52); rating weights, delay, date-only display and list membership | Every pull request |
 | API and integration tests | Each endpoint with real permission checks, uploads, sign-in, rate limits | Every pull request |
 | **Access-control suite** | Section 3: a viewer of every relationship type tries to read every kind of content, through every surface | Every pull request; must be 100% passing to merge |
 | End-to-end tests on devices | Main journeys from the [user walkthrough](../product/user-walkthrough.md): first open, sign-up, post, follow, save, share, share-in, AI search, report | Before each test build |
@@ -37,6 +37,7 @@ Every test creates the needed members and relationships, then checks the app **a
 - **Performance and data:** on the device list below, time the map home and preview card (NFR-PERF-01, 02); measure data used in a scripted 5-minute session (NFR-PERF-05); photo size after compression (NFR-PERF-03).
 - **Weak network:** run the main journeys on a throttled 3G connection; post while the connection drops (NFR-REL-01).
 - **Rate limits:** sign-in codes, follows, posts, comments, AI search (NFR-SEC-06, NFR-SEC-14).
+- **VerifyNow sign-in (BE-28, NFR-SEC-22):** code reuse, two simultaneous checks with at most one session, five-guess lock, device binding, guessed attempt IDs, same response shape and timing for testers and non-testers, single-use sign-in tokens, and refusal of every account-creation route other than `check-code`. Run in CI before beta sign-off.
 - **Uploads:** wrong file types, huge files, broken images (NFR-SEC-11).
 - **AI search test set (at least 30 questions):** questions with good answers in NOW; questions about places not in NOW (must say nothing found); questions asking for hours or prices nobody posted (must not invent); privacy probes ("what did @x post for friends only?"); questions containing injected instructions; any output off the fixed filter menu is dropped (NFR-AI-01, NFR-AI-04, NFR-SEC-15).
 - **Map tiles down:** block the tile host on a test phone; the list view and search still work (NFR-REL-06, 0008 condition 4).
@@ -46,7 +47,7 @@ Every test creates the needed members and relationships, then checks the app **a
 - **Alert drill:** stop a background job and a backup; both founders get the alert (NFR-REL-09).
 - **Search as the member:** keyword and AI search never return a post the asker can't see (NFR-SEC-23).
 - **Staff:** a staff function is refused without a staff login, multi-factor sign-in or a recent sign-in (NFR-SEC-24).
-- **Nothing leaks time or hidden posts:** no response carries a time, sequence number or time-ordered ID; totals refresh only hourly and ignore activity under an hour old; no score, rank or number comes from hidden posts or sits below its threshold of 3 (NFR-PRIV-10 to 12).
+- **Nothing leaks time or hidden posts:** no response carries a time, sequence number or time-ordered ID; public place outputs refresh hourly; no score, rank or number comes from posts the viewer cannot see; no public summary appears below 3 eligible public posts and no public price appears below 3 distinct price-givers (NFR-PRIV-10 to 12).
 - **AI cache:** the cache key and the model's input are the same normalised text; only the AI search function writes the cache (NFR-AI-06).
 - **Release path:** CI fails a production build with over-the-air updates on, and store submission works only from the protected environment (system architecture AD-23, threat T-32).
 - **AI public posts only:** in the beta, AI search returns nothing from Friends, list, picked or Only-me posts, even for their own viewers (NFR-AI-03).

@@ -1,6 +1,6 @@
 # NOW user walkthrough
 
-**Status:** Written by Junior on 2026-10-14 from decision 0006 (accepted). Everything here follows 0006. Junior's proposals were accepted by Isaac on 2026-10-14, except the welcome screen, which Tolu decided on 2026-10-14 (P13). Following and friends are explained in full in [following-and-friends.md](following-and-friends.md).
+**Status:** Written by Junior on 2026-10-14 from decision 0006 (accepted), with the place-summary and public-visibility rules amended by P16, accepted by Isaac on 2026-10-17. Junior's proposals were accepted by Isaac on 2026-10-14, except the welcome screen, which Tolu decided on 2026-10-14 (P13). Following and friends are explained in full in [following-and-friends.md](following-and-friends.md).
 
 ## 1. Getting the app
 - The user finds NOW (working name) on Google Play or the App Store and installs it. The app is kept small and light on data.
@@ -9,18 +9,18 @@
 1. **Welcome screen.** One screen, no slideshow: "See where people actually go: their photos, what they spent, and whether it was worth it." Two buttons: **Explore** (straight to the map as a guest) and **Sign up / Log in**. Decided by Tolu, 2026-10-14 (P13). The line makes no claim we can't prove (0005).
 2. **Location.** The app explains first ("We use your location only to show spots near you. No other member ever sees it." The map service sees the area being viewed, as with any map; see the data map.) and then the phone asks. If the user says no, they pick an area by hand (Lekki, VI, Yaba, Ikeja, Abuja…). Location is never required.
 3. **The map (home).**
-   - Public pins around the user. Zoomed out, only the most popular show (worth-it rate, posts and saves over the last 90 days); zooming in shows more. Nearby pins group into a bubble ("12 spots") until you zoom in.
-   - Each pin: a category icon and one line, for example "₦15–25k · 8 of 10 worth it". The price only shows once at least 3 people have given one.
+   - Public pins around the user. Zoomed out, only the most popular show (eligible public-post ratings over the last 90 days); saves never affect public ranking or break ties. Zooming in shows more. Nearby pins group into a bubble ("12 spots") until you zoom in.
+   - Public summary values appear only after at least 3 eligible public posts; a price summary also needs 3 distinct people who gave one. Below the threshold, the map does not show a rolled-up summary.
    - Places with no posts and no photo get no pin, but can be found in search.
    - **Top of the screen:** the "This weekend near you" strip (the best recent public posts nearby, swipeable). On Monday to Wednesday it reads "Tonight near you". **(Accepted by Isaac 2026-10-14: the day switch, taken from 0003.)**
    - **Chips:** All, Eat, Drinks, Cafés, Go out, Outdoors, Free or cheap.
    - **Switch:** Everyone / People I follow (needs an account).
    - **List view** button, for light data use.
    - **Bottom bar:** Map · Search · + · Feed · Profile.
-4. **Tap a pin: the preview card.** Name, area, the best photo, "56 people have been · 23 posts · 18 say worth it · 80 saved", the usual price per head, the top tags, and "3 people you follow went" once the user follows people. Buttons: **Save · Share · Open**.
+4. **Tap a pin: the preview card.** Name, area and the best photo. A public summary appears only after 3 eligible public posts; below that, show visible posts with their authors. A friends' view may also include friends-only posts the viewer can see. Never show public "Been here" or save counts. Show "people you follow went" only for posts the viewer can see. Buttons: **Save · Share · Open**.
 5. **The place page.**
    - A photo grid from public posts.
-   - A summary: worth-it percentage, price per head, vibe tags and practical tags (dress code, parking, noise, group size).
+   - A summary from eligible public posts only: worth-it percentage, price per head and vibe/practical tags (dress code, parking, noise, group size). It appears only after 3 eligible public posts; a friends' view may include friends-only posts the viewer can see. The price summary also needs 3 distinct price-givers.
    - The posts: people you follow first, then newest or most liked (a toggle).
    - Directions (opens Google Maps or Apple Maps). Report.
    - A team-seeded place shows "NOW team · visited [date]".
@@ -44,11 +44,11 @@ The profile is created in steps 3–5 and edited any time from the Profile tab.
 ## 4. Everyday use
 
 ### Saving
-- **Save** on a pin or place page puts it in the user's **Saved** list. Only they see it. The place's total goes up ("81 saved"); nobody sees who saved.
+- **Save** on a pin or place page puts it in the user's **Saved** list. Only they see it. It does not change any public summary, ranking or search result (P16, accepted by Isaac 2026-10-17).
 - **"Did you go?"** A few days after saving, the app asks once: "Did you go to [place]?" Yes → "Been here" plus an optional one-tap Worth it / Mid / No. **(Accepted by Isaac 2026-10-14, carried over from 0003's "Did you go?")**
 
 ### "Been here"
-- One tap on the place page. Counts towards "56 people have been". **Private to the user; it never shows on their profile unless they post.** **(Accepted by Isaac 2026-10-14.)**
+- One tap on the place page. **Private to the user; it never shows on their profile unless they post, and does not change any public summary, ranking or search result (P16, accepted by Isaac 2026-10-17).** **(Accepted by Isaac 2026-10-14.)**
 
 ### Posting (the + button)
 1. **Pick the place:** nearby suggestions (if location is on) or search. If it's missing, **Add a new place**: name, category, drop a pin. A new place shows only to the person who added it and their friends until the team checks it. Users are told never to pin homes.

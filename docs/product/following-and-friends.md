@@ -39,7 +39,7 @@ Rules behind the table (accepted by Isaac 2026-10-14):
 - **List members never see who else is on a list,** and nobody is told when they're added or removed. A post shared to a list shows its viewers a small "shared with a list" label.
 - **Posts stay up.** NOW's audience picker works like Snapchat's, but posts don't disappear after 24 hours; they are the map's memory.
 - **A private account's posts never become public pins** on other people's maps.
-- **Every audience counts anonymously in a place's totals** ("56 have been · 18 say worth it"), but only once at least 3 people have contributed, so a small number can't point to one person. The app tells you this when you post.
+- **Public place summaries use public posts only** and appear only after at least 3 eligible public posts; below that, the app shows the posts with their authors, not a place verdict. A friend's view may also include friends-only posts that friend can see. Private posts, saves and "Been here" taps never change what a stranger sees (P16, accepted by Isaac on 2026-10-17).
 - **"3 people you follow went"** only counts posts *you* are allowed to see. Otherwise the line would leak friends-only and private posts.
 
 ## 4. What each profile shows
@@ -87,12 +87,14 @@ No public rank, no streak, and no "who viewed your profile".
 - "Only me" posts are readable only by their owner.
 - A private account's posts never appear on public maps, place pages, search or share pages.
 - "People you follow went" never counts a post the viewer can't see.
-- Place totals under 3 contributors don't show.
+- A public place summary does not show until there are at least 3 eligible public posts; a public price summary also needs 3 distinct price-givers. Below the summary threshold, show posts with their authors.
 - A blocked user can't see, find, follow or comment through any endpoint when signed in (a guest sees only public content, RV1-09).
 - Deleting a list ends access at once to every post shared with it (EC-92).
 - Saved places and "Been here" taps are never visible to anyone else.
 
 ## Junior's proposals in this document (accepted)
-Accepted by Isaac on 2026-10-14: lists and picks hold friends only (with the list rules above); a private account's posts never become public pins; anonymous totals from 3 contributors; "people you follow went" counts only visible posts.
+Accepted by Isaac on 2026-10-14: lists and picks hold friends only (with the list rules above); a private account's posts never become public pins; the original anonymous-total threshold (amended by P16 on 2026-10-17); "people you follow went" counts only visible posts.
 
-Also accepted by Isaac on 2026-10-14: friends listed first on place cards; switching to private keeps existing followers; follow speed and churn limits.
+Also accepted by Isaac on 2026-10-14: friends listed first on place cards; switching to private keeps existing followers; follow speed and churn limits. The earlier anonymous-total threshold was amended under P16, accepted by Isaac on 2026-10-17.
+
+Amended by P16, accepted by Isaac on 2026-10-17: public place summaries use eligible public posts only and require 3 such posts; friends' views may include friends-only posts visible to the viewer. Private posts, saves and "Been here" taps never change what strangers see.

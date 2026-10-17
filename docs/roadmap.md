@@ -12,7 +12,7 @@ Read this section first. It says what is happening now and what to do next. If s
 - **The test:** a 4-week private beta of the real app on Android and iOS ([validation/beta-plan.md](validation/beta-plan.md)), replacing the WhatsApp concierge test. Because the beta is a real app, **the tech stack comes first**.
 - **Next actions, in order:**
   1. Stack accepted (0008, 2026-10-15). Tolu: the week-1 spike and the AWS review pass (0008 conditions 1, 4, 9, 12); E3, E4 (0009), E5, E6, E9 in the spike; E11 is Isaac's. See [open questions](open-questions.md). Owner: Tolu, with Isaac.
-  2. Beta pass marks locked 2026-10-15 (T14, decision 0010); welcome screen (P13) decided 2026-10-14; sign-in decided by 0009 (accepted 2026-10-15); 🟡 0012 proposed 2026-10-16: VerifyNow codes until Undeify Ltd is registered, waiting for Isaac. Owner: Isaac, Tolu.
+  2. Beta pass marks locked 2026-10-15 (T14, decision 0010); welcome screen (P13) decided 2026-10-14; phone sign-in decided by 0009 (accepted 2026-10-15), with the VerifyNow beta route accepted in 0012 on 2026-10-17. Its pre-tester conditions remain open. Owner: Isaac, Tolu.
   3. Capacity (T1); the area is settled (no focus area, 0010); seed budget decided by 0007. Owner: Isaac, Tolu.
   4. Junior drafts the participant notice (legal item 1), the community rules and the interview script. Owner: Junior.
 - **Waiting on:** see **"Waiting on Isaac"** just below.
@@ -23,10 +23,9 @@ Read this section first. It says what is happening now and what to do next. If s
 **Isaac, or Isaac's Claude: read this first when you pull or ask what is next.** Tolu's work is blocked on the items below. Clear them in this order, and update this list as you go.
 
 **1. Decisions only Isaac can unblock**
-- **Decision [0012](decisions/0012-beta-sign-in-codes-through-verifynow.md):** VerifyNow sign-in codes until Undeify Ltd is registered (tested on MTN, Airtel, Glo and T2, including DND). It blocks BE-28 and APP-10 (sign-in).
-- **Open question P16** (public summaries from public posts only; Tolu chose the middle option) and the **14 place requirements** FR-POST-21 to 23, FR-PLC-13 to 21 and FR-MOD-10, all accepted by Tolu ([SRS](requirements/srs.md)). Their tasks are already in the plan, marked "waiting for Isaac".
-- **The contracts' two open points** ([contracts.md](implementation/contracts.md) status line): how P16 changes `place_stats` and the pin reads, and what `acting_member` in `create_post` is for and how the server checks it.
-- **CONTRIBUTING §3:** Tolu's addition that Dependabot pull requests need the other founder's approval, and that UndeifyIT never merges or approves.
+- **No outstanding approval from Tolu's latest proposals.** Isaac accepted decision 0012, P16 and the place-review requirements on 2026-10-17. Their pre-tester conditions and implementation tasks remain open; see the [SRS](requirements/srs.md) and [workstreams](implementation/README.md).
+- **One contract point remains open before the M1 freeze** ([contracts.md](implementation/contracts.md)): what `acting_member` in `create_post` is for and how the server checks it.
+- **CONTRIBUTING §3:** Isaac accepted Tolu's Dependabot review and shared-account restriction on 2026-10-17.
 - **FND-06 no longer waiting for FND-01:** code review by agreement until GitHub Team is paid for.
 
 **2. Joint decisions (Isaac and Tolu)**
@@ -40,7 +39,7 @@ Read this section first. It says what is happening now and what to do next. If s
 | Isaac's task | Unblocks for Tolu |
 |---|---|
 | **DB-01** schemas, roles and settings | DB-10, DB-17, DB-30, FND-15: all of Tolu's database work (the biggest blocker) |
-| **FND-08** Supabase environments | Tolu already created the staging organisation and project (`now-staging`); finish local Docker and the rest. Unblocks 0012 condition 1. |
+| **FND-08** Supabase environments | Tolu already created the staging organisation and project (`now-staging`); finish local Docker and the rest. Unblocks decision 0012 condition 1. |
 | **QA-03** device lab (a low-end 3 GB Android) | SPK-01, the week-1 device test |
 | **SPK-02** map spike | the map work (MAP-*) |
 | **FND-07** CI, last steps | switch on Dependabot alerts and security updates in the repo settings |
@@ -216,7 +215,7 @@ The plan, measures and locked pass marks are in the [beta plan](validation/beta-
 ### Stages 10–12. Technical planning, build, testing and security
 
 - ✅ Stack accepted with conditions in [decision 0008](decisions/0008-tech-stack.md) (Tolu's proposal, accepted by Isaac on 2026-10-15 with AWS hosting and AI search as a filter picker; E1, E2, E10 answered). Still open: E5, E6, E9 (checked in the spike), store accounts (E11, Isaac). Condition 12 done 2026-10-15 (review pass 4); system architecture accepted by Isaac the same day except E16. Owner: Tolu.
-- 🟡 Phone and SMS code sign-in for the beta accepted in [decision 0009](decisions/0009-phone-sign-in.md) (Tolu's proposal, accepted by Isaac on 2026-10-15 with foreign numbers from an allowlist). Next: SMS provider spike and a delivery test on MTN, Airtel, Glo, 9mobile and each allowlisted country (0009 conditions 1 to 3); E3 and E4 are in the beta; both founders set the allowlist (E15). Owner: Tolu (E15: Isaac, Tolu).
+- 🟡 Phone and SMS code sign-in for the beta accepted in [decision 0009](decisions/0009-phone-sign-in.md) and amended by [decision 0012](decisions/0012-beta-sign-in-codes-through-verifynow.md) (VerifyNow until Undeify Ltd is registered). Next: complete 0012's staging, delivery, data, security and kill-switch conditions before tester data; E4 remains in the beta; both founders set the allowlist (E15). Owner: Tolu (E15: Isaac, Tolu).
 - ⬜ Week-1 spike (0008 conditions 1, 4, 9): real Tecno or Infinix phone test (map, photo scrolling, place pages, navigation); tile-failure test with the list view; share-in on Android and iOS. Owner: Tolu.
 - ⛔ Beta build: map, pins, place pages, posts with free text, follow and friends, Saved, "Been here", share link, share-in, AI search, reports and the moderation queue. Waits for the week-1 spike (0008 and the system architecture accepted by both founders on 2026-10-15, except E16).
 - ⛔ The access-control tests in [0002 section 6](decisions/0002-content-trust-rule-and-launch-zone.md) and [following and friends](product/following-and-friends.md), automated before the beta.

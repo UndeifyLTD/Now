@@ -1,6 +1,6 @@
 # 0012: Beta sign-in codes through VerifyNow, until Undeify is registered
 
-**Status:** Proposed by Tolu on 2026-10-16, with Claude. Waiting for Isaac to accept or challenge it. **It amends accepted decision 0009** (how the code is sent and checked) for the beta only. Phone sign-in itself, the tester list, the country allowlist and every rule in 0009 stay. Until Isaac accepts, 0009 stands as written.
+**Status:** Accepted by Isaac on 2026-10-17, after Tolu proposed it on 2026-10-16 with Claude. **It amends accepted decision 0009** (how the code is sent and checked) for the beta only. Phone sign-in itself, the tester list, the country allowlist and every rule in 0009 stay. Acceptance does not clear the conditions below: the flow cannot ship to testers until they pass.
 
 ## Decision
 For the private beta, sign-in codes are sent and checked by **Message Central's VerifyNow** through two server functions of ours, `request-code` and `check-code`. Only after VerifyNow confirms a code does our server start a **normal Supabase session**, using Supabase's own admin sign-in link, never tokens we sign ourselves. When Undeify Ltd is registered and our own sender name is approved, we move to Supabase's built-in phone sign-in with the Send SMS hook, as 0009 planned (section "Way back").
@@ -49,8 +49,8 @@ For the private beta, sign-in codes are sent and checked by **Message Central's 
 - The Message Central token is generated on the server and refreshed before it expires.
 
 ## Rules that come with it
-- **FR-AUTH-20 and NFR-SEC-25** (new, Proposed) carry this flow. FR-AUTH-13 to 19, NFR-SEC-21 and NFR-SEC-22 stay in force; "SMS code" now means a VerifyNow code in the beta.
-- **Never log** codes, `verificationId`s, sign-in tokens, sessions or full phone numbers. VerifyNow's API puts the code and the number in the web address, so their server logs may hold them. This is accepted for the beta, as codes are single-use and short-lived; ask Message Central to accept them in the request body.
+- **FR-AUTH-20 and NFR-SEC-25** (accepted by Isaac 2026-10-17) carry this flow. FR-AUTH-13 to 19, NFR-SEC-21 and NFR-SEC-22 stay in force; "SMS code" now means a VerifyNow code in the beta.
+- **NOW-controlled logs** must never contain codes, `verificationId`s, sign-in tokens, sessions or full phone numbers. VerifyNow's API puts the code and the number in the web address, so its server logs may hold them. Before tester data, confirm provider location and retention in writing, ask Message Central to accept codes in the request body, and complete the provider and legal checks in condition 5.
 - **New tests** (added to NFR-SEC-22):
   - a used code can't be used again
   - two simultaneous checks give one session at most

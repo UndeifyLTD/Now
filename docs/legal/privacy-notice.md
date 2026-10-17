@@ -47,7 +47,7 @@ We take location seriously because where people go can put them at risk.
 |---|---|---|
 | Supabase (database and sign-in) | Your account and everything you post | London, UK |
 | Amazon Web Services (map, photos, shared place pages, backups) | Your IP address and the map area or page you view; stored photos; encrypted backups in a separate account [depends on open question E16] | Stored in London, UK; delivered through Amazon's servers worldwide |
-| [SMS provider, to be chosen] | Your phone number and the sign-in code | [to confirm] |
+| Message Central (VerifyNow; planned beta sign-in provider under decision 0012) | Your phone number and the one-time sign-in code | Data location, retention and processing agreement must be confirmed before tester data |
 | Cloudflare (bot check) | Your IP address and browser details when you ask for a sign-in code | [to confirm] |
 | [If built] Google Play Integrity / Apple App Attest | A check that the request comes from the real NOW app on a real phone; no phone number | US |
 | Resend (only if you add a recovery email) | Your email address and a code | [to confirm] |

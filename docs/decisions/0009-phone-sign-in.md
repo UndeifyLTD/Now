@@ -1,8 +1,8 @@
-> **Amended by [0012](0012-beta-sign-in-codes-through-verifynow.md) (proposed by Tolu, 2026-10-16, waiting for Isaac):** for the beta, codes are sent and checked by VerifyNow until Undeify Ltd is registered; everything else in 0009 stands.
+> **Amended by [0012](0012-beta-sign-in-codes-through-verifynow.md) (accepted by Isaac, 2026-10-17):** for the beta, codes are sent and checked by VerifyNow until Undeify Ltd is registered, and a founder-run support check replaces a WhatsApp or voice fallback. Other 0009 rules remain in force.
 
 # 0009: Phone number and SMS code sign-in for the beta
 
-**Status:** Accepted with conditions. Proposed by Tolu on 2026-10-15, with Junior; accepted by Isaac on 2026-10-15 with one change: foreign numbers from a short allowlist of countries are accepted alongside +234, not +234 only (see "Isaac's change"). Each condition below must be met before phone sign-in ships to testers. **It amends an accepted decision:** 0006 row 20 (E13, decided 2026-10-14: Google, Apple or email, phone optional). It also changed 0008, which said no SMS in the beta; folded into 0008 when Isaac accepted it on 2026-10-15.
+**Status:** Accepted with conditions. Proposed by Tolu on 2026-10-15, with Junior; accepted by Isaac on 2026-10-15 with one change: foreign numbers from a short allowlist of countries are accepted alongside +234, not +234 only (see "Isaac's change"). The beta route and conditions were amended by 0012 on 2026-10-17; conditions marked superseded are historical. All remaining conditions here and all active 0012 conditions must pass before phone sign-in ships to testers. **It amends an accepted decision:** 0006 row 20 (E13, decided 2026-10-14: Google, Apple or email, phone optional). It also changed 0008, which said no SMS in the beta; folded into 0008 when Isaac accepted it on 2026-10-15.
 
 ## Decision
 In the beta, a member signs up and logs in with a phone number and a one-time code sent by SMS, and nothing else: no password, and no Google, Apple or email sign-in. The number is Nigerian (+234, preset) or from a country on the founders' allowlist. **Exploring needs no account at all:** guests browse the map, places, public posts and public profiles, search, and open links friends send them (FR-AUTH-01). The app asks for a phone number only when someone tries an action that needs an account, such as saving, liking, commenting, following, posting or AI search, and then completes that action for them (FR-AUTH-02).
@@ -35,7 +35,7 @@ Tolu's reasoning: sign-up friction only reaches people who have already shown th
 - **Sign-up flow** (FR-AUTH-16): the action that needs an account → a short explanation → "Continue with phone" → phone number (+234 preset; allowlisted countries accepted) → SMS code → confirm 18 or over (FR-AUTH-07) → accept the community rules (FR-AUTH-10) → username and display name (photo and bio optional) → the original action completes. Logging in later is phone and code only.
 - **The phone number is private** (FR-AUTH-15): never shown to other members, guests or venues; disclosed only under NFR-PRIV-04.
 - **Abuse limits** (NFR-SEC-21): +234 and allowlisted countries only (FR-AUTH-14); limits per number, device, network and IP; tighter limits and a separate small cap for foreign numbers; a resend cooldown; attempt limits and short code expiry; a monthly SMS spending cap with an alert (NFR-COST-02). Exact limits are set in the technical design. Sign-in never reveals whether a number has an account (NFR-SEC-12).
-- **When a code doesn't arrive** (FR-AUTH-17): resend after the cooldown, then a fallback channel (WhatsApp or voice code; provider and price to check, E3), and a clear message. The person keeps browsing as a guest.
+- **When a code doesn't arrive** (FR-AUTH-17; amended by 0012): resend after the cooldown, then a founder-run support check and a clear message. The person keeps browsing as a guest. The earlier WhatsApp-or-voice proposal is superseded; 0012 says there is no voice channel.
 - **Account security** (FR-AUTH-18, FR-AUTH-19): a notice on every new-device sign-in; a fresh code before changing the phone number or deleting the account; lost or changed numbers recover through an optional verified recovery email or a founder-run, logged support check, never by the number's new holder alone. Recycled numbers are open question E14.
 - **Testing** (NFR-SEC-22, NFR-REL-07): automated tests for guest access, protected actions, ownership, account enumeration and refusal of numbers from countries not on the list; a delivery test on MTN, Airtel, Glo and 9mobile, including DND numbers, and on at least one number from each allowlisted country, before the beta.
 - **Anti-manipulation stays as it is.** A verified phone is a brake, not proof of a visit or of one person per account. New accounts still count half (FR-POST-12); one rating per place every 30 days (FR-POST-11); bursts are flagged in the private beta and held before public launch (FR-POST-13, FR-POST-17, T17, EC-78); verdicts show how many people they rest on (FR-MAP-12); no founder or team exemptions.
@@ -43,12 +43,12 @@ Tolu's reasoning: sign-up friction only reaches people who have already shown th
 ## Conditions (replace 0008 conditions 6 and 11)
 | # | Condition | Owner |
 |---|---|---|
-| 1 | SMS provider spike: Supabase Send SMS hook to the chosen provider works in staging; price per code (per country for allowlisted countries), sender ID and data location confirmed in writing; delivery to every allowlisted country confirmed | Tolu |
+| 1 | Superseded for the beta by decision 0012's VerifyNow conditions; the Send SMS hook is the route after Undeify Ltd is registered. | Tolu |
 | 2 | Delivery test on MTN, Airtel, Glo and 9mobile, including DND numbers, and on at least one number from each allowlisted country; results recorded; the founders set the pass mark | Tolu |
-| 3 | Fallback channel (WhatsApp or voice) chosen and priced | Tolu |
+| 3 | Superseded for the beta by decision 0012: after a resend, the fallback is a founder-run support check; no voice channel is available. | Tolu |
 | 4 | Rate limits, cooldown, spending cap, the separate foreign-number cap and alerts in place and tested (NFR-SEC-21, NFR-COST-02) | Tolu |
 | 5 | Recovery and number-change flows tested, including a simulated SIM swap (FR-AUTH-18, FR-AUTH-19) | Tolu |
-| 6 | The SMS provider (and any second route for foreign numbers) added to the data map and legal items 12 and 24 before real tester data | Isaac |
+| 6 | The SMS provider and any second route for foreign numbers are added to the data map and legal items 12 and 24 before real tester data (superseded by 0012's specific VerifyNow and internal-address condition 7 for the beta) | Isaac |
 | 7 | The country allowlist set by both founders before the beta (E15) | Isaac, Tolu |
 
 ## What changes
@@ -59,7 +59,7 @@ Tolu's reasoning: sign-up friction only reaches people who have already shown th
 - The system architecture draft (`docs/engineering/system-architecture.md`, Isaac's review passes) is updated to phone sign-in.
 
 ## Open
-- E3: SMS provider, price per code, fallback channel. Owner: Tolu.
+- E3: SMS provider price and route requirements, amended for the beta by 0012; VerifyNow is selected, while its remaining pre-tester conditions are open. Owner: Tolu.
 - E14: recycled phone numbers. Owner: Tolu.
 - E15: which countries are on the allowlist. **Answered 2026-10-15 by both founders:** +234, the UK, and the US and Canada (matched by country, not the +1 prefix); others added later only when a real tester needs one (open questions E15). Owner: Isaac, Tolu.
 - The delivery-test pass mark. Owner: Isaac, Tolu.
