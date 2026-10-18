@@ -10,6 +10,9 @@ CREATE TEMP TABLE db03_function_allowlist (
   PRIMARY KEY (schema_name, function_name, identity_arguments)
 ) ON COMMIT DROP;
 
+INSERT INTO db03_function_allowlist (schema_name, function_name, identity_arguments, allowed_roles)
+VALUES ('api', 'get_app_config', '', ARRAY['anon', 'authenticated']);
+
 -- Add a row whenever a reviewed function becomes callable. Keep roles explicit.
 CREATE TEMP VIEW db03_functions AS
 SELECT
