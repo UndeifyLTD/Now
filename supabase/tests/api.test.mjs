@@ -64,15 +64,32 @@ function runQuery(sql) {
     { encoding: 'utf8' },
   );
 
-  for (const line of output.split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    try {
-      const parsed = JSON.parse(line);
-      if (parsed?.type === 'result' && parsed?.data && typeof parsed.data === 'object') {
-        return parsed.data.rows ?? [];
+  const resultMarker = '"type":"result"';
+  const markerIndex = output.indexOf(resultMarker);
+  if (markerIndex < 0) return [];
+
+  const objectStart = output.lastIndexOf('{', markerIndex);
+  if (objectStart < 0) return [];
+
+  let depth = 0;
+  let startIndex = objectStart;
+  for (let index = objectStart; index < output.length; index += 1) {
+    const char = output[index];
+    if (char === '{') depth += 1;
+    if (char === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        const candidate = output.slice(startIndex, index + 1);
+        try {
+          const parsed = JSON.parse(candidate);
+          if (parsed?.type === 'result' && parsed?.data && typeof parsed.data === 'object') {
+            return parsed.data.rows ?? [];
+          }
+        } catch {
+          // Ignore the surrounding warning text and keep scanning for the actual result object.
+        }
+        break;
       }
-    } catch {
-      // Ignore non-JSON lines such as warning text or progress output.
     }
   }
 
