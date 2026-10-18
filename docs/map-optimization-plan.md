@@ -67,3 +67,45 @@ Do not promise a capacity figure until representative tests support it.
 - **Not approved as immediate additions:** H3, pgvector, complex ML ranking, or new aggregation infrastructure.
 - **Next engineering step:** inspect the implementation and produce a gap analysis before selecting new technology.
 - Keep canonical architecture and decision documents as the source of accepted technical decisions. This plan is a working companion, not a conflicting source of truth.
+
+## Progressive map-loading flow
+
+**Product goal:** Make NOW's map feel responsive like Google Maps, Uber, Bolt, or inDrive: open on a useful local area and load more as the user moves or zooms. Do not request or render every place pin across Nigeria at startup. Nigeria-wide map coverage is a source of available tiles, not a requirement to download all tiles or pins.
+
+### Startup sequence
+
+1. **Choose the starting viewport.** If available, show the last useful cached viewport while refreshing it. Otherwise use the user's current location only if location permission is available and the user has enabled it; if not, use the remembered or manually selected area, then the product's configured default area. The map must remain usable without GPS permission.
+2. **Render the base map progressively.** Request only the vector tiles needed for the current viewport and zoom level. Reuse valid phone/CDN cache entries and request missing tiles through the existing tile-serving path. Do not download the full Nigeria PMTiles file to the phone.
+3. **Load visible-area pins.** Request place pins for the map tiles covering the current viewport, using the existing get_pins_tile(z, x, y, category) path and its visibility rules. Keep the initial response bounded to the visible area and active filters; do not run a Nigeria-wide place query for map startup.
+4. **Show clusters at low zoom.** Use MapLibre's existing clustering to summarize dense areas when zoomed out. As the user zooms in, update the visible tile set and show more granular pins where appropriate.
+5. **Prefetch nearby tiles opportunistically.** Once the current viewport is usable, request a small ring of adjacent tiles in the direction the user is moving, subject to network and performance budgets. Prefetching is an optimization, not a prerequisite for showing the current view; avoid speculative requests across large areas.
+6. **Handle pan and zoom safely.** On viewport changes, calculate the required tile set, reuse cached results, request missing tiles, and cancel or ignore obsolete requests where supported. Responses for an older viewport must not replace newer results. Deduplicate requests for tiles already loading, and debounce rapid camera movement so every intermediate gesture does not trigger a separate full query.
+7. **Load details on demand.** Fetch a place's preview/details when a pin is selected, and load photos separately when needed. Do not fetch full place records or photo assets for every pin merely to draw the map.
+8. **Refresh without blanking the map.** Keep valid cached content visible while fresh results load. Update changed tiles/pins in place; if a request fails, retain safe cached content and offer a retry or a clear empty/error state instead of treating failure as “no places here.”
+
+### Cache and correctness rules
+
+- Keep the existing base-map tile caching and versioned tile URLs; cache lifetimes for pins must follow the documented short freshness window and visibility requirements.
+- Shared/public pin data may use the documented short CDN cache only when the response is safe to share. Viewer-specific or permission-sensitive data must be fetched and cached separately according to its access rules.
+- Key pin results by the relevant tile/viewport, zoom, and active filters; do not reuse results when a filter or visibility context makes them incorrect.
+- When the user moves away and later returns, reuse still-valid cached tiles and pins where possible, then revalidate according to their cache policy.
+- A denied or unavailable GPS reading must not block map startup. Never imply the app knows the user's precise location unless it has permission and a successful location result.
+
+### Required states
+
+- **Cached/loading:** show the last valid viewport immediately when available, with unobtrusive loading for missing tiles or pins.
+- **No results:** show the map and a clear empty-state message for the selected area/filter; do not confuse an empty response with a failed request.
+- **Network/server error:** preserve valid cached content and provide a retry path.
+- **Offline:** show available cached map content and explain that uncached areas or fresh pins may not load.
+- **Location unavailable/denied:** use the remembered, selected, or default area and allow manual map movement/search.
+
+### Acceptance checks
+
+- Cold start requests only tiles for the initial viewport (plus any deliberately small, bounded prefetch), never all Nigeria map tiles or all Nigeria pins.
+- On a 3–4 GB phone over 4G, measure time until the map is usable and time until the first eligible pins appear against the existing 3-second usability target; report results rather than assuming the target is met.
+- Panning to a new area requests missing tiles/pins for that area, while returning to a recently visited area reuses valid cache.
+- Zooming changes clustering/detail appropriately without a country-wide pin fetch.
+- Rapid pan/zoom does not let stale responses overwrite the latest viewport and does not create duplicate requests for the same tile.
+- Selecting one pin fetches its detail/photo requests on demand rather than loading details/photos for all visible pins.
+- GPS denied, empty results, request failure, and offline mode each have distinct, testable behavior.
+- Verify the implementation and tests before marking any behavior as implemented; this section is a specification, not proof that the app already behaves this way.
