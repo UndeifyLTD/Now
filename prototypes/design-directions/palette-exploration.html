@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOW — Palette exploration</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#20231f;background:#f2f0eb;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;padding:28px 18px 48px}main{max-width:1160px;margin:auto}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:800;color:#73746e}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.02;letter-spacing:-.045em;margin:10px 0 12px}
+.intro{max-width:700px;color:#5e615b;line-height:1.6;margin:0 0 24px}
+.note{background:#fff;border:1px solid #e2dfd7;border-radius:14px;padding:13px 15px;font-size:13px;line-height:1.5;color:#54574f;margin-bottom:22px}
+.directions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.direction{background:#fff;border:1px solid #dedbd3;border-radius:18px;padding:14px;min-width:0}
+.direction h2{font-size:18px;margin:0 0 4px;letter-spacing:-.025em}.sub{font-size:12px;color:#686b64;margin-bottom:12px}
+.swatches{display:flex;gap:5px;margin-bottom:13px}.swatch{height:22px;flex:1;border-radius:5px}
+.phone{border:5px solid #22251f;border-radius:28px;padding:9px;overflow:hidden;max-width:320px;margin:0 auto;background:var(--paper);color:var(--ink);box-shadow:0 9px 20px #1111}
+.status{display:flex;justify-content:space-between;font-size:9px;font-weight:750;padding:2px 5px 9px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 4px 10px}
+.wordmark{font-weight:950;letter-spacing:-.07em;font-size:27px;color:var(--accent)}.avatar{width:27px;height:27px;border-radius:50%;background:var(--secondary);display:grid;place-items:center;color:var(--ink);font-size:10px;font-weight:900}
+.search{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--muted);font-size:10px;margin-bottom:10px}
+.map{height:184px;position:relative;overflow:hidden;border-radius:12px;background:var(--map);border:1px solid var(--line)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}.map-label{position:absolute;font-size:8px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.pin{position:absolute;width:28px;height:28px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--accent);border:2px solid var(--paper);box-shadow:0 2px 5px #0002}
+.pin:after{content:"";position:absolute;width:7px;height:7px;top:8px;left:8px;border-radius:50%;background:var(--paper)}
+.pin.alt{background:var(--secondary)}.pin.alt:after{background:var(--ink)}
+.you{position:absolute;left:50%;top:47%;width:11px;height:11px;border:3px solid white;background:#477bd8;border-radius:50%;box-shadow:0 0 0 5px #477bd82b}
+.map-chip{position:absolute;left:8px;top:8px;background:var(--surface);color:var(--ink);font-size:9px;font-weight:800;border-radius:7px;padding:6px 8px}
+.map-cta{position:absolute;right:8px;bottom:8px;background:var(--ink);color:var(--paper);border-radius:8px;padding:7px 9px;font-size:9px;font-weight:800}
+.section-head{display:flex;align-items:end;justify-content:space-between;margin:14px 1px 8px;gap:5px}
+.section-head strong{font-size:13px;letter-spacing:-.02em}.section-head span{font-size:9px;color:var(--muted)}
+.place{display:flex;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px}
+.photo{width:76px;min-width:76px;height:83px;border-radius:8px;overflow:hidden;background:linear-gradient(145deg,#e9bc83,#b45b3f 53%,#3e5744);position:relative}
+.photo:before{content:"";position:absolute;width:65px;height:36px;left:8px;top:14px;background:#fff7df55;border-radius:50% 50% 3px 3px}
+.photo:after{content:"";position:absolute;left:0;right:0;bottom:0;height:28px;background:#253a2d77}
+.place-info{min-width:0;flex:1}.verdict{display:inline-block;background:var(--badge);color:var(--badge-ink);border:1px solid var(--line);border-radius:5px;font-size:8px;font-weight:900;padding:4px 5px;margin-bottom:5px}
+.place-name{font-size:12px;font-weight:850;letter-spacing:-.025em;margin-bottom:3px}
+.meta{font-size:9px;color:var(--muted);line-height:1.45}
+.nav{display:flex;justify-content:space-around;border-top:1px solid var(--line);padding:10px 0 3px;margin-top:7px;color:var(--muted);font-size:8px;font-weight:750}
+.nav b{color:var(--accent)}
+.rationale{font-size:12px;line-height:1.55;color:#575a53;margin:13px 2px 0}
+.palette-label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-top:13px}
+footer{font-size:12px;color:#6b6d66;margin-top:22px;line-height:1.6}
+@media(max-width:900px){.directions{grid-template-columns:1fr}.direction{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,1fr);column-gap:18px}.direction .phone{grid-column:2;grid-row:1/7}.direction .swatches{align-self:start}.rationale{align-self:start}}
+@media(max-width:540px){body{padding:22px 12px}.direction{display:block}.direction .phone{max-width:290px}.directions{gap:12px}}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">NOW · Design workspace · Exploration 01</div>
+<h1>Three palettes.<br>One real product.</h1>
+<p class="intro">A first-pass comparison of how NOW could balance warmth, confidence, and polish. The layout is intentionally the same in all three directions so the color choices can be compared fairly.</p>
+<div class="note"><strong>Not final branding.</strong> These are concept palettes for discussion. The place photo is illustrative, the map is a visual placeholder, and contrast, real assets, typography, and native Expo behavior still need validation. The map remains Home; the “This weekend near you” strip supports discovery.</div>
+<div class="directions">
+<section class="direction" style="--paper:#F5EBDD;--ink:#24221F;--accent:#E6533D;--secondary:#858B58;--surface:#FFF9F0;--line:#E3D5C5;--muted:#71675D;--map:#E9E3D5;--badge:#E9C8B8;--badge-ink:#6B281D">
+<h2>A. Warm Market</h2><div class="sub">Inviting · Energetic · Culture-led</div>
+<div class="swatches"><span class="swatch" style="background:#F5EBDD"></span><span class="swatch" style="background:#24221F"></span><span class="swatch" style="background:#E6533D"></span><span class="swatch" style="background:#858B58"></span></div>
+<div class="palette-label">How it feels</div>
+<div class="rationale">Most immediately warm and lively. The tomato accent grabs attention, but too much red-orange could make NOW resemble a food-delivery app.</div>
+<div class="phone">
+<div class="status"><span>9:41</span><span>● ● ▰</span></div><div class="topbar"><div class="wordmark">now.</div><div class="avatar">T</div></div>
+<div class="search">⌕ &nbsp; Find somewhere worth going</div>
+<div class="map"><svg viewBox="0 0 300 180" preserveAspectRatio="none"><path d="M-10 25 L65 65 112 20 175 60 220 22 315 52 M-20 108 L58 90 110 135 180 112 238 153 320 125 M30 190 L65 130 83 82 140 20 M210 -10 L190 45 218 85 195 130 225 190 M-10 65 L300 85 M110 -5 L140 180" fill="none" stroke="#fffaf0" stroke-width="8"/><path d="M-10 25 L65 65 112 20 175 60 220 22 315 52 M-20 108 L58 90 110 135 180 112 238 153 320 125 M30 190 L65 130 83 82 140 20 M210 -10 L190 45 218 85 195 130 225 190 M-10 65 L300 85" fill="none" stroke="#d1c8b7" stroke-width="1.5"/><path d="M0 151 Q70 130 100 155 T190 160 T310 150" fill="none" stroke="#b9c4a0" stroke-width="13"/></svg><span class="map-label" style="left:13%;top:29%">IKEJA</span><span class="map-label" style="left:52%;top:68%">YABA</span><span class="map-label" style="left:69%;top:20%">VI</span><span class="pin" style="left:22%;top:25%"></span><span class="pin alt" style="left:62%;top:52%"></span><span class="pin" style="left:77%;top:17%"></span><span class="you"></span><span class="map-chip">Near you · Lagos</span><span class="map-cta">Explore map ↗</span></div>
+<div class="section-head"><strong>This weekend near you</strong><span>See all →</span></div>
+<div class="place"><div class="photo"></div><div class="place-info"><span class="verdict">✓ WORTH IT</span><div class="place-name">The Sunday Table</div><div class="meta">Yaba · ₦15k–₦25k / person<br>People you follow went</div></div></div>
+<div class="nav"><b>⌖ Explore</b><span>♡ Saved</span><span>◎ Friends</span><span>◉ Profile</span></div>
+</div>
+</section>
+<section class="direction" style="--paper:#F7F3E9;--ink:#203D32;--accent:#245640;--secondary:#E58B43;--surface:#FFFCF5;--line:#DCDDCF;--muted:#68756A;--map:#E9EBDD;--badge:#DCE8D6;--badge-ink:#234A32">
+<h2>B. Palm Editorial</h2><div class="sub">Grounded · Confident · Considered</div>
+<div class="swatches"><span class="swatch" style="background:#F7F3E9"></span><span class="swatch" style="background:#203D32"></span><span class="swatch" style="background:#245640"></span><span class="swatch" style="background:#E58B43"></span></div>
+<div class="palette-label">How it feels</div>
+<div class="rationale">The most composed and versatile route. Green supports a grounded feel; tangerine can add memorable energy. Distinctive photography and typography will matter.</div>
+<div class="phone">
+<div class="status"><span>9:41</span><span>● ● ▰</span></div><div class="topbar"><div class="wordmark">now.</div><div class="avatar">T</div></div>
+<div class="search">⌕ &nbsp; Find somewhere worth going</div>
+<div class="map"><svg viewBox="0 0 300 180" preserveAspectRatio="none"><path d="M-10 25 L65 65 112 20 175 60 220 22 315 52 M-20 108 L58 90 110 135 180 112 238 153 320 125 M30 190 L65 130 83 82 140 20 M210 -10 L190 45 218 85 195 130 225 190 M-10 65 L300 85" fill="none" stroke="#fffdf6" stroke-width="8"/><path d="M-10 25 L65 65 112 20 175 60 220 22 315 52 M-20 108 L58 90 110 135 180 112 238 153 320 125 M30 190 L65 130 83 82 140 20 M210 -10 L190 45 218 85 195 130 225 190 M-10 65 L300 85" fill="none" stroke="#c9d0bf" stroke-width="1.5"/><path d="M0 151 Q70 130 100 155 T190 160 T310 150" fill="none" stroke="#bdcbb3" stroke-width="13"/></svg><span class="map-label" style="left:13%;top:29%">IKEJA</span><span class="map-label" style="left:52%;top:68%">YABA</span><span class="map-label" style="left:69%;top:20%">VI</span><span class="pin" style="left:22%;top:25%"></span><span class="pin alt" style="left:62%;top:52%"></span><span class="pin" style="left:77%;top:17%"></span><span class="you"></span><span class="map-chip">Near you · Lagos</span><span class="map-cta">Explore map ↗</span></div>
+<div class="section-head"><strong>This weekend near you</strong><span>See all →</span></div>
+<div class="place"><div class="photo"></div><div class="place-info"><span class="verdict">✓ WORTH IT</span><div class="place-name">The Sunday Table</div><div class="meta">Yaba · ₦15k–₦25k / person<br>People you follow went</div></div></div>
+<div class="nav"><b>⌖ Explore</b><span>♡ Saved</span><span>◎ Friends</span><span>◉ Profile</span></div>
+</div>
+</section>
+<section class="direction" style="--paper:#F4EEE6;--ink:#302333;--accent:#5A3D58;--secondary:#E7AD48;--surface:#FFF9F3;--line:#E1D4D5;--muted:#776977;--map:#EAE0E4;--badge:#F1DEAD;--badge-ink:#543A19">
+<h2>C. After-hours</h2><div class="sub">Expressive · Social · Nightlife-aware</div>
+<div class="swatches"><span class="swatch" style="background:#F4EEE6"></span><span class="swatch" style="background:#302333"></span><span class="swatch" style="background:#5A3D58"></span><span class="swatch" style="background:#E7AD48"></span></div>
+<div class="palette-label">How it feels</div>
+<div class="rationale">Memorable and more fashion-forward. It may make evenings feel special, but risks narrowing the brand to nightlife or making the map feel less practical.</div>
+<div class="phone">
+<div class="status"><span>9:41</span><span>● ● ▰</span></div><div class="topbar"><div class="wordmark">now.</div><div class="avatar">T</div></div>
+<div class="search">⌕ &nbsp; Find somewhere worth going</div>
+<div class="map"><svg viewBox="0 0 300 180" preserveAspectRatio="none"><path d="M-10 25 L65 65 112 20 175 60 220 22 315 52 M-20 108 L58 90 110 135 180 112 238 153 320 125 M30 190 L65 130 83 82 140 20 M210 -10 L190 45 218 85 195 130 225 190 M-10 65 L300 85" fill="none" stroke="#fff8f1" stroke-width="8"/><path d="M-10 25 L65 65 112 20 175 60 220 22 315 52 M-20 108 L58 90 110 135 180 112 238 153 320 125 M30 190 L65 130 83 82 140 20 M210 -10 L190 45 218 85 195 130 225 190 M-10 65 L300 85" fill="none" stroke="#d1c0cc" stroke-width="1.5"/><path d="M0 151 Q70 130 100 155 T190 160 T310 150" fill="none" stroke="#c9b8c4" stroke-width="13"/></svg><span class="map-label" style="left:13%;top:29%">IKEJA</span><span class="map-label" style="left:52%;top:68%">YABA</span><span class="map-label" style="left:69%;top:20%">VI</span><span class="pin" style="left:22%;top:25%"></span><span class="pin alt" style="left:62%;top:52%"></span><span class="pin" style="left:77%;top:17%"></span><span class="you"></span><span class="map-chip">Near you · Lagos</span><span class="map-cta">Explore map ↗</span></div>
+<div class="section-head"><strong>This weekend near you</strong><span>See all →</span></div>
+<div class="place"><div class="photo"></div><div class="place-info"><span class="verdict">✓ WORTH IT</span><div class="place-name">The Sunday Table</div><div class="meta">Yaba · ₦15k–₦25k / person<br>People you follow went</div></div></div>
+<div class="nav"><b>⌖ Explore</b><span>♡ Saved</span><span>◎ Friends</span><span>◉ Profile</span></div>
+</div>
+</section>
+</div>
+<footer><strong>Review criteria:</strong> Can you read the place details at a glance? Does the photo still lead? Does the brand feel warm, distinctive, and polished without being exclusive? Can the same palette work for food, casual hangouts, events, and nightlife? These are visual hypotheses, not a final color specification. Verdicts will need additional shape/icon and contrast testing before implementation.</footer>
+</main>
+</body></html>
