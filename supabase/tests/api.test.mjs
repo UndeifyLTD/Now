@@ -60,41 +60,23 @@ function localEnvironment() {
 function runQuery(sql) {
   const output = execFileSync(
     supabaseCommand,
-    [...supabasePrefix, 'db', 'query', '--local', '--output-format', 'json', sql],
+    [...supabasePrefix, 'db', 'query', '--local', '--output-format', 'stream-json', sql],
     { encoding: 'utf8' },
   );
 
-  const candidates = [];
-  let depth = 0;
-  let startIndex = -1;
-
-  for (let index = 0; index < output.length; index += 1) {
-    const char = output[index];
-    if (char === '{') {
-      if (depth === 0) startIndex = index;
-      depth += 1;
-      continue;
-    }
-
-    if (char === '}') {
-      depth -= 1;
-      if (depth === 0 && startIndex >= 0) {
-        const candidate = output.slice(startIndex, index + 1);
-        try {
-          const parsed = JSON.parse(candidate);
-          if (parsed && typeof parsed === 'object') {
-            candidates.push(parsed);
-          }
-        } catch {
-          // Ignore non-JSON fragments and keep scanning for the actual query result payload.
-        }
-        startIndex = -1;
+  for (const line of output.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    try {
+      const parsed = JSON.parse(line);
+      if (parsed?.type === 'result' && parsed?.data && typeof parsed.data === 'object') {
+        return parsed.data.rows ?? [];
       }
+    } catch {
+      // Ignore non-JSON lines such as warning text or progress output.
     }
   }
 
-  const rowPayload = candidates.find((candidate) => Object.prototype.hasOwnProperty.call(candidate, 'rows'));
-  return rowPayload?.rows ?? candidates.at(-1)?.rows ?? [];
+  return [];
 }
 
 function createIdentityProbe() {
