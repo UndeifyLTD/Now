@@ -64,32 +64,38 @@ function runQuery(sql) {
     { encoding: 'utf8' },
   );
 
-  const resultMarker = '"type":"result"';
-  const markerIndex = output.indexOf(resultMarker);
-  if (markerIndex < 0) return [];
+  const candidates = [];
+  for (let index = 0; index < output.length; index += 1) {
+    if (output[index] !== '{') continue;
 
-  const objectStart = output.lastIndexOf('{', markerIndex);
-  if (objectStart < 0) return [];
-
-  let depth = 0;
-  let startIndex = objectStart;
-  for (let index = objectStart; index < output.length; index += 1) {
-    const char = output[index];
-    if (char === '{') depth += 1;
-    if (char === '}') {
-      depth -= 1;
-      if (depth === 0) {
-        const candidate = output.slice(startIndex, index + 1);
-        try {
-          const parsed = JSON.parse(candidate);
-          if (parsed?.type === 'result' && parsed?.data && typeof parsed.data === 'object') {
-            return parsed.data.rows ?? [];
-          }
-        } catch {
-          // Ignore the surrounding warning text and keep scanning for the actual result object.
+    let depth = 0;
+    let endIndex = -1;
+    for (let cursor = index; cursor < output.length; cursor += 1) {
+      const char = output[cursor];
+      if (char === '{') depth += 1;
+      if (char === '}') {
+        depth -= 1;
+        if (depth === 0) {
+          endIndex = cursor;
+          break;
         }
-        break;
       }
+    }
+
+    if (endIndex < 0) continue;
+
+    const candidate = output.slice(index, endIndex + 1);
+    try {
+      candidates.push(JSON.parse(candidate));
+    } catch {
+      // Ignore non-JSON fragments and continue scanning the stream for the real result object.
+    }
+    index = endIndex;
+  }
+
+  for (const parsed of candidates) {
+    if (parsed?.type === 'result' && parsed?.data && typeof parsed.data === 'object') {
+      return parsed.data.rows ?? [];
     }
   }
 

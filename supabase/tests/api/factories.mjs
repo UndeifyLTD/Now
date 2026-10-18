@@ -87,7 +87,11 @@ export function createDatabaseRowFactory({ schema, table, runQuery }) {
         `RETURNING to_jsonb(${qualifiedTable}.*) AS row`,
     );
 
-    if (!result[0]?.row) throw new Error(`Fixture insert into ${schema}.${table} returned no row.`);
+    if (!result[0]?.row) {
+      throw new Error(
+        `Fixture insert into ${schema}.${table} returned no row. Query output was ${JSON.stringify(result)}.`,
+      );
+    }
     return result[0].row;
   };
 }
