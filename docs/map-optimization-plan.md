@@ -109,3 +109,58 @@ Do not promise a capacity figure until representative tests support it.
 - Selecting one pin fetches its detail/photo requests on demand rather than loading details/photos for all visible pins.
 - GPS denied, empty results, request failure, and offline mode each have distinct, testable behavior.
 - Verify the implementation and tests before marking any behavior as implemented; this section is a specification, not proof that the app already behaves this way.
+
+## Design guidance for Nigerian Gen Z
+
+**Purpose:** Guide the next NOW design mockups toward an experience that feels effortless, useful, and trustworthy. These are product/design requirements to validate—not claims that the current app already implements them.
+
+### Core principle
+
+Minimize the effort needed to discover a place, judge whether it suits the user, and share an honest experience. Optimize for confidence and clarity, not visual polish alone.
+
+### 1. First-use experience
+- Explain NOW's value within the first few seconds through the interface itself; avoid a long tutorial.
+- Let people explore useful content before asking them to create an account, wherever the product's access and safety rules allow.
+- Make location permission optional. If permission is denied or unavailable, keep the map usable with a remembered, manually selected, or default area.
+- Make the next useful action obvious without filling the screen with competing prompts.
+
+### 2. Map and discovery
+- Prioritize a useful initial viewport and progressive loading; never make the user wait for all of Lagos or Nigeria to load.
+- Keep pan and zoom responsive, use clustering at low zoom, and make category/filter controls understandable.
+- Provide distinct, helpful loading, empty, offline, and network-error states. Do not make a failed request look like an area with no places.
+- Make it easy to change the search area and recover the last useful view.
+
+### 3. Place preview and decision-making
+- At a glance, show the place name, authentic visitor photos when available, the community verdict (Worth it / Mid / No), rough spend per person, and location or distance when available.
+- Surface recency and the strength of available evidence so a user can judge how much to trust a verdict.
+- Keep the preview scannable; put secondary details behind a clear tap rather than crowding the card.
+- Never imply certainty or invent photos, prices, visits, or opinions when evidence is missing.
+
+### 4. Posting an experience
+- Make posting feel closer to sharing a moment than completing a form.
+- Use a short, guided flow: choose/confirm the place, give a one-tap verdict, then optionally add spending, photos, tags, or a comment.
+- Keep optional fields genuinely optional and preserve a draft or provide clear retry feedback if a submission fails.
+- Explain photo/location use clearly and avoid exposing a person's live whereabouts unintentionally.
+- Use appropriate review and abuse controls without making ordinary honest contributions unnecessarily difficult.
+
+### 5. Trust and safety
+- Distinguish community opinions from verified facts; show when information is limited or stale.
+- Keep the rule that venues cannot pay to change users' opinions clear and credible.
+- Provide an easy way to report a misleading place, photo, review, or safety concern.
+- Do not use GPS or photo metadata alone as proof that a visit happened; follow the documented privacy and moderation rules.
+
+### 6. Performance and accessibility
+- Design and test for typical Android phones, including devices with limited memory, and realistic mobile-network conditions in Nigeria.
+- Load map tiles, place details, and photos progressively; resize/compress imagery and reuse valid cached content.
+- Use readable text, clear contrast, and comfortable tap targets; avoid interactions that depend on precise gestures alone.
+- Measure time to the first useful map and first useful place decision, not just animation smoothness or appearance.
+
+### Design review checks
+
+For each key flow, ask:
+1. **Time:** How long until the user gets something useful?
+2. **Effort:** How many taps, fields, permissions, or decisions are required?
+3. **Confidence:** Does the user understand what the result means and how reliable it is?
+
+Test these flows with Nigerian Gen Z participants on ordinary Android devices and representative network conditions. Record observed friction and evidence before claiming the requirements have been met.
+
