@@ -29,13 +29,13 @@
   "devDependencies": {
     "@babel/runtime": "7.29.10",
     "@jest/globals": "29.7.0",
-    "@react-native/jest-preset": "0.86.3",
-    "@react-native/metro-config": "0.86.3",
+    "@react-native/jest-preset": "0.87.1",
+    "@react-native/metro-config": "0.87.1",
     "@testing-library/react-native": "13.3.3",
     "@types/react": "19.2.18",
     "jest": "29.7.0",
     "jest-expo": "57.0.5",
-    "react-test-renderer": "19.2.3"
+    "react-test-renderer": "19.3.0"
   },
   "jest": {
     "preset": "jest-expo",
