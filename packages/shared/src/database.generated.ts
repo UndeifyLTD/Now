@@ -54,6 +54,21 @@ export type Database = {
   };
   app: {
     Tables: {
+      age_refusals: {
+        Row: {
+          identity_hmac: string;
+          refused_until: string;
+        };
+        Insert: {
+          identity_hmac: string;
+          refused_until: string;
+        };
+        Update: {
+          identity_hmac?: string;
+          refused_until?: string;
+        };
+        Relationships: [];
+      };
       app_config: {
         Row: {
           key: string;
@@ -66,6 +81,161 @@ export type Database = {
         Update: {
           key?: string;
           value?: Json;
+        };
+        Relationships: [];
+      };
+      beta_testers: {
+        Row: {
+          added_at: string;
+          phone_hmac: string;
+        };
+        Insert: {
+          added_at?: string;
+          phone_hmac: string;
+        };
+        Update: {
+          added_at?: string;
+          phone_hmac?: string;
+        };
+        Relationships: [];
+      };
+      invites: {
+        Row: {
+          code: string;
+          created_at: string;
+          expires_at: string;
+          id: string;
+          inviter_id: string | null;
+          revoked: boolean;
+          used_at: string | null;
+          used_by: string | null;
+        };
+        Insert: {
+          code: string;
+          created_at?: string;
+          expires_at: string;
+          id?: string;
+          inviter_id?: string | null;
+          revoked?: boolean;
+          used_at?: string | null;
+          used_by?: string | null;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          inviter_id?: string | null;
+          revoked?: boolean;
+          used_at?: string | null;
+          used_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invites_inviter_id_fkey';
+            columns: ['inviter_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invites_used_by_fkey';
+            columns: ['used_by'];
+            isOneToOne: true;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      member_private: {
+        Row: {
+          home_area_id: string | null;
+          interests: string[];
+          is_18_plus: boolean;
+          legal_hold: boolean;
+          member_id: string;
+          posting_paused_until: string | null;
+          rating_restricted_until: string | null;
+          rules_version: number;
+          strikes: number;
+          time_zone: string;
+        };
+        Insert: {
+          home_area_id?: string | null;
+          interests?: string[];
+          is_18_plus: boolean;
+          legal_hold?: boolean;
+          member_id: string;
+          posting_paused_until?: string | null;
+          rating_restricted_until?: string | null;
+          rules_version: number;
+          strikes?: number;
+          time_zone?: string;
+        };
+        Update: {
+          home_area_id?: string | null;
+          interests?: string[];
+          is_18_plus?: boolean;
+          legal_hold?: boolean;
+          member_id?: string;
+          posting_paused_until?: string | null;
+          rating_restricted_until?: string | null;
+          rules_version?: number;
+          strikes?: number;
+          time_zone?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'member_private_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: true;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      members: {
+        Row: {
+          bio: string | null;
+          cohort: string;
+          created_at: string;
+          display_name: string | null;
+          home_city: string | null;
+          id: string;
+          is_private: boolean;
+          is_team: boolean;
+          photo_id: string | null;
+          status: string;
+          username: string;
+          username_changed_at: string | null;
+        };
+        Insert: {
+          bio?: string | null;
+          cohort?: string;
+          created_at?: string;
+          display_name?: string | null;
+          home_city?: string | null;
+          id: string;
+          is_private?: boolean;
+          is_team?: boolean;
+          photo_id?: string | null;
+          status?: string;
+          username: string;
+          username_changed_at?: string | null;
+        };
+        Update: {
+          bio?: string | null;
+          cohort?: string;
+          created_at?: string;
+          display_name?: string | null;
+          home_city?: string | null;
+          id?: string;
+          is_private?: boolean;
+          is_team?: boolean;
+          photo_id?: string | null;
+          status?: string;
+          username?: string;
+          username_changed_at?: string | null;
         };
         Relationships: [];
       };
@@ -1294,6 +1464,10 @@ export type Database = {
       encode_cursor: {
         Args: { p_kind: string; p_position: Json };
         Returns: string;
+      };
+      is_clean_text: {
+        Args: { p_allow_newlines: boolean; p_text: string };
+        Returns: boolean;
       };
       lagos_date: { Args: { p_at?: string }; Returns: string };
       log_event: { Args: { p_name: string; p_props: Json }; Returns: undefined };
