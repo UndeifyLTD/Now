@@ -61,6 +61,12 @@ jobs:
       - name: Supabase security checks
         run: pnpm supabase:check
 
+      - name: Supabase security advisor
+        run: supabase db advisors --local --type security --level info --fail-on info
+
+      - name: Supabase API tests
+        run: pnpm supabase:api-test
+
       - name: Lint, format and type checks
         run: pnpm check
 

@@ -1,0 +1,106 @@
+-- DB-03 runtime function allowlist, EXECUTE grant and search_path checks.
+BEGIN;
+SELECT plan(5);
+
+CREATE TEMP TABLE db03_function_allowlist (
+  schema_name text NOT NULL,
+  function_name text NOT NULL,
+  identity_arguments text NOT NULL,
+  allowed_roles text[] NOT NULL,
+  PRIMARY KEY (schema_name, function_name, identity_arguments)
+) ON COMMIT DROP;
+
+INSERT INTO db03_function_allowlist (schema_name, function_name, identity_arguments, allowed_roles)
+VALUES ('api', 'get_app_config', '', ARRAY['anon', 'authenticated']);
+
+-- Add a row whenever a reviewed function becomes callable. Keep roles explicit.
+CREATE TEMP VIEW db03_functions AS
+SELECT
+  namespace.nspname::text AS schema_name,
+  procedure.proname::text AS function_name,
+  pg_catalog.pg_get_function_identity_arguments(procedure.oid) AS identity_arguments,
+  procedure.oid AS function_oid,
+  procedure.proconfig,
+  procedure.proacl,
+  procedure.proowner
+FROM pg_catalog.pg_proc AS procedure
+JOIN pg_catalog.pg_namespace AS namespace ON namespace.oid = procedure.pronamespace
+WHERE namespace.nspname IN ('api', 'admin_api', 'private')
+  AND procedure.prokind = 'f';
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM db03_functions AS function_row
+    WHERE function_row.schema_name IN ('api', 'admin_api')
+      AND NOT EXISTS (
+        SELECT 1
+        FROM db03_function_allowlist AS allowed
+        WHERE allowed.schema_name = function_row.schema_name
+          AND allowed.function_name = function_row.function_name
+          AND allowed.identity_arguments = function_row.identity_arguments
+      )
+  ),
+  'every function in an exposed schema is allowlisted'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM db03_function_allowlist AS allowed
+    WHERE NOT EXISTS (
+      SELECT 1
+      FROM db03_functions AS function_row
+      WHERE function_row.schema_name = allowed.schema_name
+        AND function_row.function_name = allowed.function_name
+        AND function_row.identity_arguments = allowed.identity_arguments
+    )
+  ),
+  'every allowlist entry names an existing function'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM db03_functions AS function_row
+    WHERE function_row.schema_name IN ('api', 'admin_api', 'private')
+      AND NOT EXISTS (
+        SELECT 1
+        FROM pg_catalog.pg_options_to_table(function_row.proconfig) AS option
+        WHERE option.option_name = 'search_path'
+          AND trim(both '"' from option.option_value) = ''
+      )
+  ),
+  'every api, admin_api and private function has an empty search_path'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM db03_functions AS function_row
+    CROSS JOIN (VALUES ('anon'), ('authenticated'), ('service_role')) AS role_name(name)
+    LEFT JOIN db03_function_allowlist AS allowed
+      ON allowed.schema_name = function_row.schema_name
+      AND allowed.function_name = function_row.function_name
+      AND allowed.identity_arguments = function_row.identity_arguments
+    WHERE has_function_privilege(role_name.name, function_row.function_oid, 'EXECUTE')
+      IS DISTINCT FROM coalesce(role_name.name = ANY(allowed.allowed_roles), false)
+  ),
+  'function EXECUTE grants match the explicit role allowlist'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM db03_functions AS function_row
+    CROSS JOIN LATERAL aclexplode(
+      coalesce(function_row.proacl, acldefault('f'::"char", function_row.proowner))
+    ) AS privilege
+    WHERE privilege.grantee = 0
+      AND privilege.privilege_type = 'EXECUTE'
+  ),
+  'no project function is executable by PUBLIC'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
