@@ -3,7 +3,7 @@
 **Status:** Proposed by Isaac on 2026-10-21, with Junior. Waiting for Tolu to accept or challenge it. **Not in force until Tolu accepts**: the cut line (OPS-23) and any change to a requirement need both founders. Nothing in the requirements or the task tables has been changed yet.
 
 ## Decision
-1. **Decide the beta cut line now, not after M1.** At current capacity, Isaac cannot reach the end of M1 before his 10-hour days stop (see Context). Waiting means the decision lands after the window it was meant to protect.
+1. **Measure the real pace first, then decide the beta cut line.** The plan's estimates assume ordinary coding. The founders will code with AI, and nobody knows yet how much that shortens the work. Time the first Isaac tasks (DB-04, DB-06, DB-18) against their sizes, and decide the cut line from that, not at the end of M1.
 2. **Move the candidates in the table below from "Beta" to "Launch"** unless Tolu shows one of them feeds a pass mark. Each move keeps its ID; the requirement is marked moved, not deleted (SRS section 1.4).
 3. **Do not change the stack.** The stack check (below) found no stack-level reason for the overrun and no reason to change decision 0008.
 4. **Measure first.** Before testers exist, all six pass-mark queries (analytics plan section 3) run on a simulated cohort whose right answers are known. A pass mark that cannot be computed on day 1 is not a pass mark.
@@ -11,7 +11,7 @@
 
 ## Context
 - **The estimate** (plan section 10, counted 2026-10-15): about 510 ideal working days to the beta: Isaac about 278, Tolu about 231. Tolu is about 10 weeks behind Isaac, at his 40 hours a week.
-- **Isaac's window.** His 10-hour days run to the end of November (T1), about 40 days from 2026-10-21. At 8 hours per ideal day that is about 50 ideal days. M0 and M1 together are about 131 ideal days for Isaac. **He finishes roughly a third of M0 and M1 inside the window.** This assumes every one of the 40 days is full and the estimates are right. Neither is likely to hold. Claude-assisted coding may shorten the work, but nothing has measured by how much.
+- **Isaac's capacity (corrected 2026-10-21).** Plan section 11 and T1 say Isaac's 10-hour days run to the end of November. **Isaac says that is wrong: they do not end then.** The new end date is not known, and plan section 11 and T1 still show November until Isaac gives it. The founders will also code with AI, so the plan's sizes are probably too high for code tasks. Both points are unmeasured. They do not touch Tolu's side of the gap: his work is also AI-assisted, so the ratio between the two may not move.
 - **"Cut the Shoulds and Coulds" is not enough.** 108 of the 135 beta requirements are Must. Tasks tagged only Should or Could add up to about 22 ideal days. Method: each task takes the highest priority among its requirements; sizes S=1, M=2.5, L=4.5 days; the count is Junior's, 2026-10-21, and has not been checked by Tolu. Risk R-30 already says the answer is to keep only what the six measures need as Must. That was never done.
 - **What the six measures need:** activation (follow, save or post), posting, following (3 follows), saves (3 saves), repeat use, referral by invite (analytics plan section 3). The guest map, the place page, posting with a photo, follow, save, invites and the safety set serve these.
 - **The safety set stays.** 18+ check, recovery that survives a SIM swap, reports, photo takedown, the moderation queue, account deletion and the visibility rules (decisions 0002 and 0006) are not candidates. Cutting a feature is allowed; weakening a protection is not.
@@ -35,7 +35,7 @@ Days are the tasks that serve only that requirement. Tasks shared with other req
 
 ## Rebalance
 - Move whole features between owners, not parts of tasks. Plan section 10 already names two: notifications (DB-44, BE-07, APP-41, SPK-08) and sharing (BE-10, APP-40, SPK-04).
-- Plan the move around Isaac's end-of-November date, not around his current pace. Work that can only finish after November should not sit with him.
+- Plan the move around Isaac's real end date for the 10-hour days (open below), once he gives it, and around the pace measured on his first tasks.
 - Re-measure at the end of M1 and rebalance again. This decision sets the starting point; it does not replace that check.
 
 ## Stack check
@@ -57,16 +57,16 @@ Junior ran the four-question "deeper version" prompt (from [Rieseberg's ambition
 ## Open
 - **Tolu:** accept, trim or add to the candidate table. He knows which candidates feed a pass mark.
 - **Both:** confirm the rebalance (which two features move to Isaac).
-- **Isaac:** does the 10-hour-day window really end on 2026-11-30, and can it be extended? The date drives the whole plan.
+- **Isaac:** give the real end date (or "none") for the 10-hour days, so plan section 11 and T1 can be corrected.
 - **Isaac:** book the red-team pass (SEC-30) with someone outside the two founders.
 
 ## Cost and risk
 - **Risk R-30** (too much scope) is the one this answers. If this is not decided, M1 is the first place the schedule fails.
 - **Risk of cutting:** a candidate that quietly feeds a pass mark makes the beta read as a fail for the wrong reason. The table's "feeds a pass mark" column is there for that.
 - **Risk of not testing at size:** a visibility rule that is correct but slow forces a redesign after screens are built on top of it.
-- **Estimates are unmeasured.** Every figure above comes from the plan's own sizes.
+- **Estimates are unmeasured.** Every figure above comes from the plan's own sizes. AI-assisted coding speeds up writing code, but not the spikes, the real-phone tests, the reviews, the lawyer or seeding, so the saving will be smaller than the code share suggests.
 
 ## Revisit when
-- The end of M1: re-measure the real pace and re-run the load table.
+- After the first three Isaac tasks are done and timed, and again at the end of M1: re-measure the real pace and re-run the load table.
 - Tolu shows a candidate feeds a pass mark.
 - The size test fails the 200 ms target.

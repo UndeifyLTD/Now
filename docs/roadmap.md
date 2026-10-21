@@ -33,7 +33,7 @@ Read this section first. It says what is happening now and what to do next. If s
 - **GitHub Team** (about $4 per user per month): needed for FND-01 (branch protection) before any sign-in or member-data code is merged.
 - **E16 / OPS-16:** backups in a separate AWS account or not.
 - **Register Undeify Ltd with CAC:** unlocks our own SMS sender name and DND route, Meta (WhatsApp) verification, organisation store accounts (D-U-N-S) and the legal set-up.
-- **The estimate and the cut line:** [decision 0013](decisions/0013-beta-cut-line-and-measure-first.md) (proposed by Isaac on 2026-10-21) now holds the candidate cuts, the rebalance and the measure-first rules. **Waiting for Tolu.** Isaac still has to confirm that his 10-hour days really end on 2026-11-30.
+- **The estimate and the cut line:** [decision 0013](decisions/0013-beta-cut-line-and-measure-first.md) (proposed by Isaac on 2026-10-21) now holds the candidate cuts, the rebalance and the measure-first rules. **Waiting for Tolu.** Isaac says his 10-hour days do not end in November; he still has to give the real end date so plan section 11 and T1 can be fixed.
 
 **3. Isaac's tasks that block Tolu**
 | Isaac's task | Unblocks for Tolu |
