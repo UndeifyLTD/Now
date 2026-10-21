@@ -43,7 +43,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      get_app_config: { Args: never; Returns: Json };
     };
     Enums: {
       [_ in never]: never;
@@ -54,7 +54,21 @@ export type Database = {
   };
   app: {
     Tables: {
-      [_ in never]: never;
+      app_config: {
+        Row: {
+          key: string;
+          value: Json;
+        };
+        Insert: {
+          key: string;
+          value: Json;
+        };
+        Update: {
+          key?: string;
+          value?: Json;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -1156,7 +1170,19 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      drop_from_inbox: {
+        Args: { p_author: string; p_member: string };
+        Returns: undefined;
+      };
+      log_event: { Args: { p_name: string; p_props: Json }; Returns: undefined };
+      notify: {
+        Args: { p_member: string; p_ref: string; p_type: string };
+        Returns: undefined;
+      };
+      seed_inbox: {
+        Args: { p_author: string; p_follower: string };
+        Returns: undefined;
+      };
     };
     Enums: {
       [_ in never]: never;
