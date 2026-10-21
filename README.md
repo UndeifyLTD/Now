@@ -23,8 +23,9 @@ NOW is a social map of places, starting in Lagos. People post about places they'
 13. `docs/decisions/0010-post-timer-seeding-and-spend-caps.md`: post timer, seeding without a focus area, spend caps only on SMS and AI, and Tolu's answers to shared questions. Proposed by Tolu, accepted by Isaac on 2026-10-15.
 14. `docs/decisions/0011-adding-places-and-photo-location.md`: adding places (a same-place prompt), the photo-location check on the phone, fixed spots only in the beta, all-Lagos place data. Proposed by Tolu, accepted with conditions by Isaac on 2026-10-15.
 15. `docs/decisions/0012-beta-sign-in-codes-through-verifynow.md`: beta sign-in codes through VerifyNow until Undeify Ltd is registered. Accepted by Isaac on 2026-10-17; its pre-tester conditions still apply.
-16. `docs/research/2026-10-13-concept-research.md`: the full background check.
-17. `docs/research/2026-10-13-tolu-brief-review.md`: Junior's review of Tolu's brief (filed in `docs/research/external/`); its "Kona" screenshots are Corner's.
+16. `docs/decisions/0013-beta-cut-line-and-measure-first.md`: the beta cut line, the rebalance, and measure-first rules. Proposed by Isaac on 2026-10-21; waiting for Tolu.
+17. `docs/research/2026-10-13-concept-research.md`: the full background check.
+18. `docs/research/2026-10-13-tolu-brief-review.md`: Junior's review of Tolu's brief (filed in `docs/research/external/`); its "Kona" screenshots are Corner's.
 18. `docs/validation/test-plan.md`: the WhatsApp concierge test, superseded by the beta. History only.
 
 ## Code

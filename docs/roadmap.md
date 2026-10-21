@@ -24,7 +24,7 @@ Read this section first. It says what is happening now and what to do next. If s
 
 **1. Decisions only Isaac can unblock**
 - **No outstanding approval from Tolu's latest proposals.** Isaac accepted decision 0012, P16 and the place-review requirements on 2026-10-17. Their pre-tester conditions and implementation tasks remain open; see the [SRS](requirements/srs.md) and [workstreams](implementation/README.md).
-- **One contract point remains open before the M1 freeze** ([contracts.md](implementation/contracts.md)): what `acting_member` in `create_post` is for and how the server checks it.
+- **Cleared 2026-10-21:** `acting_member` in `create_post` is a shared-phone guard only; the server rejects it unless it matches the token and always takes the author from the token ([contracts.md](implementation/contracts.md)). **Tolu to confirm**, since contracts need both founders.
 - **CONTRIBUTING §3:** Isaac accepted Tolu's Dependabot review and shared-account restriction on 2026-10-17.
 - **FND-06 no longer waiting for FND-01:** code review by agreement until GitHub Team is paid for.
 
@@ -33,7 +33,7 @@ Read this section first. It says what is happening now and what to do next. If s
 - **GitHub Team** (about $4 per user per month): needed for FND-01 (branch protection) before any sign-in or member-data code is merged.
 - **E16 / OPS-16:** backups in a separate AWS account or not.
 - **Register Undeify Ltd with CAC:** unlocks our own SMS sender name and DND route, Meta (WhatsApp) verification, organisation store accounts (D-U-N-S) and the legal set-up.
-- **The estimate:** the plan says about 465 working days is "roughly 5 months"; at 40 hours a week for Tolu it looks closer to 10. Agree the beta cut line ([plan.md](implementation/plan.md) §10).
+- **The estimate and the cut line:** [decision 0013](decisions/0013-beta-cut-line-and-measure-first.md) (proposed by Isaac on 2026-10-21) now holds the candidate cuts, the rebalance and the measure-first rules. **Waiting for Tolu.** Isaac says his 10-hour days do not end in November; he still has to give the real end date so plan section 11 and T1 can be fixed.
 
 **3. Isaac's tasks that block Tolu**
 | Isaac's task | Unblocks for Tolu |

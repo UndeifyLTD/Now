@@ -116,7 +116,7 @@ A spike is a short, throwaway experiment that answers a question the build depen
 
 | ID | Task | Owner | Reviewer | Depends on | Delivers | M | Size | Gate | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| CON-01 | **Agree the contracts** in [contracts.md](contracts.md): both founders read and adjust every row; the first migrations copy the exact types back. **Done 2026-10-15:** v1 agreed by both founders; P16 was resolved by both on 2026-10-17 and is reflected in its status line. `acting_member` remains open for the M1 freeze. | Both | Both | — | NFR-SEC-01 | M0 | M | Docs | ✅ |
+| CON-01 | **Agree the contracts** in [contracts.md](contracts.md): both founders read and adjust every row; the first migrations copy the exact types back. **Done 2026-10-15:** v1 agreed by both founders; P16 was resolved by both on 2026-10-17 and is reflected in its status line. `acting_member` decided by Isaac on 2026-10-21 (shared-phone guard only); Tolu to confirm. | Both | Both | — | NFR-SEC-01 | M0 | M | Docs | ✅ |
 | CON-02 | **Freeze per milestone:** from the start of each milestone, its contracts change only to fix a bug, with both founders' approval. | Both | Both | CON-01 | NFR-MAINT-03 | M1 | S | Docs | ⬜ |
 
 ### Design
@@ -191,7 +191,7 @@ Sizes are ideal working days: **S** up to 1, **M** about 2–3, **L** about 4–
 - **Isaac's M0 is heavier** (foundations are his); both are heavy in M1 and M2. Measure the real pace in M1 and rebalance by moving whole features.
 
 ## 11. Risks to this plan
-- **Capacity** (T1): Isaac about 10 hours a day to the end of November, Tolu 40 hours a week. If Isaac's 10 hours stop after November, his remaining work slows sharply; plan the cut line (OPS-23) with that date in mind.
+- **Capacity** (T1): Isaac about 10 hours a day with no end date (Isaac, 2026-10-21; it was recorded as "to the end of November"), Tolu 40 hours a week. Both founders code with AI, so the sizes may be too high; the pace is measured on Isaac's first tasks (decision 0013).
 - **The lawyer** is outside our control and sits on the critical path (section 4).
 - **The M1 chain crosses owners** (section 4): a slip in the visibility rule (Isaac) or the publish step (Tolu) holds up both. Stubs (DB-17, DB-18) and the contracts reduce this; the two should sync daily during M1.
 - **Spikes can change the plan:** a failed device test, map spike or SMS spike sends that part back to its decision record (0008, 0009), not into a rushed fix.
