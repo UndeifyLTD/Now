@@ -16,9 +16,30 @@ updates:
     versioning-strategy: increase
     # @types/node follows the Node version in .node-version (24), not the newest Node.
     # Move it to a new major only together with .node-version and package.json "engines".
+    # The Expo SDK (57) pins its own packages and the React Native family to set versions
+    # (expo/bundledNativeModules.json). They move together in an SDK upgrade with
+    # `npx expo install --fix`, never one at a time: a lone bump breaks the native build or jest.
     ignore:
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+      - dependency-name: 'expo'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'expo-*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'jest-expo'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'react'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: 'react-dom'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: 'react-test-renderer'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: 'react-native'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: 'react-native-*'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: '@react-native/*'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
     open-pull-requests-limit: 5
     labels: [dependencies]
     commit-message:
