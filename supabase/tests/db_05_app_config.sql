@@ -3,13 +3,13 @@ SELECT plan(10);
 
 SELECT is(
   (SELECT count(*) FROM app.app_config),
-  12::bigint,
-  'all app configuration keys are seeded'
+  13::bigint,
+  'all app configuration keys are seeded (rules_version added by DB-10)'
 );
 
 SELECT is(
   api.get_app_config(),
-  '{"ai_search_enabled":false,"share_in_enabled":false,"posting_enabled":false,"comments_enabled":false,"signups_enabled":false,"read_only":true,"require_invite":true,"burst_mode":"flag","sms_limits":{"per_number":{"codes":5,"window_seconds":120,"resend_cooldown_seconds":60},"monthly_cap_usd":null,"foreign_monthly_cap_usd":null,"foreign_codes_enabled":false},"ai_limits":{"per_member_per_day":30,"daily_budget_usd":5,"monthly_cap_usd":null},"minimum_app_version":null,"risky_word_list_version":null}'::jsonb,
+  '{"ai_search_enabled":false,"share_in_enabled":false,"posting_enabled":false,"comments_enabled":false,"signups_enabled":false,"read_only":true,"require_invite":true,"burst_mode":"flag","sms_limits":{"per_number":{"codes":5,"window_seconds":120,"resend_cooldown_seconds":60},"monthly_cap_usd":null,"foreign_monthly_cap_usd":null,"foreign_codes_enabled":false},"ai_limits":{"per_member_per_day":30,"daily_budget_usd":5,"monthly_cap_usd":null},"minimum_app_version":null,"risky_word_list_version":null,"rules_version":1}'::jsonb,
   'app config returns fail-closed features and accepted limits'
 );
 
