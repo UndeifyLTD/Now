@@ -17,7 +17,7 @@ These live in the `private` schema and are never exposed to the app.
 
 | Helper | Provider (task) | Used by | Signature and behaviour | Stub at M1 |
 |---|---|---|---|---|
-| `private.require_edge()` | Isaac (DB-19) | Every guest function (Tolu's place reads, search, weekend strip; Isaac's pins) | Raises "not found" unless the `edge` function's secret header is present (two keys during a rotation) | No, real at M1 |
+| `private.require_edge()` | Isaac (DB-19) | Every guest function (Tolu's place reads, search, weekend strip; Isaac's pins) | `() → void`; raises "not found" unless the request carries a current key in the `x-now-edge-key` header and no member token. Functions open to members too call it only when there's no signed-in member. Keys are Vault secrets named `edge_key:<YYYYMMDDHHMM>` (64+ characters); every listed key is accepted, so a rotation runs with two. The first key is made by the migration; a founder copies it into the `edge` function's Parameter Store entry at BE-23. **Built (DB-19).** | No, real at M1 |
 | `private.is_friend(a, b)`, `is_blocked(a, b)`, `is_muted(viewer, author)`, `followers_of(author)` | Isaac (DB-21) | Tolu's place reads (friends first), feeds, search, the publish step's inbox rows | Booleans, and a set of member IDs; never exposed | No, real at M1 |
 | `private.log_revocation(kind, ids, new_value)` | Isaac (DB-06) | Every task that takes access away, both founders | Appends to `revocation_log`; no content | No, real at M1 |
 | `private.can_view(viewer, post)` | Isaac (DB-21) | Every read of a post: Tolu's place reads, feeds, search; Isaac's pins and photo signer | `(viewer uuid or null for a guest, post uuid) → boolean`, exactly system architecture §7.1 | No, real at M1 |
