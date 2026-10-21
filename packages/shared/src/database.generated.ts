@@ -1239,6 +1239,13 @@ export type Database = {
         Args: { p_author: string; p_member: string };
         Returns: undefined;
       };
+      edge_keys: {
+        Args: never;
+        Returns: {
+          secret: string;
+          tag: string;
+        }[];
+      };
       encode_cursor: {
         Args: { p_kind: string; p_position: Json };
         Returns: string;
@@ -1251,6 +1258,7 @@ export type Database = {
         Returns: undefined;
       };
       purge_rate_buckets: { Args: never; Returns: number };
+      require_edge: { Args: never; Returns: undefined };
       require_session: { Args: never; Returns: string };
       seed_inbox: {
         Args: { p_author: string; p_follower: string };
