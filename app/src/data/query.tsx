@@ -40,7 +40,7 @@ const retry = (failures: number, error: Error) =>
 function ownerStorage() {
   let closed = false;
   return {
-    close: () => (closed = false),
+    close: () => (closed = true),
     getItem: (key: string) => (closed ? Promise.resolve(null) : AsyncStorage.getItem(key)),
     setItem: (key: string, value: string) =>
       closed ? Promise.resolve() : AsyncStorage.setItem(key, value),
@@ -128,7 +128,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         buster: CACHE_VERSION,
         dehydrateOptions: {
           shouldDehydrateQuery: (query) =>
-            defaultShouldDehydrateQuery(query),
+            query.meta?.persist === 'public' && defaultShouldDehydrateQuery(query),
           shouldDehydrateMutation: () => false,
         },
       }}
