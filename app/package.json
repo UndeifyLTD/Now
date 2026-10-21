@@ -27,7 +27,7 @@
     "react-native-worklets": "0.10.1"
   },
   "devDependencies": {
-    "@babel/runtime": "7.29.10",
+    "@babel/runtime": "8.0.7",
     "@jest/globals": "29.7.0",
     "@react-native/jest-preset": "0.86.3",
     "@react-native/metro-config": "0.86.3",
