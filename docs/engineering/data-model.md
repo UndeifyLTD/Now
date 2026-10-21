@@ -19,6 +19,7 @@
 | **Post** | post ID (unguessable), author ID, place ID, verdict (Worth it, Mid, No), price bucket (optional), vibe and practical tags, text (optional), audience (public, friends, list ID, picked, only me), publish time, created date, status (scheduled, live, held, hidden, removed, deleted) | Yes | Per audience (FF §3). Shown with date only |
 | **Pending audience change** (`post_audience_pending`) | post ID, new audience, list or picks, due time | Yes | Author only (system architecture F-07) |
 | **Age refusal** (`age_refusals`) | keyed hash of the phone number, date | Pseudonymous | Nobody (system); kept 30 days |
+| **Rate-limit counter** (`rate_buckets`, DB-04) | key (a member ID or a keyed hash of a phone number or country, never the raw value), action, window start, count | Pseudonymous | Nobody (system); deleted by the daily clean-up once the window ends |
 | **Sign-in attempt** (decision 0012) | random attempt ID, keyed phone hash, VerifyNow `verificationId`, install ID, expiry, wrong-guess count | Yes | Sign-in service only; expire after use or code expiry |
 | **Internal sign-in address** (decision 0012) | random `.invalid` address used only by Supabase Auth to create and start a session for a phone-based account | Yes | Supabase Auth only; never shown or used for mail; deleted with the account |
 | **Price giver** (`price_givers`) | place ID, member ID (who gave a price, for the 3-distinct-person price threshold) | Yes | Nobody (system) |
