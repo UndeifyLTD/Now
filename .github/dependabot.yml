@@ -57,6 +57,11 @@ updates:
     commit-message:
       prefix: deps
     groups:
+      # Expo patch releases inside the SDK come as a matched set (expo/bundledNativeModules.json),
+      # so they arrive as one pull request. Listed first so jest-expo joins this group.
+      expo-sdk:
+        patterns: ['expo', 'expo-*', 'jest-expo']
+        update-types: [minor, patch]
       # One pull request a week for minor and patch updates of the dev tools.
       dev-tooling:
         dependency-type: development
