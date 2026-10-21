@@ -57,7 +57,7 @@ Junior ran the four-question "deeper version" prompt (from [Rieseberg's ambition
 ## Open
 - **Tolu:** accept, trim or add to the candidate table. He knows which candidates feed a pass mark.
 - **Both:** confirm the rebalance (which two features move to Isaac).
-- **Isaac:** give the real end date (or "none") for the 10-hour days, so plan section 11 and T1 can be corrected.
+- ~~**Isaac:** the end date for the 10-hour days.~~ Answered 2026-10-21: there is none. Plan section 11 and T1 corrected.
 - **Isaac:** book the red-team pass (SEC-30) with someone outside the two founders.
 
 ## Cost and risk

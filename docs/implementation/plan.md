@@ -191,7 +191,7 @@ Sizes are ideal working days: **S** up to 1, **M** about 2–3, **L** about 4–
 - **Isaac's M0 is heavier** (foundations are his); both are heavy in M1 and M2. Measure the real pace in M1 and rebalance by moving whole features.
 
 ## 11. Risks to this plan
-- **Capacity** (T1): Isaac about 10 hours a day to the end of November, Tolu 40 hours a week. If Isaac's 10 hours stop after November, his remaining work slows sharply; plan the cut line (OPS-23) with that date in mind.
+- **Capacity** (T1): Isaac about 10 hours a day with no end date (Isaac, 2026-10-21; it was recorded as "to the end of November"), Tolu 40 hours a week. Both founders code with AI, so the sizes may be too high; the pace is measured on Isaac's first tasks (decision 0013).
 - **The lawyer** is outside our control and sits on the critical path (section 4).
 - **The M1 chain crosses owners** (section 4): a slip in the visibility rule (Isaac) or the publish step (Tolu) holds up both. Stubs (DB-17, DB-18) and the contracts reduce this; the two should sync daily during M1.
 - **Spikes can change the plan:** a failed device test, map spike or SMS spike sends that part back to its decision record (0008, 0009), not into a rushed fix.
