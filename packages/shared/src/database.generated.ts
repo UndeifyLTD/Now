@@ -1484,10 +1484,12 @@ export type Database = {
         Args: { p_member: string; p_ref: string; p_type: string };
         Returns: undefined;
       };
+      profile_required: { Args: never; Returns: undefined };
       purge_rate_buckets: { Args: never; Returns: number };
       purge_revocation_log: { Args: never; Returns: number };
       require_edge: { Args: never; Returns: undefined };
       require_edge_or_member: { Args: never; Returns: string };
+      require_member: { Args: never; Returns: string };
       require_session: { Args: never; Returns: string };
       revocations_to_export: {
         Args: never;
@@ -1500,6 +1502,7 @@ export type Database = {
           xact: unknown;
         }[];
       };
+      rules_required: { Args: never; Returns: undefined };
       seed_inbox: {
         Args: { p_author: string; p_follower: string };
         Returns: undefined;
