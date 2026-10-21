@@ -60,43 +60,25 @@ function localEnvironment() {
 function runQuery(sql) {
   const output = execFileSync(
     supabaseCommand,
-    [...supabasePrefix, 'db', 'query', '--local', '--output-format', 'stream-json', sql],
+    // `--agent no` pins the output shape: when the CLI detects an AI agent it wraps rows as
+    // `data: { rows }`, otherwise (as in CI) `data` is the bare array of rows.
+    [...supabasePrefix, 'db', 'query', '--local', '--agent', 'no', '--output-format', 'stream-json', sql],
     { encoding: 'utf8' },
   );
 
-  const candidates = [];
-  for (let index = 0; index < output.length; index += 1) {
-    if (output[index] !== '{') continue;
-
-    let depth = 0;
-    let endIndex = -1;
-    for (let cursor = index; cursor < output.length; cursor += 1) {
-      const char = output[cursor];
-      if (char === '{') depth += 1;
-      if (char === '}') {
-        depth -= 1;
-        if (depth === 0) {
-          endIndex = cursor;
-          break;
-        }
-      }
-    }
-
-    if (endIndex < 0) continue;
-
-    const candidate = output.slice(index, endIndex + 1);
+  // stream-json is NDJSON: one JSON event per line.
+  for (const line of output.split(/\r?\n/)) {
+    if (!line.startsWith('{')) continue;
+    let event;
     try {
-      candidates.push(JSON.parse(candidate));
+      event = JSON.parse(line);
     } catch {
-      // Ignore non-JSON fragments and continue scanning the stream for the real result object.
+      continue;
     }
-    index = endIndex;
-  }
-
-  for (const parsed of candidates) {
-    if (parsed?.type === 'result' && parsed?.data && typeof parsed.data === 'object') {
-      return parsed.data.rows ?? [];
-    }
+    if (event?.type !== 'result') continue;
+    if (Array.isArray(event.data)) return event.data;
+    if (Array.isArray(event.data?.rows)) return event.data.rows;
+    throw new Error(`Unexpected supabase db query result shape: ${line.slice(0, 200)}`);
   }
 
   return [];
