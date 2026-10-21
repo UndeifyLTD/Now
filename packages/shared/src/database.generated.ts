@@ -69,6 +69,53 @@ export type Database = {
         };
         Relationships: [];
       };
+      rate_buckets: {
+        Row: {
+          action: string;
+          count: number;
+          key: string;
+          window_start: string;
+        };
+        Insert: {
+          action: string;
+          count: number;
+          key: string;
+          window_start: string;
+        };
+        Update: {
+          action?: string;
+          count?: number;
+          key?: string;
+          window_start?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'rate_buckets_action_fkey';
+            columns: ['action'];
+            isOneToOne: false;
+            referencedRelation: 'rate_limits';
+            referencedColumns: ['action'];
+          },
+        ];
+      };
+      rate_limits: {
+        Row: {
+          action: string;
+          max_count: number;
+          window_seconds: number;
+        };
+        Insert: {
+          action: string;
+          max_count: number;
+          window_seconds: number;
+        };
+        Update: {
+          action?: string;
+          max_count?: number;
+          window_seconds?: number;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -1170,19 +1217,47 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      b64url_decode: { Args: { p_text: string }; Returns: string };
+      b64url_encode: { Args: { p_data: string }; Returns: string };
+      bad_request: { Args: never; Returns: undefined };
+      check_rate: {
+        Args: { p_action: string; p_key: string };
+        Returns: undefined;
+      };
+      cursor_keys: {
+        Args: never;
+        Returns: {
+          secret: string;
+          tag: string;
+        }[];
+      };
+      decode_cursor: {
+        Args: { p_cursor: string; p_kind: string };
+        Returns: Json;
+      };
       drop_from_inbox: {
         Args: { p_author: string; p_member: string };
         Returns: undefined;
       };
+      encode_cursor: {
+        Args: { p_kind: string; p_position: Json };
+        Returns: string;
+      };
+      lagos_date: { Args: { p_at?: string }; Returns: string };
       log_event: { Args: { p_name: string; p_props: Json }; Returns: undefined };
+      not_found: { Args: never; Returns: undefined };
       notify: {
         Args: { p_member: string; p_ref: string; p_type: string };
         Returns: undefined;
       };
+      purge_rate_buckets: { Args: never; Returns: number };
+      require_session: { Args: never; Returns: string };
       seed_inbox: {
         Args: { p_author: string; p_follower: string };
         Returns: undefined;
       };
+      signed_out: { Args: never; Returns: undefined };
+      too_many: { Args: never; Returns: undefined };
     };
     Enums: {
       [_ in never]: never;
