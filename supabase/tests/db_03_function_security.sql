@@ -19,7 +19,11 @@ VALUES
     'p_username text, p_display_name text, p_dob date, p_invite_code text, p_rules_version integer, p_account_type text, p_interests text[]',
     ARRAY['authenticated']
   ),
-  ('api', 'accept_rules', 'p_rules_version integer', ARRAY['authenticated']);
+  ('api', 'accept_rules', 'p_rules_version integer', ARRAY['authenticated']),
+  ('api', 'create_invite', '', ARRAY['authenticated']),
+  ('admin_api', 'add_beta_testers', 'p_phones text[]', ARRAY['service_role']),
+  ('admin_api', 'remove_beta_testers', 'p_phones text[]', ARRAY['service_role']),
+  ('admin_api', 'sms_allowed', 'p_phone text', ARRAY['service_role']);
 
 -- Add a row whenever a reviewed function becomes callable. Keep roles explicit.
 CREATE TEMP VIEW db03_functions AS
