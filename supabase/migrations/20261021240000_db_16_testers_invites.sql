@@ -2,9 +2,13 @@
 -- Drafted by Junior for Tolu, 2026-10-21.
 BEGIN;
 
--- DB-01 took every schema right away from service_role. The founder script and the SMS hook
--- use the service key to reach the three admin_api functions below, so service_role may now
--- use the admin_api schema; it can still run only the functions granted to it by name.
+-- DB-01 took every schema right away from service_role. The sign-in code functions and the
+-- founder script use the service key to reach the three admin_api functions below, so
+-- service_role may now use the admin_api schema. It can still run only functions granted to it
+-- by name (DB-01 revokes default EXECUTE from it; the DB-03 test lists each one with a reason).
+-- These three are the named exception to "every admin_api function needs a staff login and
+-- writes the audit log" (system architecture §4.2, §4.11): they are called by server code, not
+-- staff.
 GRANT USAGE ON SCHEMA admin_api TO service_role;
 
 -- Founder-only, through scripts/beta-testers.mjs with the service key, which the app never has.
@@ -53,11 +57,13 @@ BEGIN
 END;
 $function$;
 
--- For the SMS hook (send-sms, service key only): may a code go to this number? In the beta,
--- only to testers (EC-125). The answer stays on the server: the person asking always sees the
--- same "invite-only beta" response whether or not a code is sent (EC-80), and anything that
--- isn't a canonical number is simply "no". Limits per number and per country are send-sms's,
--- through check_rate.
+-- May a sign-in code go to this number? In the beta, only to testers (EC-125). Called with the
+-- service key by request-code (decision 0012, the beta sign-in route) and later by send-sms.
+-- The caller gives the same "invite-only beta" answer to the person whatever this returns, and
+-- before it returns (EC-80, NFR-SEC-12), and sends the number in a POST body, never a URL.
+-- Anything that isn't a canonical number is simply "no". Limits per number and per country are
+-- the caller's, through check_rate. Removing a tester stops new codes only: a signed-in tester
+-- keeps their session until it ends, is logged out everywhere or is banned.
 CREATE FUNCTION admin_api.sms_allowed(p_phone text)
 RETURNS boolean
 LANGUAGE plpgsql
@@ -109,13 +115,16 @@ BEGIN
 END;
 $function$;
 
--- Proposed limits for Tolu to confirm: 5 invites a day per member, each valid 14 days.
+-- Proposed limits for Tolu to confirm: 5 invites a day per member, each valid 14 days, and at
+-- most 10 unused live invites at a time.
 INSERT INTO app.rate_limits (action, max_count, window_seconds) VALUES ('create_invite', 5, 86400)
 ON CONFLICT (action) DO NOTHING;
 
 -- A member's invite link and QR code (FR-PROF-08; the app draws the QR code from the link).
--- The member is the invite group moderators see (FR-TEAM-04). Returns the code and the date it
--- expires.
+-- The member is the invite group moderators see (FR-TEAM-04). Returns
+--   {"status": "created", "code": ..., "expires_on": date}
+-- or {"status": "read_only"} while the app is read-only, or {"status": "too_many_unused"} when
+-- the member already holds 10 unused live invites.
 CREATE FUNCTION api.create_invite()
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -127,22 +136,46 @@ DECLARE
   v_member uuid;
   v_code text;
   v_expires timestamptz := pg_catalog.now() + interval '14 days';
+  v_constraint text;
+  v_try integer;
 BEGIN
   v_member := private.require_member();
+
+  IF (api.get_app_config() ->> 'read_only') IS DISTINCT FROM 'false' THEN
+    RETURN pg_catalog.jsonb_build_object('status', 'read_only');
+  END IF;
+
+  IF (
+    SELECT pg_catalog.count(*) FROM app.invites AS invite
+    WHERE invite.inviter_id = v_member
+      AND invite.used_at IS NULL
+      AND NOT invite.revoked
+      AND invite.expires_at > pg_catalog.now()
+  ) >= 10 THEN
+    RETURN pg_catalog.jsonb_build_object('status', 'too_many_unused');
+  END IF;
+
   PERFORM private.check_rate(v_member::text, 'create_invite');
 
-  LOOP
+  -- A clash on the code itself is astronomically unlikely; try a fresh code at most three times,
+  -- and re-raise anything else.
+  FOR v_try IN 1 .. 3 LOOP
     v_code := private.new_invite_code();
     BEGIN
       INSERT INTO app.invites (code, inviter_id, expires_at) VALUES (v_code, v_member, v_expires);
-      EXIT;
+      RETURN pg_catalog.jsonb_build_object(
+        'status', 'created', 'code', v_code, 'expires_on', private.lagos_date(v_expires)
+      );
     EXCEPTION
       WHEN unique_violation THEN
-        NULL; -- astronomically unlikely; draw another
+        GET STACKED DIAGNOSTICS v_constraint = CONSTRAINT_NAME;
+        IF v_constraint IS DISTINCT FROM 'invites_code_key' THEN
+          RAISE;
+        END IF;
     END;
   END LOOP;
 
-  RETURN pg_catalog.jsonb_build_object('code', v_code, 'expires_on', private.lagos_date(v_expires));
+  RAISE EXCEPTION 'server error';
 END;
 $function$;
 

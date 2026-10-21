@@ -207,6 +207,14 @@ test('a client cannot make PostgREST roll back a write with Prefer: tx=rollback'
   assert.equal(countWriteProbeRows(), before + 1, 'the write must commit whatever the client asks');
 });
 
+test('the service key reaches its named admin_api functions and nothing in api', async () => {
+  const allowed = await admin.schema('admin_api').rpc('sms_allowed', { p_phone: '2348000009999' });
+  assert.equal(allowed.error, null);
+  assert.equal(allowed.data, false);
+  const refused = await admin.schema('api').rpc('create_invite');
+  assert.notEqual(refused.error, null);
+});
+
 test('follow, place and post fixture factories seed isolated database rows', async () => {
   const fixtures = [
     ['follow', { id: randomUUID(), payload: { follower_id: member.id, followee_id: randomUUID() } }],
