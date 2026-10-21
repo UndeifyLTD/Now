@@ -22,6 +22,7 @@ const supabaseCommand =
 const supabasePrefix = supabaseCommand === process.execPath ? [windowsCliScript] : [];
 const runId = randomUUID().replaceAll('-', '');
 const identityFunction = `db02_test_identity_${runId}`;
+const writeProbeFunction = `db02_test_write_${runId}`;
 const fixtureTables = {
   follow: `db02_test_follow_${runId}`,
   place: `db02_test_place_${runId}`,
@@ -37,6 +38,7 @@ let guest;
 let member;
 let factories;
 let identityProbeCreated = false;
+let writeProbeCreated = false;
 
 function localEnvironment() {
   const output = execFileSync(supabaseCommand, [...supabasePrefix, 'status', '-o', 'env'], {
@@ -104,6 +106,31 @@ function createFixtureTables() {
   }
 }
 
+// A function that writes one row, to check a client can't make PostgREST roll back a write
+// (DB-11 review L10): rate-limit counts and under-18 refusals depend on committing.
+function createWriteProbe() {
+  runQuery(`
+    CREATE FUNCTION api.${writeProbeFunction}()
+    RETURNS void
+    LANGUAGE sql
+    VOLATILE
+    SECURITY DEFINER
+    SET search_path = ''
+    AS $function$
+      INSERT INTO private.${fixtureTables.place} (id, payload)
+      VALUES (extensions.gen_random_uuid(), '{"probe":"tx"}'::jsonb)
+    $function$;
+  `);
+  writeProbeCreated = true;
+  runQuery(`GRANT EXECUTE ON FUNCTION api.${writeProbeFunction}() TO authenticated`);
+}
+
+function countWriteProbeRows() {
+  return Number(
+    runQuery(`SELECT count(*)::int AS n FROM private.${fixtureTables.place} WHERE payload ->> 'probe' = 'tx'`)[0].n,
+  );
+}
+
 describe('DB-02 local API harness', () => {
 before(async () => {
   const environment = localEnvironment();
@@ -117,6 +144,7 @@ before(async () => {
   guest = createClient(apiUrl, anonKey, authOptions);
   createIdentityProbe();
   createFixtureTables();
+  createWriteProbe();
 
   factories = createDomainFactories({
     createMember: createMemberFactory({ admin, apiUrl, anonKey, createClient }),
@@ -151,6 +179,13 @@ after(async () => {
       failures.push(error);
     }
   }
+  if (writeProbeCreated) {
+    try {
+      runQuery(`DROP FUNCTION IF EXISTS api.${writeProbeFunction}()`);
+    } catch (error) {
+      failures.push(error);
+    }
+  }
   if (failures.length > 0) throw new AggregateError(failures, 'Failed to clean up local DB-02 fixtures.');
 });
 
@@ -160,6 +195,16 @@ test('signed-in member sees their identity while a guest does not', async () => 
     cannotSee: () => guest.schema('api').rpc(identityFunction),
     expected: member.id,
   });
+});
+
+test('a client cannot make PostgREST roll back a write with Prefer: tx=rollback', async () => {
+  const before = countWriteProbeRows();
+  const { error } = await member.client
+    .schema('api')
+    .rpc(writeProbeFunction)
+    .setHeader('Prefer', 'tx=rollback');
+  assert.equal(error, null);
+  assert.equal(countWriteProbeRows(), before + 1, 'the write must commit whatever the client asks');
 });
 
 test('follow, place and post fixture factories seed isolated database rows', async () => {
