@@ -1,6 +1,6 @@
 -- DB-03 runtime function allowlist, EXECUTE grant and search_path checks.
 BEGIN;
-SELECT plan(5);
+SELECT plan(6);
 
 CREATE TEMP TABLE db03_function_allowlist (
   schema_name text NOT NULL,
@@ -100,6 +100,37 @@ SELECT ok(
       AND privilege.privilege_type = 'EXECUTE'
   ),
   'no project function is executable by PUBLIC'
+);
+
+-- DB-19 (EC-72): every function guests can call goes through the edge function's check, so the
+-- public key alone can't reach it. Exemptions are named here with their reason.
+CREATE TEMP TABLE db03_edge_exempt (
+  schema_name text NOT NULL,
+  function_name text NOT NULL,
+  identity_arguments text NOT NULL,
+  reason text NOT NULL,
+  PRIMARY KEY (schema_name, function_name, identity_arguments)
+) ON COMMIT DROP;
+
+INSERT INTO db03_edge_exempt (schema_name, function_name, identity_arguments, reason)
+VALUES ('api', 'get_app_config', '', 'DB-05: read by the app at start-up, before sign-in, directly from Supabase');
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM db03_functions AS function_row
+    WHERE function_row.schema_name IN ('api', 'admin_api')
+      AND has_function_privilege('anon', function_row.function_oid, 'EXECUTE')
+      AND pg_catalog.pg_get_functiondef(function_row.function_oid) !~ 'private\.require_edge(_or_member)?\(\)'
+      AND NOT EXISTS (
+        SELECT 1
+        FROM db03_edge_exempt AS exempt
+        WHERE exempt.schema_name = function_row.schema_name
+          AND exempt.function_name = function_row.function_name
+          AND exempt.identity_arguments = function_row.identity_arguments
+      )
+  ),
+  'every function guests can call checks the edge function''s key'
 );
 
 SELECT * FROM finish();

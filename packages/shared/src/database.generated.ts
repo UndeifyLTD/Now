@@ -1284,6 +1284,13 @@ export type Database = {
         Args: { p_author: string; p_member: string };
         Returns: undefined;
       };
+      edge_keys: {
+        Args: never;
+        Returns: {
+          secret: string;
+          tag: string;
+        }[];
+      };
       encode_cursor: {
         Args: { p_kind: string; p_position: Json };
         Returns: string;
@@ -1305,6 +1312,8 @@ export type Database = {
       };
       purge_rate_buckets: { Args: never; Returns: number };
       purge_revocation_log: { Args: never; Returns: number };
+      require_edge: { Args: never; Returns: undefined };
+      require_edge_or_member: { Args: never; Returns: string };
       require_session: { Args: never; Returns: string };
       revocations_to_export: {
         Args: never;
