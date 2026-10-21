@@ -9,7 +9,7 @@ import { secureSessionStorage } from './secure-session';
 // Nothing outside this folder may import the Supabase client (eslint.config.mjs).
 
 type ApiFunctions = Database['api']['Functions'];
-export type ApiFunction = keyof ApiFunctions;
+export type ApiFunction = keyof ApiFunctions & string;
 type ArgsOf<F extends ApiFunction> = ApiFunctions[F]['Args'];
 type ReturnsOf<F extends ApiFunction> = ApiFunctions[F]['Returns'];
 

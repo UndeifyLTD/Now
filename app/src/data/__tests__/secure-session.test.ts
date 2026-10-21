@@ -1,0 +1,69 @@
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
+
+import { secureSessionStorage } from '../secure-session';
+
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
+jest.mock('expo-crypto', () => ({
+  getRandomBytes: (n: number) => new Uint8Array(require('node:crypto').randomBytes(n)),
+}));
+jest.mock('expo-secure-store', () => {
+  const items = new Map<string, string>();
+  return {
+    WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'device-only',
+    mockItems: items,
+    getItemAsync: async (key: string) => items.get(key) ?? null,
+    setItemAsync: async (key: string, value: string) => void items.set(key, value),
+    deleteItemAsync: async (key: string) => void items.delete(key),
+  };
+});
+
+const keychain = (SecureStore as unknown as { mockItems: Map<string, string> }).mockItems;
+const NAME = 'sb-project-auth-token';
+const SESSION = JSON.stringify({ access_token: 'secret-access', refresh_token: 'secret-refresh' });
+
+describe('encrypted session storage (NFR-SEC-13)', () => {
+  beforeEach(async () => {
+    keychain.clear();
+    await AsyncStorage.clear();
+  });
+
+  it('gives back what was stored', async () => {
+    await secureSessionStorage.setItem(NAME, SESSION);
+    expect(await secureSessionStorage.getItem(NAME)).toBe(SESSION);
+  });
+
+  it('keeps only ciphertext on disk and only the key in secure storage', async () => {
+    await secureSessionStorage.setItem(NAME, SESSION);
+    const onDisk = JSON.stringify(await AsyncStorage.multiGet(await AsyncStorage.getAllKeys()));
+    expect(onDisk).not.toContain('secret-');
+    expect(keychain.size).toBe(1);
+    for (const value of keychain.values()) expect(value).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('cannot be read once the key is gone, even if the ciphertext is left behind', async () => {
+    await secureSessionStorage.setItem(NAME, SESSION);
+    keychain.clear();
+    expect(await secureSessionStorage.getItem(NAME)).toBeNull();
+  });
+
+  it('treats a tampered session as signed out and drops both halves', async () => {
+    await secureSessionStorage.setItem(NAME, SESSION);
+    const [key] = await AsyncStorage.getAllKeys();
+    const blob = (await AsyncStorage.getItem(key!))!;
+    await AsyncStorage.setItem(key!, blob.slice(0, -2) + (blob.endsWith('00') ? '11' : '00'));
+    expect(await secureSessionStorage.getItem(NAME)).toBeNull();
+    expect(await AsyncStorage.getAllKeys()).toEqual([]);
+    expect(keychain.size).toBe(0);
+  });
+
+  it('removes both the ciphertext and the key', async () => {
+    await secureSessionStorage.setItem(NAME, SESSION);
+    await secureSessionStorage.removeItem(NAME);
+    expect(await AsyncStorage.getAllKeys()).toEqual([]);
+    expect(keychain.size).toBe(0);
+  });
+});
