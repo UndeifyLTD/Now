@@ -11,7 +11,7 @@
     "test": "jest"
   },
   "dependencies": {
-    "expo": "57.0.27",
+    "expo": "57.0.29",
     "expo-constants": "57.0.21",
     "expo-dev-client": "57.0.19",
     "expo-linking": "57.0.12",
