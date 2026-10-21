@@ -104,6 +104,7 @@ export type Database = {
           code: string;
           created_at: string;
           expires_at: string;
+          id: string;
           inviter_id: string | null;
           revoked: boolean;
           used_at: string | null;
@@ -113,6 +114,7 @@ export type Database = {
           code: string;
           created_at?: string;
           expires_at: string;
+          id?: string;
           inviter_id?: string | null;
           revoked?: boolean;
           used_at?: string | null;
@@ -122,6 +124,7 @@ export type Database = {
           code?: string;
           created_at?: string;
           expires_at?: string;
+          id?: string;
           inviter_id?: string | null;
           revoked?: boolean;
           used_at?: string | null;
@@ -1461,6 +1464,10 @@ export type Database = {
       encode_cursor: {
         Args: { p_kind: string; p_position: Json };
         Returns: string;
+      };
+      is_clean_text: {
+        Args: { p_allow_newlines: boolean; p_text: string };
+        Returns: boolean;
       };
       lagos_date: { Args: { p_at?: string }; Returns: string };
       log_event: { Args: { p_name: string; p_props: Json }; Returns: undefined };
