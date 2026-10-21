@@ -69,6 +69,30 @@ export type Database = {
         };
         Relationships: [];
       };
+      revocation_log: {
+        Row: {
+          at: string;
+          id: number;
+          ids: string[];
+          kind: string;
+          new_value: string | null;
+        };
+        Insert: {
+          at?: string;
+          id?: never;
+          ids: string[];
+          kind: string;
+          new_value?: string | null;
+        };
+        Update: {
+          at?: string;
+          id?: never;
+          ids?: string[];
+          kind?: string;
+          new_value?: string | null;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -1175,10 +1199,15 @@ export type Database = {
         Returns: undefined;
       };
       log_event: { Args: { p_name: string; p_props: Json }; Returns: undefined };
+      log_revocation: {
+        Args: { p_ids: string[]; p_kind: string; p_new_value?: string };
+        Returns: undefined;
+      };
       notify: {
         Args: { p_member: string; p_ref: string; p_type: string };
         Returns: undefined;
       };
+      purge_revocation_log: { Args: never; Returns: number };
       seed_inbox: {
         Args: { p_author: string; p_follower: string };
         Returns: undefined;
