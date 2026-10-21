@@ -8,6 +8,6 @@
     "gen-types": "supabase --workdir ../.. gen types --local --schema public,api,admin_api,app,private,analytics,extensions > src/database.generated.ts && prettier --write src/database.generated.ts"
   },
   "dependencies": {
-    "zod": "3.25.76"
+    "zod": "4.6.7"
   }
 }
