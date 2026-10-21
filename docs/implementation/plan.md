@@ -116,7 +116,7 @@ A spike is a short, throwaway experiment that answers a question the build depen
 
 | ID | Task | Owner | Reviewer | Depends on | Delivers | M | Size | Gate | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| CON-01 | **Agree the contracts** in [contracts.md](contracts.md): both founders read and adjust every row; the first migrations copy the exact types back. **Done 2026-10-15:** v1 agreed by both founders; P16 was resolved by both on 2026-10-17 and is reflected in its status line. `acting_member` remains open for the M1 freeze. | Both | Both | — | NFR-SEC-01 | M0 | M | Docs | ✅ |
+| CON-01 | **Agree the contracts** in [contracts.md](contracts.md): both founders read and adjust every row; the first migrations copy the exact types back. **Done 2026-10-15:** v1 agreed by both founders; P16 was resolved by both on 2026-10-17 and is reflected in its status line. `acting_member` decided by Isaac on 2026-10-21 (shared-phone guard only); Tolu to confirm. | Both | Both | — | NFR-SEC-01 | M0 | M | Docs | ✅ |
 | CON-02 | **Freeze per milestone:** from the start of each milestone, its contracts change only to fix a bug, with both founders' approval. | Both | Both | CON-01 | NFR-MAINT-03 | M1 | S | Docs | ⬜ |
 
 ### Design
