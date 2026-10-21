@@ -116,6 +116,51 @@ export type Database = {
         };
         Relationships: [];
       };
+      revocation_export_state: {
+        Row: {
+          last_xact: unknown;
+          singleton: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          last_xact?: unknown;
+          singleton?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          last_xact?: unknown;
+          singleton?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      revocation_log: {
+        Row: {
+          at: string;
+          id: number;
+          ids: string[];
+          kind: string;
+          new_value: string | null;
+          xact: unknown;
+        };
+        Insert: {
+          at?: string;
+          id?: never;
+          ids: string[];
+          kind: string;
+          new_value?: string | null;
+          xact?: unknown;
+        };
+        Update: {
+          at?: string;
+          id?: never;
+          ids?: string[];
+          kind?: string;
+          new_value?: string | null;
+          xact?: unknown;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -1245,13 +1290,33 @@ export type Database = {
       };
       lagos_date: { Args: { p_at?: string }; Returns: string };
       log_event: { Args: { p_name: string; p_props: Json }; Returns: undefined };
+      log_revocation: {
+        Args: { p_ids: string[]; p_kind: string; p_new_value?: string };
+        Returns: undefined;
+      };
+      mark_revocations_exported: {
+        Args: { p_through: unknown };
+        Returns: undefined;
+      };
       not_found: { Args: never; Returns: undefined };
       notify: {
         Args: { p_member: string; p_ref: string; p_type: string };
         Returns: undefined;
       };
       purge_rate_buckets: { Args: never; Returns: number };
+      purge_revocation_log: { Args: never; Returns: number };
       require_session: { Args: never; Returns: string };
+      revocations_to_export: {
+        Args: never;
+        Returns: {
+          at: string;
+          id: number;
+          ids: string[];
+          kind: string;
+          new_value: string;
+          xact: unknown;
+        }[];
+      };
       seed_inbox: {
         Args: { p_author: string; p_follower: string };
         Returns: undefined;
