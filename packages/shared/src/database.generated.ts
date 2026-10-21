@@ -1259,6 +1259,7 @@ export type Database = {
       };
       purge_rate_buckets: { Args: never; Returns: number };
       require_edge: { Args: never; Returns: undefined };
+      require_edge_or_member: { Args: never; Returns: string };
       require_session: { Args: never; Returns: string };
       seed_inbox: {
         Args: { p_author: string; p_follower: string };
