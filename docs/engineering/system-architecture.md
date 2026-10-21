@@ -183,7 +183,7 @@ In plain words:
 | `reports`, `moderation_items`, `moderation_actions`, `legal_requests` | | Staff only |
 | `revocation_log` ★ | kind, ids, new_value, at | Append-only, no content. Every event that takes access away, written by triggers on the tables concerned: post deletion, removal or hide; audience narrowing (with the new audience value, so the replay can apply it); photo removal; comment deletion or hide; account deletion, purge or ban; session revocation and "log out of all devices"; a phone number or recovery email changed; a staff role removed; a place rejected; an invite revoked; a push token removed; block; going private; unfollow or removed follower; list removal or deletion (pass 3 added the events after "photo removal" up to "push token removed", RV3-09). Pulled off-site hourly by the backup account; replayed in time order after a restore (pass 2, EC-63) |
 | `abuse_signals` ★ | member_id, kind, value_hmac, created_at | Keyed hashes; retention per NFR-PRIV-09 |
-| `rate_buckets` ★ | member_id, action, window_start, count | |
+| `rate_buckets` ★ | key (a member ID or a keyed hash, never a raw number), action, window_start, count; limits per action in `rate_limits` (DB-04) | |
 | `invites` | code, inviter_id, expires_at, revoked, used_by | |
 | `app_config` ★ | key, value | Switches, limits, minimum version, word-list version |
 | `search_terms` ★ | term, maps_to | Shared by keyword search and the AI menu |
