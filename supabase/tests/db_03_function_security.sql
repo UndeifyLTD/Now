@@ -1,6 +1,6 @@
 -- DB-03 runtime function allowlist, EXECUTE grant and search_path checks.
 BEGIN;
-SELECT plan(6);
+SELECT plan(7);
 
 CREATE TEMP TABLE db03_function_allowlist (
   schema_name text NOT NULL,
@@ -139,6 +139,46 @@ SELECT ok(
       )
   ),
   'every function guests can call checks the edge function''s key'
+);
+
+-- DB-11 review M3: every function signed-in members can call applies the full member check
+-- (live session, profile, active, current rules), so a banned login, a login without a profile
+-- or a member on old rules can't slip in. Exemptions are named with their reason.
+CREATE TEMP TABLE db03_member_exempt (
+  schema_name text NOT NULL,
+  function_name text NOT NULL,
+  identity_arguments text NOT NULL,
+  reason text NOT NULL,
+  PRIMARY KEY (schema_name, function_name, identity_arguments)
+) ON COMMIT DROP;
+
+INSERT INTO db03_member_exempt (schema_name, function_name, identity_arguments, reason)
+VALUES
+  ('api', 'get_app_config', '', 'DB-05: settings, read before sign-in'),
+  (
+    'api',
+    'create_profile',
+    'p_username text, p_display_name text, p_dob date, p_invite_code text, p_rules_version integer, p_account_type text, p_interests text[]',
+    'DB-11: makes the profile, so there is no member yet; checks the session itself'
+  ),
+  ('api', 'accept_rules', 'p_rules_version integer', 'DB-11: the way out of "rules"; checks session, profile and status itself');
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM db03_functions AS function_row
+    WHERE function_row.schema_name IN ('api', 'admin_api')
+      AND has_function_privilege('authenticated', function_row.function_oid, 'EXECUTE')
+      AND pg_catalog.pg_get_functiondef(function_row.function_oid) !~ 'private\.require_(member|edge_or_member)\(\)'
+      AND NOT EXISTS (
+        SELECT 1
+        FROM db03_member_exempt AS exempt
+        WHERE exempt.schema_name = function_row.schema_name
+          AND exempt.function_name = function_row.function_name
+          AND exempt.identity_arguments = function_row.identity_arguments
+      )
+  ),
+  'every function members can call applies the member check'
 );
 
 SELECT * FROM finish();
