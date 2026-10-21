@@ -31,7 +31,7 @@ export const postAudienceSchema = z.enum(POST_AUDIENCES);
 export const postTimerSchema = z.enum(POST_TIMER_CHOICES);
 export const placeTagSchema = z.enum(PLACE_TAGS);
 
-export const uuidSchema = z.string().uuid();
+export const uuidSchema = z.uuid();
 export const schemaNameSchema: z.ZodType<AppSchema> = appSchemaSchema;
 
 export const memberNameSchema = z
@@ -53,8 +53,8 @@ export const placePayloadSchema = z.object({
   status: placeStatusSchema,
   price_bucket: priceBucketSchema,
   tags: z.array(placeTagSchema).max(10),
-  latitude: z.number().finite().min(-90).max(90).optional(),
-  longitude: z.number().finite().min(-180).max(180).optional(),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
 });
 
 export const paginationSchema = z.object({
