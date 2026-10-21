@@ -19,6 +19,8 @@ updates:
     # The Expo SDK (57) pins its own packages and the React Native family to set versions
     # (expo/bundledNativeModules.json). They move together in an SDK upgrade with
     # `npx expo install --fix`, never one at a time: a lone bump breaks the native build or jest.
+    # Expo packages (~ ranges) may take patches. The React and React Native family is pinned
+    # exactly (react must equal React Native's built-in renderer), so it takes no updates here.
     ignore:
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
@@ -28,18 +30,15 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: 'jest-expo'
         update-types: ['version-update:semver-major']
+      # Babel follows the Expo SDK's babel-preset-expo (Babel 7).
+      - dependency-name: '@babel/*'
+        update-types: ['version-update:semver-major']
       - dependency-name: 'react'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'react-dom'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'react-test-renderer'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'react-native'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'react-native-*'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: '@react-native/*'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
     open-pull-requests-limit: 5
     labels: [dependencies]
     commit-message:
