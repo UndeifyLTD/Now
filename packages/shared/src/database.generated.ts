@@ -1224,6 +1224,13 @@ export type Database = {
         Args: { p_action: string; p_key: string };
         Returns: undefined;
       };
+      cursor_keys: {
+        Args: never;
+        Returns: {
+          secret: string;
+          tag: string;
+        }[];
+      };
       decode_cursor: {
         Args: { p_cursor: string; p_kind: string };
         Returns: Json;
