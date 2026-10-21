@@ -33,7 +33,7 @@ Read this section first. It says what is happening now and what to do next. If s
 - **GitHub Team** (about $4 per user per month): needed for FND-01 (branch protection) before any sign-in or member-data code is merged.
 - **E16 / OPS-16:** backups in a separate AWS account or not.
 - **Register Undeify Ltd with CAC:** unlocks our own SMS sender name and DND route, Meta (WhatsApp) verification, organisation store accounts (D-U-N-S) and the legal set-up.
-- **The estimate:** the plan says about 465 working days is "roughly 5 months"; at 40 hours a week for Tolu it looks closer to 10. Agree the beta cut line ([plan.md](implementation/plan.md) §10).
+- **The estimate and the cut line:** [decision 0013](decisions/0013-beta-cut-line-and-measure-first.md) (proposed by Isaac on 2026-10-21) now holds the candidate cuts, the rebalance and the measure-first rules. **Waiting for Tolu.** Isaac still has to confirm that his 10-hour days really end on 2026-11-30.
 
 **3. Isaac's tasks that block Tolu**
 | Isaac's task | Unblocks for Tolu |
