@@ -11,7 +11,15 @@ CREATE TEMP TABLE db03_function_allowlist (
 ) ON COMMIT DROP;
 
 INSERT INTO db03_function_allowlist (schema_name, function_name, identity_arguments, allowed_roles)
-VALUES ('api', 'get_app_config', '', ARRAY['anon', 'authenticated']);
+VALUES
+  ('api', 'get_app_config', '', ARRAY['anon', 'authenticated']),
+  (
+    'api',
+    'create_profile',
+    'p_username text, p_display_name text, p_dob date, p_invite_code text, p_rules_version integer, p_account_type text, p_interests text[]',
+    ARRAY['authenticated']
+  ),
+  ('api', 'accept_rules', 'p_rules_version integer', ARRAY['authenticated']);
 
 -- Add a row whenever a reviewed function becomes callable. Keep roles explicit.
 CREATE TEMP VIEW db03_functions AS

@@ -58,7 +58,7 @@ Each table has one owner, who writes its migration and its rules. The other foun
 | Group | Function | Caller | Inputs → returns | Owner (task) | M |
 |---|---|---|---|---|---|
 | Config | `get_app_config()` | Guest, member | → switches, limits, minimum app version | Tolu (DB-05) | M1 |
-| Profile | `create_profile(username, display_name, dob, invite_code, rules_version, account_type, interests)` | Member without profile | → member; under 18 refused and remembered | Tolu (DB-11) | M1 |
+| Profile | `create_profile(username, display_name, dob, invite_code, rules_version, account_type, interests)`, `accept_rules(rules_version)` | Member without profile; `accept_rules`: member whose rules are out of date | → `{status}`: `created` (with `member_id`), `exists`, `under_18`, `rules_changed`, `invite_invalid`, `username_invalid`, `username_not_allowed`, `username_taken`, `display_name_invalid`; these are answers, not errors, so every attempt counts against the 10-an-hour limit; malformed input is "bad request". Under 18 refused and remembered 30 days. **Built (DB-11).** | Tolu (DB-11) | M1 |
 | Profile | `create_invite()` | Member | → invite link and code | Tolu (DB-16) | M2 |
 | Profile | `update_profile(...)`, `get_settings()` | Member | → own profile, settings | Tolu (DB-12) | M2 |
 | Profile | `get_profile(username)`, `get_profile_places(username)` | Guest, member | → public fields, counts, places been; "not found" when hidden | Isaac (DB-24) | M2 |
