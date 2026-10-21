@@ -97,6 +97,27 @@ export type Database = {
         };
         Relationships: [];
       };
+      areas: {
+        Row: {
+          id: string;
+          name: string;
+          polygon: unknown;
+          synonyms: string[];
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          polygon: unknown;
+          synonyms?: string[];
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          polygon?: unknown;
+          synonyms?: string[];
+        };
+        Relationships: [];
+      };
       beta_testers: {
         Row: {
           added_at: string;
@@ -109,6 +130,27 @@ export type Database = {
         Update: {
           added_at?: string;
           phone_hmac?: string;
+        };
+        Relationships: [];
+      };
+      categories: {
+        Row: {
+          chip: string;
+          id: string;
+          name: string;
+          sort_order: number;
+        };
+        Insert: {
+          chip: string;
+          id: string;
+          name: string;
+          sort_order?: number;
+        };
+        Update: {
+          chip?: string;
+          id?: string;
+          name?: string;
+          sort_order?: number;
         };
         Relationships: [];
       };
@@ -252,6 +294,83 @@ export type Database = {
         };
         Relationships: [];
       };
+      places: {
+        Row: {
+          added_by: string | null;
+          area_id: string | null;
+          category_id: string;
+          created_at: string;
+          geom: unknown;
+          id: string;
+          merged_into: string | null;
+          name: string | null;
+          overture_id: string | null;
+          public_id: string;
+          source: string;
+          status: string;
+          updated_at: string;
+        };
+        Insert: {
+          added_by?: string | null;
+          area_id?: string | null;
+          category_id: string;
+          created_at?: string;
+          geom?: unknown;
+          id?: string;
+          merged_into?: string | null;
+          name?: string | null;
+          overture_id?: string | null;
+          public_id?: string;
+          source: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          added_by?: string | null;
+          area_id?: string | null;
+          category_id?: string;
+          created_at?: string;
+          geom?: unknown;
+          id?: string;
+          merged_into?: string | null;
+          name?: string | null;
+          overture_id?: string | null;
+          public_id?: string;
+          source?: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'places_added_by_fkey';
+            columns: ['added_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'places_area_id_fkey';
+            columns: ['area_id'];
+            isOneToOne: false;
+            referencedRelation: 'areas';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'places_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'places_merged_into_fkey';
+            columns: ['merged_into'];
+            isOneToOne: false;
+            referencedRelation: 'places';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       rate_buckets: {
         Row: {
           action: string;
@@ -356,6 +475,24 @@ export type Database = {
           kind?: string;
           new_value?: string | null;
           xact?: unknown;
+        };
+        Relationships: [];
+      };
+      search_terms: {
+        Row: {
+          kind: string;
+          term: string;
+          value: string;
+        };
+        Insert: {
+          kind: string;
+          term: string;
+          value: string;
+        };
+        Update: {
+          kind?: string;
+          term?: string;
+          value?: string;
         };
         Relationships: [];
       };
@@ -1509,6 +1646,7 @@ export type Database = {
         Args: { p_through: unknown };
         Returns: undefined;
       };
+      new_public_id: { Args: never; Returns: string };
       not_found: { Args: never; Returns: undefined };
       notify: {
         Args: { p_member: string; p_ref: string; p_type: string };
