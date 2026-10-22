@@ -5,19 +5,19 @@ import * as SecureStore from 'expo-secure-store';
 import { secureSessionStorage } from '../secure-session';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 jest.mock('expo-crypto', () => ({
-  getRandomBytes: (n: number) => new Uint8Array(require('node:crypto').randomBytes(n)),
+  getRandomBytes: (n: number) => crypto.getRandomValues(new Uint8Array(n)),
 }));
 jest.mock('expo-secure-store', () => {
   const items = new Map<string, string>();
   return {
     WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'device-only',
     mockItems: items,
-    getItemAsync: async (key: string) => items.get(key) ?? null,
-    setItemAsync: async (key: string, value: string) => void items.set(key, value),
-    deleteItemAsync: async (key: string) => void items.delete(key),
+    getItemAsync: (key: string) => Promise.resolve(items.get(key) ?? null),
+    setItemAsync: (key: string, value: string) => Promise.resolve(void items.set(key, value)),
+    deleteItemAsync: (key: string) => Promise.resolve(void items.delete(key)),
   };
 });
 

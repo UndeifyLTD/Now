@@ -9,7 +9,7 @@ import { secureSessionStorage } from './secure-session';
 // Nothing outside this folder may import the Supabase client (eslint.config.mjs).
 
 type ApiFunctions = Database['api']['Functions'];
-export type ApiFunction = keyof ApiFunctions & string;
+export type ApiFunction = Extract<keyof ApiFunctions, string>;
 type ArgsOf<F extends ApiFunction> = ApiFunctions[F]['Args'];
 type ReturnsOf<F extends ApiFunction> = ApiFunctions[F]['Returns'];
 
@@ -88,7 +88,7 @@ export async function call<F extends ApiFunction>(fn: F, args?: ArgsOf<F>): Prom
     if (isSignedOut(failure)) signedOutListeners.forEach((listener) => listener());
     throw failure;
   }
-  return result as ReturnsOf<F>;
+  return result;
 }
 
 /** Sign-in and sign-out for APP-10. Only `auth` leaves this folder, never the client. */
