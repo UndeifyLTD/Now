@@ -3,8 +3,8 @@ SELECT plan(10);
 
 SELECT is(
   (SELECT count(*) FROM app.app_config),
-  13::bigint,
-  'all app configuration keys are seeded (rules_version added by DB-10)'
+  14::bigint,
+  'all app configuration keys are seeded (rules_version added by DB-10, place_ranking by DB-37)'
 );
 
 SELECT is(
