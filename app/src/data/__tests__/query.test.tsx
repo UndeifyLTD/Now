@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useIsRestoring, useQueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
@@ -41,13 +41,22 @@ jest.mock('@supabase/supabase-js', () => ({
 const A = 'member-a';
 const B = 'member-b';
 
+// Every hook a test makes, so afterEach can empty its cache: a query left behind keeps its
+// one-day gcTime timer and Jest never exits.
+const hooks: { result: { current: { client: { clear: () => void } } } }[] = [];
+
 function setup() {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <SessionProvider onSignInNeeded={jest.fn()} onSignInDone={jest.fn()}>
       <DataProvider>{children}</DataProvider>
     </SessionProvider>
   );
-  return renderHook(() => ({ session: useSession(), client: useQueryClient(), restoring: useIsRestoring() }), { wrapper });
+  const hook = renderHook(
+    () => ({ session: useSession(), client: useQueryClient(), restoring: useIsRestoring() }),
+    { wrapper },
+  );
+  hooks.push(hook);
+  return hook;
 }
 
 type Hook = ReturnType<typeof setup>;
@@ -89,6 +98,10 @@ describe('shared-phone safety (EC-61, EC-100)', () => {
     jest.clearAllMocks();
     mockAuth.session = null;
     await AsyncStorage.clear();
+  });
+
+  afterEach(() => {
+    act(() => hooks.splice(0).forEach((hook) => hook.result.current.client.clear()));
   });
 
   it('stores only queries marked public; everything else stays in memory', async () => {
