@@ -125,8 +125,9 @@ BEGIN
 
   -- Malformed input: the app never sends these, so they are errors, not answers.
   IF p_client_id IS NULL OR p_place IS NULL
-    -- The array checks only run on an array, whatever order the planner picks.
-    OR CASE WHEN pg_catalog.jsonb_typeof(p_photos) IS DISTINCT FROM 'array' THEN true
+    -- The array checks only run on an array, whatever order the planner picks. (In brackets, so
+    -- PL/pgSQL doesn't take the CASE's THEN for the IF's.)
+    OR (CASE WHEN pg_catalog.jsonb_typeof(p_photos) IS DISTINCT FROM 'array' THEN true
        ELSE pg_catalog.jsonb_array_length(p_photos) NOT BETWEEN 1 AND 5
          OR EXISTS (
            SELECT 1 FROM pg_catalog.jsonb_array_elements(p_photos) AS photo(value)
@@ -135,7 +136,7 @@ BEGIN
              OR (photo.value ->> 'location_result') IS NULL
              OR (photo.value ->> 'location_result') NOT IN ('matches', 'far_away', 'unknown')
          )
-       END
+       END)
     OR p_verdict IS NULL OR p_verdict NOT IN ('worth_it', 'mid', 'no')
     OR (p_price_bucket IS NOT NULL AND p_price_bucket NOT IN ('under_10k', '10k_20k', '20k_35k', '35k_plus'))
     OR pg_catalog.cardinality(COALESCE(p_tags, '{}')) > 8
