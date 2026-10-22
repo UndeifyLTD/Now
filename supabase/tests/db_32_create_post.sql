@@ -3,7 +3,7 @@
 -- text and tags (FR-POST-04, 05), audiences, places the member can see (FR-PLC-07), past visits
 -- (FR-POST-15), the timer (FR-POST-07, 19), and no time in any answer (NFR-PRIV-11).
 BEGIN;
-SELECT plan(53);
+SELECT plan(60);
 
 UPDATE app.app_config SET value = 'false'::jsonb WHERE key = 'read_only';
 UPDATE app.rate_limits SET max_count = 1000 WHERE action = 'create_post';
@@ -72,8 +72,8 @@ $$;
 -- A post with sensible defaults; each test changes what it is about.
 CREATE FUNCTION pg_temp.db32_post(
   p_client text, p_photos jsonb, p_place text DEFAULT 'b1', p_text text DEFAULT NULL, p_audience text DEFAULT 'public',
-  p_list text DEFAULT NULL, p_timer text DEFAULT '1_hour', p_post_now boolean DEFAULT false, p_visited date DEFAULT NULL,
-  p_verdict text DEFAULT 'worth_it', p_acting text DEFAULT '3201', p_tags text[] DEFAULT NULL
+  p_list text DEFAULT NULL, p_timer text DEFAULT 'default', p_post_now boolean DEFAULT false, p_visited date DEFAULT NULL,
+  p_verdict text DEFAULT 'worth_it', p_acting text DEFAULT '3201', p_tags text[] DEFAULT NULL, p_minutes int DEFAULT NULL
 ) RETURNS jsonb LANGUAGE sql AS $$
   SELECT api.create_post(
     ('00000000-0000-4000-8000-00000000' || p_acting)::uuid,
@@ -81,7 +81,7 @@ CREATE FUNCTION pg_temp.db32_post(
     ('00000000-0000-4000-8000-0000000032' || p_place)::uuid,
     p_photos, p_verdict, NULL, p_tags, p_text, p_audience,
     ('00000000-0000-4000-8000-0000000032' || p_list)::uuid,
-    NULL, p_timer, p_post_now, p_visited
+    NULL, p_timer, p_minutes, p_post_now, p_visited
   );
 $$;
 
@@ -153,10 +153,10 @@ SELECT is(
 
 -- Photos.
 SELECT throws_ok(
-  format('SELECT api.create_post(%L, %L, %L, %L, %L, NULL, NULL, NULL, %L, NULL, NULL, %L, false, NULL)',
+  format('SELECT api.create_post(%L, %L, %L, %L, %L, NULL, NULL, NULL, %L, NULL, NULL, %L, NULL, false, NULL)',
     '00000000-0000-4000-8000-000000003201', '00000000-0000-4000-8000-0000000032c3', '00000000-0000-4000-8000-0000000032b1',
     jsonb_build_array(jsonb_build_object('receipt', pg_temp.db32_receipt(31, '3202'), 'location_result', 'matches')),
-    'worth_it', 'public', '1_hour'),
+    'worth_it', 'public', 'default'),
   'PT400', NULL, 'another member''s photo can''t be posted'
 );
 SELECT throws_ok(
@@ -228,9 +228,9 @@ SELECT throws_ok(
   '"Choose people" needs the people (E19, db_32_post_picks)'
 );
 SELECT throws_ok(
-  format('SELECT api.create_post(%L, %L, %L, %L, %L, NULL, NULL, NULL, %L, NULL, %L, %L, false, NULL)',
+  format('SELECT api.create_post(%L, %L, %L, %L, %L, NULL, NULL, NULL, %L, NULL, %L, %L, NULL, false, NULL)',
     '00000000-0000-4000-8000-000000003201', '00000000-0000-4000-8000-0000000032c7', '00000000-0000-4000-8000-0000000032b1',
-    pg_temp.db32_photos(7), 'worth_it', 'friends', ARRAY['00000000-0000-4000-8000-000000003202']::uuid[], '1_hour'),
+    pg_temp.db32_photos(7), 'worth_it', 'friends', ARRAY['00000000-0000-4000-8000-000000003202']::uuid[], 'default'),
   'PT400', NULL, 'picks go only with "Choose people"'
 );
 SELECT is(
@@ -290,10 +290,11 @@ SELECT ok(
 );
 CREATE TEMP TABLE db32_morning AS SELECT pg_temp.db32_post('cc', pg_temp.db32_photos(12), p_timer => 'tomorrow_morning') AS r;
 SELECT ok(
-  (SELECT timezone('Africa/Lagos', publish_at)::date = private.lagos_date() + 1
+  (SELECT timezone('Africa/Lagos', publish_at)::date
+        = private.lagos_date() + CASE WHEN timezone('Africa/Lagos', now())::time < time '05:00' THEN 0 ELSE 1 END
       AND timezone('Africa/Lagos', publish_at)::time BETWEEN time '08:00' AND time '08:30'
    FROM app.posts WHERE id = (SELECT (r ->> 'post')::uuid FROM db32_morning)),
-  '"tomorrow morning" is 08:00-08:30 Lagos time tomorrow'
+  '"tomorrow morning" is 08:00-08:30 Lagos time the next morning (the same day before 05:00)'
 );
 SELECT is(
   pg_temp.db32_post('cd', pg_temp.db32_photos(13), p_timer => 'tonight') ->> 'status',
@@ -307,6 +308,34 @@ SELECT ok(
   NOT EXISTS (SELECT 1 FROM app.posts WHERE author_id = '00000000-0000-4000-8000-000000003201'
               AND publish_at > now() + interval '1 minute' AND extract(epoch FROM publish_at)::bigint % 900 <> 0),
   'every timed post goes out on a quarter-hour'
+);
+
+-- The dial (FR-POST-19 as amended 2026-10-22): the member's own minutes, used exactly.
+CREATE TEMP TABLE db32_dial AS SELECT pg_temp.db32_post('d2', pg_temp.db32_photos(18), p_timer => 'custom', p_minutes => 31) AS r;
+SELECT is(
+  (SELECT publish_at FROM app.posts WHERE id = (SELECT (r ->> 'post')::uuid FROM db32_dial)), now() + interval '31 minutes',
+  'a member who dials 31 minutes gets exactly 31 minutes'
+);
+SELECT throws_ok(
+  $$SELECT pg_temp.db32_post('d3', pg_temp.db32_photos(19), p_timer => 'custom', p_minutes => 4)$$, 'PT400', NULL,
+  'the dial starts at 5 minutes ("Post now" is below that)'
+);
+SELECT throws_ok(
+  $$SELECT pg_temp.db32_post('d3', pg_temp.db32_photos(19), p_timer => 'custom', p_minutes => 1441)$$, 'PT400', NULL,
+  'and ends at 24 hours'
+);
+SELECT throws_ok(
+  $$SELECT pg_temp.db32_post('d3', pg_temp.db32_photos(19), p_timer => 'custom')$$, 'PT400', NULL, 'a custom timer needs its minutes'
+);
+SELECT throws_ok(
+  $$SELECT pg_temp.db32_post('d3', pg_temp.db32_photos(19), p_minutes => 31)$$, 'PT400', NULL, 'minutes go only with the custom timer'
+);
+SELECT throws_ok(
+  $$SELECT pg_temp.db32_post('d3', pg_temp.db32_photos(19), p_timer => 'custom', p_minutes => 31, p_post_now => true)$$, 'PT400', NULL,
+  'nor with "Post now"'
+);
+SELECT throws_ok(
+  $$SELECT pg_temp.db32_post('d3', pg_temp.db32_photos(19), p_timer => '1_hour')$$, 'PT400', NULL, 'the old fixed choices are gone'
 );
 
 -- Pauses, read-only mode, limits and who may call.
@@ -332,8 +361,8 @@ SELECT throws_ok(
   $$SELECT pg_temp.db32_post('d1', pg_temp.db32_photos(16), p_acting => '3202')$$, 'PT401', 'signed out', 'a banned member can''t post'
 );
 SELECT ok(
-  NOT has_function_privilege('anon', 'api.create_post(uuid, uuid, uuid, jsonb, text, text, text[], text, text, uuid, uuid[], text, boolean, date)', 'EXECUTE')
-    AND NOT has_function_privilege('service_role', 'api.create_post(uuid, uuid, uuid, jsonb, text, text, text[], text, text, uuid, uuid[], text, boolean, date)', 'EXECUTE'),
+  NOT has_function_privilege('anon', 'api.create_post(uuid, uuid, uuid, jsonb, text, text, text[], text, text, uuid, uuid[], text, integer, boolean, date)', 'EXECUTE')
+    AND NOT has_function_privilege('service_role', 'api.create_post(uuid, uuid, uuid, jsonb, text, text, text[], text, text, uuid, uuid[], text, integer, boolean, date)', 'EXECUTE'),
   'guests and the service key can''t post'
 );
 

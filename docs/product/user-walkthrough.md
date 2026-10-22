@@ -58,7 +58,7 @@ The profile is created in steps 3–5 and edited any time from the Profile tab.
 5. **Tags:** vibe and practical.
 6. **Write something** (optional, with a length limit). Posts with risky words ("scam", "poison", "fraud", named staff) are held and checked; the user sees "Your post is being checked and will show soon."
 7. **Who sees it** (like Snapchat's story picker): **Public** · **Friends** · **your saved lists** (for example "My people") · **Choose people** (a one-off pick, with "Save as list") · **Only me**. The first time, the app asks for a default. Rules for lists are in [following-and-friends.md](following-and-friends.md).
-8. **When it shows ([0010](../decisions/0010-post-timer-seeding-and-spend-caps.md), accepted by Isaac 2026-10-15):** the member picks a timer (about 1 hour by default, or 2 hours, 3 hours, tonight or tomorrow morning) plus a small random extra of up to about 30 minutes, or taps **Post now**. Posts show the date, never the time. No live location.
+8. **When it shows ([0010](../decisions/0010-post-timer-seeding-and-spend-caps.md), accepted by Isaac 2026-10-15):** the member keeps the default (about 1 hour, plus a small random extra of up to about 30 minutes), turns a dial to their own delay (5 minutes to 24 hours, used exactly), picks tonight or tomorrow morning (with the same random extra), or taps **Post now**. Under an hour, the app says people may then know they're there. Posts show the date, never the time. No live location.
 9. The user can later **edit** the words and tags, **change who sees it**, or **delete** it.
 
 ### Feed

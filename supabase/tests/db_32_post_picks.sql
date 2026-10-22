@@ -56,7 +56,7 @@ CREATE FUNCTION pg_temp.db34_post(p_client text, p_photo int, p_audience text, p
   SELECT api.create_post(
     '00000000-0000-4000-8000-000000003401', ('00000000-0000-4000-8000-0000000034c' || p_client)::uuid,
     '00000000-0000-4000-8000-0000000034b1', pg_temp.db34_photos(p_photo), 'worth_it', NULL, NULL, NULL,
-    p_audience, NULL, p_picks, '1_hour', false, NULL
+    p_audience, NULL, p_picks, 'default', NULL, false, NULL
   );
 $$;
 CREATE FUNCTION pg_temp.db34_member(p_n int) RETURNS uuid LANGUAGE sql AS $$

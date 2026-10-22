@@ -27,14 +27,17 @@ export const POST_STATUSES = ['scheduled', 'held', 'live', 'hidden', 'removed', 
 
 export const POST_AUDIENCES = ['public', 'friends', 'list', 'picked', 'only_me'] as const;
 
+// FR-POST-19 as amended 2026-10-22: the untouched default (about 1 hour), a custom dial in
+// minutes (POST_DELAY_MINUTES), tonight, tomorrow morning, or now (api.create_post, DB-32).
 export const POST_TIMER_CHOICES = [
-  '1_hour',
-  '2_hours',
-  '3_hours',
+  'default',
+  'custom',
   'tonight',
   'tomorrow_morning',
   'now',
 ] as const;
+
+export const POST_DELAY_MINUTES = { min: 5, max: 1440, default: 60 } as const;
 
 export const VIBE_TAGS = ['chill', 'turn_up', 'date_spot', 'amapiano'] as const;
 

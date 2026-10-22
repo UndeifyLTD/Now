@@ -26,7 +26,7 @@ VALUES
   (
     'api',
     'create_post',
-    'p_acting_member uuid, p_client_id uuid, p_place uuid, p_photos jsonb, p_verdict text, p_price_bucket text, p_tags text[], p_text text, p_audience text, p_list uuid, p_picks uuid[], p_timer text, p_post_now boolean, p_visited_month date',
+    'p_acting_member uuid, p_client_id uuid, p_place uuid, p_photos jsonb, p_verdict text, p_price_bucket text, p_tags text[], p_text text, p_audience text, p_list uuid, p_picks uuid[], p_timer text, p_delay_minutes integer, p_post_now boolean, p_visited_month date',
     ARRAY['authenticated']
   ),
   ('api', 'request_photo_uploads', 'p_count integer', ARRAY['authenticated']),
