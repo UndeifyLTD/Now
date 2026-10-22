@@ -2,6 +2,7 @@ import { Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback } from 'react';
 
+import { DataProvider } from '../data/query';
 import { SessionProvider } from '../session/session';
 
 export default function RootLayout() {
@@ -17,12 +18,14 @@ export default function RootLayout() {
 
   return (
     <SessionProvider onSignInNeeded={openSignIn} onSignInDone={closeSignIn}>
-      <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="post" options={{ presentation: 'modal' }} />
-      </Stack>
+      <DataProvider>
+        <StatusBar style="auto" />
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="post" options={{ presentation: 'modal' }} />
+        </Stack>
+      </DataProvider>
     </SessionProvider>
   );
 }
