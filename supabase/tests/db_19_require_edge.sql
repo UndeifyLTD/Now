@@ -61,6 +61,9 @@ INSERT INTO auth.users (id, aud, role)
 VALUES ('00000000-0000-4000-8000-000000000192', 'authenticated', 'authenticated');
 INSERT INTO auth.sessions (id, user_id, created_at)
 VALUES ('00000000-0000-4000-8000-0000000019a2', '00000000-0000-4000-8000-000000000192', now());
+INSERT INTO app.members (id, username) VALUES ('00000000-0000-4000-8000-000000000192', 'db19_member');
+INSERT INTO app.member_private (member_id, is_18_plus, rules_version)
+VALUES ('00000000-0000-4000-8000-000000000192', true, 1);
 
 SELECT pg_temp.db19_request(pg_temp.db19_key_header((SELECT secret FROM db19_key)), '{"role":"anon"}');
 SELECT is(private.require_edge_or_member(), NULL::uuid, 'a guest through the edge is let in as a guest');
