@@ -23,6 +23,12 @@ VALUES
   ('api', 'create_invite', '', ARRAY['authenticated']),
   ('api', 'update_profile', 'p_username text, p_display_name text, p_bio text, p_home_city text, p_interests text[]', ARRAY['authenticated']),
   ('api', 'get_settings', '', ARRAY['authenticated']),
+  (
+    'api',
+    'create_post',
+    'p_acting_member uuid, p_client_id uuid, p_place uuid, p_photos jsonb, p_verdict text, p_price_bucket text, p_tags text[], p_text text, p_audience text, p_list uuid, p_picks uuid[], p_timer text, p_post_now boolean, p_visited_month date',
+    ARRAY['authenticated']
+  ),
   ('api', 'request_photo_uploads', 'p_count integer', ARRAY['authenticated']),
   ('admin_api', 'add_beta_testers', 'p_phones text[]', ARRAY['service_role']),
   ('admin_api', 'remove_beta_testers', 'p_phones text[]', ARRAY['service_role']),

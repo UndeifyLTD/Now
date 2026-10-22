@@ -47,6 +47,25 @@ export type Database = {
     Functions: {
       accept_rules: { Args: { p_rules_version: number }; Returns: Json };
       create_invite: { Args: never; Returns: Json };
+      create_post: {
+        Args: {
+          p_acting_member: string;
+          p_audience: string;
+          p_client_id: string;
+          p_list: string;
+          p_photos: Json;
+          p_picks: string[];
+          p_place: string;
+          p_post_now: boolean;
+          p_price_bucket: string;
+          p_tags: string[];
+          p_text: string;
+          p_timer: string;
+          p_verdict: string;
+          p_visited_month: string;
+        };
+        Returns: Json;
+      };
       create_profile: {
         Args: {
           p_account_type: string;
@@ -1081,6 +1100,60 @@ export type Database = {
           window_seconds?: number;
         };
         Relationships: [];
+      };
+      ratings: {
+        Row: {
+          active_from: string | null;
+          created_at: string;
+          id: string;
+          member_id: string;
+          place_id: string;
+          price_bucket: string | null;
+          source: string;
+          source_id: string;
+          status: string;
+          verdict: string;
+        };
+        Insert: {
+          active_from?: string | null;
+          created_at?: string;
+          id?: string;
+          member_id: string;
+          place_id: string;
+          price_bucket?: string | null;
+          source: string;
+          source_id: string;
+          status?: string;
+          verdict: string;
+        };
+        Update: {
+          active_from?: string | null;
+          created_at?: string;
+          id?: string;
+          member_id?: string;
+          place_id?: string;
+          price_bucket?: string | null;
+          source?: string;
+          source_id?: string;
+          status?: string;
+          verdict?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'ratings_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'ratings_place_id_fkey';
+            columns: ['place_id'];
+            isOneToOne: false;
+            referencedRelation: 'places';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       reserved_usernames: {
         Row: {
@@ -2261,6 +2334,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      activate_post_rating: { Args: { p_post: string }; Returns: boolean };
       apply_overture_import: {
         Args: { p_min_confidence?: number; p_release: string };
         Returns: Json;
@@ -2350,9 +2424,19 @@ export type Database = {
         Args: { p_place: string; p_viewer: string };
         Returns: boolean;
       };
+      post_publish_at: { Args: { p_timer: string }; Returns: string };
       profile_required: { Args: never; Returns: undefined };
       purge_rate_buckets: { Args: never; Returns: number };
       purge_revocation_log: { Args: never; Returns: number };
+      rating_counts: {
+        Args: {
+          p_member: string;
+          p_place: string;
+          p_source: string;
+          p_source_id: string;
+        };
+        Returns: boolean;
+      };
       require_edge: { Args: never; Returns: undefined };
       require_edge_or_member: { Args: never; Returns: string };
       require_member: { Args: never; Returns: string };
@@ -2387,6 +2471,17 @@ export type Database = {
       };
       signed_out: { Args: never; Returns: undefined };
       take_audience_snapshot: { Args: { p_post: string }; Returns: undefined };
+      take_rating: {
+        Args: {
+          p_member: string;
+          p_place: string;
+          p_price_bucket: string;
+          p_source: string;
+          p_source_id: string;
+          p_verdict: string;
+        };
+        Returns: Json;
+      };
       too_many: { Args: never; Returns: undefined };
       username_skeleton: { Args: { p_name: string }; Returns: string };
       verify_receipt: {
