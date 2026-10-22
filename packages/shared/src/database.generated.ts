@@ -52,6 +52,7 @@ export type Database = {
           p_acting_member: string;
           p_audience: string;
           p_client_id: string;
+          p_delay_minutes: number;
           p_list: string;
           p_photos: Json;
           p_picks: string[];
@@ -2458,7 +2459,10 @@ export type Database = {
         Args: { p_place: string; p_viewer: string };
         Returns: boolean;
       };
-      post_publish_at: { Args: { p_timer: string }; Returns: string };
+      post_publish_at: {
+        Args: { p_delay_minutes: number; p_timer: string };
+        Returns: string;
+      };
       profile_required: { Args: never; Returns: undefined };
       purge_rate_buckets: { Args: never; Returns: number };
       purge_revocation_log: { Args: never; Returns: number };

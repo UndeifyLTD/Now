@@ -6,6 +6,7 @@ import {
   PLACE_TAGS,
   POST_AUDIENCES,
   POST_STATUSES,
+  POST_DELAY_MINUTES,
   POST_TIMER_CHOICES,
   PRICE_BUCKETS,
   type AppSchema,
@@ -29,6 +30,11 @@ export const placeStatusSchema = z.enum(PLACE_STATUSES);
 export const postStatusSchema = z.enum(POST_STATUSES);
 export const postAudienceSchema = z.enum(POST_AUDIENCES);
 export const postTimerSchema = z.enum(POST_TIMER_CHOICES);
+export const postDelayMinutesSchema = z
+  .number()
+  .int()
+  .min(POST_DELAY_MINUTES.min)
+  .max(POST_DELAY_MINUTES.max);
 export const placeTagSchema = z.enum(PLACE_TAGS);
 
 export const uuidSchema = z.uuid();
