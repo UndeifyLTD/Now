@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useIsRestoring, useQueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
-import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
 
 import { SessionProvider, useSession } from '../../session/session';
@@ -14,17 +13,24 @@ process.env.EXPO_PUBLIC_SUPABASE_KEY = 'publishable-key';
 process.env.EXPO_PUBLIC_EDGE_URL = 'https://edge.example';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
+const mockImageCache = {
+  clearMemory: jest.fn(() => Promise.resolve(true)),
+  clearDisk: jest.fn(() => Promise.resolve(true)),
+};
 jest.mock('expo-image', () => ({
-  Image: { clearMemoryCache: jest.fn(async () => true), clearDiskCache: jest.fn(async () => true) },
+  Image: {
+    clearMemoryCache: () => mockImageCache.clearMemory(),
+    clearDiskCache: () => mockImageCache.clearDisk(),
+  },
 }));
 
 // A stand-in for the Supabase client: the session the sign-in library holds, and the server.
 const mockAuth = {
   session: null as null | { user: { id: string } },
-  getSession: jest.fn(async () => ({ data: { session: mockAuth.session } })),
-  signOut: jest.fn(async () => ({ error: null })),
+  getSession: jest.fn(() => Promise.resolve({ data: { session: mockAuth.session } })),
+  signOut: jest.fn(() => Promise.resolve({ error: null })),
   onAuthStateChange: jest.fn(() => ({ data: { subscription: { unsubscribe: jest.fn() } } })),
 };
 const mockRpc = jest.fn<(fn: string) => Promise<unknown>>();
@@ -64,12 +70,12 @@ async function loadAsA(hook: Hook) {
   await act(async () => {
     await client.prefetchQuery({
       queryKey: ['place', 'p1'],
-      queryFn: async () => ({ name: 'Public place' }),
+      queryFn: () => Promise.resolve({ name: 'Public place' }),
       meta: { persist: 'public' },
     });
     await client.prefetchQuery({
       queryKey: ['post', 'friends-only'],
-      queryFn: async () => ({ text: 'friends-only secret' }),
+      queryFn: () => Promise.resolve({ text: 'friends-only secret' }),
     });
   });
   return client;
@@ -109,8 +115,8 @@ describe('shared-phone safety (EC-61, EC-100)', () => {
     await waitFor(async () =>
       expect(await AsyncStorage.getAllKeys()).not.toContain(cacheKey({ memberId: A })),
     );
-    expect(Image.clearDiskCache).toHaveBeenCalled();
-    expect(Image.clearMemoryCache).toHaveBeenCalled();
+    expect(mockImageCache.clearDisk).toHaveBeenCalled();
+    expect(mockImageCache.clearMemory).toHaveBeenCalled();
     expect(mockAuth.signOut).toHaveBeenCalledWith({ scope: 'local' });
   });
 
@@ -137,7 +143,7 @@ describe('shared-phone safety (EC-61, EC-100)', () => {
     });
     await signOut(hook);
     await signIn(hook, B);
-    await act(async () => answer({ text: "A's late secret" }));
+    await act(() => Promise.resolve(answer({ text: "A's late secret" })));
     expect(hook.result.current.client.getQueryData(['post', 'late'])).toBeUndefined();
     expect(clientA.getQueryData(['post', 'late'])).toBeUndefined();
   });
@@ -149,7 +155,7 @@ describe('shared-phone safety (EC-61, EC-100)', () => {
     mockRpc.mockResolvedValueOnce({
       data: null,
       error: { code: 'PT401', message: 'signed out' },
-    } as never);
+    });
 
     await act(async () => {
       await expect(call('get_app_config')).rejects.toMatchObject({ code: 'PT401' });
