@@ -60,7 +60,18 @@ export type Database = {
         Returns: Json;
       };
       get_app_config: { Args: never; Returns: Json };
+      get_settings: { Args: never; Returns: Json };
       request_photo_uploads: { Args: { p_count: number }; Returns: Json };
+      update_profile: {
+        Args: {
+          p_bio: string;
+          p_display_name: string;
+          p_home_city: string;
+          p_interests: string[];
+          p_username: string;
+        };
+        Returns: Json;
+      };
     };
     Enums: {
       [_ in never]: never;
@@ -1869,9 +1880,20 @@ export type Database = {
         Returns: string;
       };
       expire_unattached_photos: { Args: never; Returns: number };
+      followers_of: { Args: { p_author: string }; Returns: string[] };
       identity_hmac: { Args: { p_phone: string }; Returns: string };
+      is_blocked: { Args: { p_a: string; p_b: string }; Returns: boolean };
       is_clean_text: {
         Args: { p_allow_newlines: boolean; p_text: string };
+        Returns: boolean;
+      };
+      is_follower: {
+        Args: { p_author: string; p_viewer: string };
+        Returns: boolean;
+      };
+      is_friend: { Args: { p_a: string; p_b: string }; Returns: boolean };
+      is_muted: {
+        Args: { p_author: string; p_viewer: string };
         Returns: boolean;
       };
       is_reserved_name: { Args: { p_name: string }; Returns: boolean };
@@ -1892,12 +1914,17 @@ export type Database = {
         Args: { p_member: string; p_ref: string; p_type: string };
         Returns: undefined;
       };
+      own_settings: { Args: { p_member: string }; Returns: Json };
       photo_keys: {
         Args: { p_family: string };
         Returns: {
           secret: string;
           tag: string;
         }[];
+      };
+      place_visible: {
+        Args: { p_place: string; p_viewer: string };
+        Returns: boolean;
       };
       profile_required: { Args: never; Returns: undefined };
       purge_rate_buckets: { Args: never; Returns: number };
