@@ -4,6 +4,10 @@
 BEGIN;
 SELECT plan(37);
 
+-- These tests make posts live directly, as fixtures: bulk mode with no member signed in is the
+-- one way past the publish-step guard besides publish_post (DB-34).
+SELECT set_config('now.bulk_mode', 'on', true);
+
 INSERT INTO auth.users (id, aud, role, phone)
 VALUES
   ('00000000-0000-4000-8000-000000003301', 'authenticated', 'authenticated', '2348000003301'),
