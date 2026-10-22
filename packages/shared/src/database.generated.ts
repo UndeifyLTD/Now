@@ -60,6 +60,18 @@ export type Database = {
         Returns: Json;
       };
       get_app_config: { Args: never; Returns: Json };
+      get_settings: { Args: never; Returns: Json };
+      request_photo_uploads: { Args: { p_count: number }; Returns: Json };
+      update_profile: {
+        Args: {
+          p_bio: string;
+          p_display_name: string;
+          p_home_city: string;
+          p_interests: string[];
+          p_username: string;
+        };
+        Returns: Json;
+      };
     };
     Enums: {
       [_ in never]: never;
@@ -121,6 +133,68 @@ export type Database = {
         };
         Relationships: [];
       };
+      audience_list_members: {
+        Row: {
+          created_at: string;
+          list_id: string;
+          member_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          list_id: string;
+          member_id: string;
+        };
+        Update: {
+          created_at?: string;
+          list_id?: string;
+          member_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'audience_list_members_list_id_fkey';
+            columns: ['list_id'];
+            isOneToOne: false;
+            referencedRelation: 'audience_lists';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'audience_list_members_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      audience_lists: {
+        Row: {
+          created_at: string;
+          id: string;
+          name: string;
+          owner_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          name: string;
+          owner_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          name?: string;
+          owner_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'audience_lists_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       beta_testers: {
         Row: {
           added_at: string;
@@ -135,6 +209,49 @@ export type Database = {
           phone_hmac?: string;
         };
         Relationships: [];
+      };
+      block_pairs: {
+        Row: {
+          a_id: string;
+          b_id: string;
+          blocker_id: string;
+          created_at: string;
+        };
+        Insert: {
+          a_id: string;
+          b_id: string;
+          blocker_id: string;
+          created_at?: string;
+        };
+        Update: {
+          a_id?: string;
+          b_id?: string;
+          blocker_id?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'block_pairs_a_id_fkey';
+            columns: ['a_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'block_pairs_b_id_fkey';
+            columns: ['b_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'block_pairs_mirror';
+            columns: ['b_id', 'a_id', 'blocker_id'];
+            isOneToOne: false;
+            referencedRelation: 'block_pairs';
+            referencedColumns: ['a_id', 'b_id', 'blocker_id'];
+          },
+        ];
       };
       categories: {
         Row: {
@@ -156,6 +273,72 @@ export type Database = {
           sort_order?: number;
         };
         Relationships: [];
+      };
+      follow_requests: {
+        Row: {
+          created_at: string;
+          requester_id: string;
+          target_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          requester_id: string;
+          target_id: string;
+        };
+        Update: {
+          created_at?: string;
+          requester_id?: string;
+          target_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'follow_requests_requester_id_fkey';
+            columns: ['requester_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'follow_requests_target_id_fkey';
+            columns: ['target_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      follows: {
+        Row: {
+          created_at: string;
+          followed_id: string;
+          follower_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          followed_id: string;
+          follower_id: string;
+        };
+        Update: {
+          created_at?: string;
+          followed_id?: string;
+          follower_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'follows_followed_id_fkey';
+            columns: ['followed_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'follows_follower_id_fkey';
+            columns: ['follower_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       invites: {
         Row: {
@@ -297,149 +480,64 @@ export type Database = {
         };
         Relationships: [];
       };
-      overture_category_map: {
+      mutes: {
         Row: {
-          category_id: string;
-          overture_category: string;
-        };
-        Insert: {
-          category_id: string;
-          overture_category: string;
-        };
-        Update: {
-          category_id?: string;
-          overture_category?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'overture_category_map_category_id_fkey';
-            columns: ['category_id'];
-            isOneToOne: false;
-            referencedRelation: 'categories';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      overture_links: {
-        Row: {
-          how: string;
-          overture_id: string;
-          place_id: string | null;
-          release: string;
-          sources: string[];
-          updated_at: string;
-        };
-        Insert: {
-          how: string;
-          overture_id: string;
-          place_id?: string | null;
-          release: string;
-          sources?: string[];
-          updated_at?: string;
-        };
-        Update: {
-          how?: string;
-          overture_id?: string;
-          place_id?: string | null;
-          release?: string;
-          sources?: string[];
-          updated_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'overture_links_place_id_fkey';
-            columns: ['place_id'];
-            isOneToOne: false;
-            referencedRelation: 'places';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      overture_staging: {
-        Row: {
-          confidence: number;
-          lat: number;
-          lon: number;
-          name: string;
-          operating_status: string | null;
-          overture_category: string;
-          overture_id: string;
-          sources: string[];
-        };
-        Insert: {
-          confidence: number;
-          lat: number;
-          lon: number;
-          name: string;
-          operating_status?: string | null;
-          overture_category: string;
-          overture_id: string;
-          sources?: string[];
-        };
-        Update: {
-          confidence?: number;
-          lat?: number;
-          lon?: number;
-          name?: string;
-          operating_status?: string | null;
-          overture_category?: string;
-          overture_id?: string;
-          sources?: string[];
-        };
-        Relationships: [];
-      };
-      place_import_reviews: {
-        Row: {
-          candidate_place_ids: string[];
-          category_id: string | null;
           created_at: string;
-          geom: unknown;
-          id: number;
-          name: string;
-          overture_category: string;
-          overture_id: string;
-          reason: string;
-          release: string;
-          resolution: string | null;
-          resolved_at: string | null;
-          sources: string[];
+          member_id: string;
+          muted_id: string;
         };
         Insert: {
-          candidate_place_ids?: string[];
-          category_id?: string | null;
           created_at?: string;
-          geom: unknown;
-          id?: never;
-          name: string;
-          overture_category: string;
-          overture_id: string;
-          reason: string;
-          release: string;
-          resolution?: string | null;
-          resolved_at?: string | null;
-          sources?: string[];
+          member_id: string;
+          muted_id: string;
         };
         Update: {
-          candidate_place_ids?: string[];
-          category_id?: string | null;
           created_at?: string;
-          geom?: unknown;
-          id?: never;
-          name?: string;
-          overture_category?: string;
-          overture_id?: string;
-          reason?: string;
-          release?: string;
-          resolution?: string | null;
-          resolved_at?: string | null;
-          sources?: string[];
+          member_id?: string;
+          muted_id?: string;
         };
         Relationships: [
           {
-            foreignKeyName: 'place_import_reviews_category_id_fkey';
-            columns: ['category_id'];
+            foreignKeyName: 'mutes_member_id_fkey';
+            columns: ['member_id'];
             isOneToOne: false;
-            referencedRelation: 'categories';
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'mutes_muted_id_fkey';
+            columns: ['muted_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      photos: {
+        Row: {
+          created_at: string;
+          id: string;
+          owner_id: string;
+          status: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          owner_id: string;
+          status?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          owner_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'photos_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
             referencedColumns: ['id'];
           },
         ];
@@ -449,7 +547,6 @@ export type Database = {
           added_by: string | null;
           area_id: string | null;
           category_id: string;
-          corrected_fields: string[];
           created_at: string;
           geom: unknown;
           id: string;
@@ -465,7 +562,6 @@ export type Database = {
           added_by?: string | null;
           area_id?: string | null;
           category_id: string;
-          corrected_fields?: string[];
           created_at?: string;
           geom?: unknown;
           id?: string;
@@ -481,7 +577,6 @@ export type Database = {
           added_by?: string | null;
           area_id?: string | null;
           category_id?: string;
-          corrected_fields?: string[];
           created_at?: string;
           geom?: unknown;
           id?: string;
@@ -1750,10 +1845,6 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      apply_overture_import: {
-        Args: { p_min_confidence?: number; p_release: string };
-        Returns: Json;
-      };
       b64url_decode: { Args: { p_text: string }; Returns: string };
       b64url_encode: { Args: { p_data: string }; Returns: string };
       bad_request: { Args: never; Returns: undefined };
@@ -1761,6 +1852,7 @@ export type Database = {
         Args: { p_action: string; p_key: string };
         Returns: undefined;
       };
+      check_risky_text: { Args: { p_text: string }; Returns: boolean };
       cursor_keys: {
         Args: never;
         Returns: {
@@ -1787,9 +1879,21 @@ export type Database = {
         Args: { p_kind: string; p_position: Json };
         Returns: string;
       };
+      expire_unattached_photos: { Args: never; Returns: number };
+      followers_of: { Args: { p_author: string }; Returns: string[] };
       identity_hmac: { Args: { p_phone: string }; Returns: string };
+      is_blocked: { Args: { p_a: string; p_b: string }; Returns: boolean };
       is_clean_text: {
         Args: { p_allow_newlines: boolean; p_text: string };
+        Returns: boolean;
+      };
+      is_follower: {
+        Args: { p_author: string; p_viewer: string };
+        Returns: boolean;
+      };
+      is_friend: { Args: { p_a: string; p_b: string }; Returns: boolean };
+      is_muted: {
+        Args: { p_author: string; p_viewer: string };
         Returns: boolean;
       };
       is_reserved_name: { Args: { p_name: string }; Returns: boolean };
@@ -1810,9 +1914,17 @@ export type Database = {
         Args: { p_member: string; p_ref: string; p_type: string };
         Returns: undefined;
       };
-      overture_category: {
-        Args: { p_overture_category: string };
-        Returns: string;
+      own_settings: { Args: { p_member: string }; Returns: Json };
+      photo_keys: {
+        Args: { p_family: string };
+        Returns: {
+          secret: string;
+          tag: string;
+        }[];
+      };
+      place_visible: {
+        Args: { p_place: string; p_viewer: string };
+        Returns: boolean;
       };
       profile_required: { Args: never; Returns: undefined };
       purge_rate_buckets: { Args: never; Returns: number };
@@ -1821,10 +1933,6 @@ export type Database = {
       require_edge_or_member: { Args: never; Returns: string };
       require_member: { Args: never; Returns: string };
       require_session: { Args: never; Returns: string };
-      resolve_place_import_review: {
-        Args: { p_place?: string; p_resolution: string; p_review: number };
-        Returns: string;
-      };
       revocations_to_export: {
         Args: never;
         Returns: {
@@ -1841,9 +1949,22 @@ export type Database = {
         Args: { p_author: string; p_follower: string };
         Returns: undefined;
       };
+      sign_photo_token: {
+        Args: { p_payload: string; p_secret: string };
+        Returns: string;
+      };
+      signal_weight: {
+        Args: { p_member: string; p_place: string };
+        Returns: number;
+      };
       signed_out: { Args: never; Returns: undefined };
+      take_audience_snapshot: { Args: { p_post: string }; Returns: undefined };
       too_many: { Args: never; Returns: undefined };
       username_skeleton: { Args: { p_name: string }; Returns: string };
+      verify_receipt: {
+        Args: { p_member: string; p_receipt: string };
+        Returns: string;
+      };
     };
     Enums: {
       [_ in never]: never;
