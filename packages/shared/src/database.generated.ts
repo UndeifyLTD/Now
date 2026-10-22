@@ -353,11 +353,11 @@ export type Database = {
             referencedColumns: ['id'];
           },
           {
-            foreignKeyName: 'feed_items_post_id_author_id_fkey';
-            columns: ['post_id', 'author_id'];
+            foreignKeyName: 'feed_items_post_id_author_id_published_on_day_rank_fkey';
+            columns: ['post_id', 'author_id', 'published_on', 'day_rank'];
             isOneToOne: false;
             referencedRelation: 'posts';
-            referencedColumns: ['id', 'author_id'];
+            referencedColumns: ['id', 'author_id', 'published_on', 'day_rank'];
           },
         ];
       };
@@ -477,17 +477,14 @@ export type Database = {
       };
       likes: {
         Row: {
-          created_at: string;
           member_id: string;
           post_id: string;
         };
         Insert: {
-          created_at?: string;
           member_id: string;
           post_id: string;
         };
         Update: {
-          created_at?: string;
           member_id?: string;
           post_id?: string;
         };
