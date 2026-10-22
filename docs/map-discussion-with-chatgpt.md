@@ -174,6 +174,12 @@ Do not invent numerical service-level targets before measuring the current imple
 - Recommendation: begin by testing the current tile/spatial approach and a rule-based ranking system; evaluate H3 using benchmarks rather than adopting it automatically.
 - Next step: refine the user journey in plain language, clarify new-place verification, and distinguish existing repository decisions from new proposals before changing formal decision documents.
 
+### 2026-10-22 — Free map stack and Snap Map (Isaac, with Junior)
+- Isaac brought research proposing MapLibre, OpenStreetMap, OpenFreeMap tiles and NOW's own backend, modelled on Snap Map (Mapbox styling, plus OSM, Maxar and other data credits; Snapchat's current setup is not public).
+- Most of it was already NOW's design: own places, search on our data first, directions handed to Google or Apple Maps (MAP-10), no satellite, no live location.
+- The new part was OpenFreeMap for tiles, which 0008 had replaced with Protomaps on AWS. Isaac chose to reopen it: proposed as [decision 0014](decisions/0014-base-map-from-openfreemap.md), waiting for Tolu.
+- Snap-Map-style polish (custom style, 3D buildings at street zoom, smooth camera moves) fits inside MAP-02. A "what's busy" heat layer was raised and not proposed.
+
 ---
 
 **Maintenance rule:** Append new outcomes under the discussion log and update open questions when resolved. Only mark a proposal as accepted when the user explicitly agrees. If a decision changes existing repository documentation, update the relevant canonical document too so this log does not become a conflicting source of truth.

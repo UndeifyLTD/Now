@@ -33,6 +33,7 @@ Read this section first. It says what is happening now and what to do next. If s
 - **GitHub Team** (about $4 per user per month): needed for FND-01 (branch protection) before any sign-in or member-data code is merged.
 - **E16 / OPS-16:** backups in a separate AWS account or not.
 - **Register Undeify Ltd with CAC:** unlocks our own SMS sender name and DND route, Meta (WhatsApp) verification, organisation store accounts (D-U-N-S) and the legal set-up.
+- **The base map:** [decision 0014](decisions/0014-base-map-from-openfreemap.md) (proposed by Isaac on 2026-10-22): OpenFreeMap tiles through our own style file instead of building Protomaps on AWS, which stays the measured fallback. **Waiting for Tolu.** If accepted, MAP-01, MAP-03 and MAP-04 drop and the map work no longer waits on FND-09 and FND-10.
 - **The estimate and the cut line:** [decision 0013](decisions/0013-beta-cut-line-and-measure-first.md) (proposed by Isaac on 2026-10-21) now holds the candidate cuts, the rebalance and the measure-first rules. **Waiting for Tolu.** Isaac says his 10-hour days do not end in November; he still has to give the real end date so plan section 11 and T1 can be fixed.
 
 **3. Isaac's tasks that block Tolu**
@@ -214,6 +215,7 @@ The plan, measures and locked pass marks are in the [beta plan](validation/beta-
 ### Stages 10–12. Technical planning, build, testing and security
 
 - ✅ Stack accepted with conditions in [decision 0008](decisions/0008-tech-stack.md) (Tolu's proposal, accepted by Isaac on 2026-10-15 with AWS hosting and AI search as a filter picker; E1, E2, E10 answered). Still open: E5, E6, E9 (checked in the spike), store accounts (E11, Isaac). Condition 12 done 2026-10-15 (review pass 4); system architecture accepted by Isaac the same day except E16. Owner: Tolu.
+- 🟡 Base map from OpenFreeMap proposed in [decision 0014](decisions/0014-base-map-from-openfreemap.md) (Isaac, 2026-10-22), changing part of 0008. Waiting for Tolu. Owner: Isaac.
 - 🟡 Phone and SMS code sign-in for the beta accepted in [decision 0009](decisions/0009-phone-sign-in.md) and amended by [decision 0012](decisions/0012-beta-sign-in-codes-through-verifynow.md) (VerifyNow until Undeify Ltd is registered). Next: complete 0012's staging, delivery, data, security and kill-switch conditions before tester data; E4 remains in the beta; both founders set the allowlist (E15). Owner: Tolu (E15: Isaac, Tolu).
 - ⬜ Week-1 spike (0008 conditions 1, 4, 9): real Tecno or Infinix phone test (map, photo scrolling, place pages, navigation); tile-failure test with the list view; share-in on Android and iOS. Owner: Tolu.
 - ⛔ Beta build: map, pins, place pages, posts with free text, follow and friends, Saved, "Been here", share link, share-in, AI search, reports and the moderation queue. Waits for the week-1 spike (0008 and the system architecture accepted by both founders on 2026-10-15, except E16).

@@ -1,5 +1,7 @@
 # 0008: Tech stack for the private beta
 
+> **Amended by [0014](0014-base-map-from-openfreemap.md)** (proposed by Isaac on 2026-10-22, **not in force until Tolu accepts**): base map tiles from OpenFreeMap through our own style file, with Protomaps on AWS kept as a measured fallback. Until Tolu accepts, the base map below stands.
+
 **Status:** Accepted with conditions. Proposed by Tolu on 2026-10-14, with Junior; **accepted by Isaac on 2026-10-15** with three changes folded into the text below:
 - **Decision [0009](0009-phone-sign-in.md)** (accepted 2026-10-15): phone and SMS code sign-in through Supabase's Send SMS hook replaces "Google, Apple and email sign-in, no SMS in the beta"; Resend sends only optional recovery emails; 0009's conditions replace conditions 6 and 11 below.
 - **AWS for all hosting outside Supabase** (Isaac, 2026-10-15; **Tolu agreed on 2026-10-15**): the base map is Protomaps hosted on AWS instead of OpenFreeMap tiles, with no Mapbox fallback; photos, guest reads, public place pages and backups are on AWS instead of Cloudflare ([system architecture](../engineering/system-architecture.md) AD-30, section 15 A.9). Cloudflare Access (admin console, FR-MOD-09) and Turnstile (a free bot check) stay on Cloudflare.

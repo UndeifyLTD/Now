@@ -17,7 +17,7 @@ The list of every NOW project document: what it is for, who owns it, where it st
 | [README](../README.md) | Entry point and reading order | Isaac | Current |
 | [roadmap.md](roadmap.md) | Master plan and progress tracker | Isaac | Draft v2 |
 | [open-questions.md](open-questions.md) | Undecided questions with owners | Isaac | Living |
-| [decisions/](decisions/) | Decision records 0001–0013 | Isaac, Tolu | See each record |
+| [decisions/](decisions/) | Decision records 0001–0014 | Isaac, Tolu | See each record |
 | [product/user-walkthrough.md](product/user-walkthrough.md) | The app from install to everyday use | Tolu | Accepted |
 | [product/following-and-friends.md](product/following-and-friends.md) | Follows, friends, audiences, visibility rules | Tolu | Accepted |
 | [requirements/srs.md](requirements/srs.md) | Functional and non-functional requirements | Tolu | Living |
