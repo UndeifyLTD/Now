@@ -1,0 +1,14 @@
+{
+  "app": "node src/main.ts",
+  "context": {
+    "githubRepo": "UndeifyLTD/Now",
+    "monthlyBudgetUsd": "50",
+    "managementAccount": "",
+    "orgId": "",
+    "orgRootId": "",
+    "devAccount": "",
+    "stagingAccount": "",
+    "prodAccount": "",
+    "alertEmails": ""
+  }
+}

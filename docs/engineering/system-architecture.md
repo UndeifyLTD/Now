@@ -162,8 +162,8 @@ In plain words:
 | `members` | id, username, display_name, photo_id, bio, home_city, is_private, status (active, pending_deletion, banned), is_team, cohort, created_at, username_changed_at | The phone number and any recovery email stay in `auth.users` and are never returned by the API (FR-AUTH-15) |
 | `member_private` ★ | member_id, is_18_plus, rules_version, home_area_id, time_zone, interests, strikes, posting_paused_until, rating_restricted_until, legal_hold | Owner and staff only |
 | `follows` | follower_id, followed_id, created_at | Friends = both directions exist (AD-26) |
-| `follow_requests` | requester_id, target_id, state | |
-| `block_pairs` ★ | a_id, b_id, blocker_id | Both orders; only the blocker can read a row |
+| `follow_requests` | requester_id, target_id, created_at | A row is a pending request; answering deletes it, so no refusal history is kept (DB-20) |
+| `block_pairs` ★ | a_id, b_id, blocker_id | Both orders; only the blocker can read a row. The blocker is part of the key, so when two people block each other, one unblocking never lifts the other's block; a mirror key keeps every row paired (DB-20, 2026-10-22: the prototype's `(a_id, b_id)` key lost the second block) |
 | `mutes` | member_id, muted_id | |
 | `audience_lists`, `audience_list_members` | | Owner only |
 | `places` | id, public_id, name, category_id, geom, area_id, source, overture_id, status (live, pending, closed, merged, rejected), merged_into, added_by | `added_by` is never returned by the API; a rejected place's name, geom and added_by are erased within 30 days, ID kept (D0011 point 10) |
@@ -172,7 +172,7 @@ In plain words:
 | `post_audience` ★ | post_id, member_id, source_list_id | Snapshot taken at publish (AD-14) |
 | `post_audience_pending` ★ | post_id, member_id | Picked people waiting for a widening to apply (AD-14, F-07); grants nothing |
 | `post_photos`, `photos` ★ | | Files in S3 |
-| `upload_tickets` ★ | photo_id, owner_id, expires_at, used | |
+| ~~`upload_tickets`~~ | | Dropped 2026-10-22 (DB-51): the `img` function can't write to the database, so nothing could mark a ticket used. `photos` (id, owner_id, status: ticketed, attached, deleting; created_at) carries the photo's life; receipts are single-use because `verify_receipt` claims a ticketed photo |
 | `feed_items` ★ | member_id, post_id, author_id, published_on, day_rank | The inbox (AD-25); newest 300 per member kept |
 | `ratings` ★ | id, member_id, place_id, verdict, price_bucket, source (post, did_you_go), source_id, status (pending, active, held, superseded, removed), active_from, created_at | One pending or active rating per member per place (partial unique index on both states, so two posts at once can't create two pending ratings; pass 3) |
 | `place_stats` ★ | place_id, eligible_public_post_count, raters, price_givers, worth_weighted, rater_weight, price_median, top_tags, score, public_pin | No refresh time stored or shown. No API role can read the table; public outputs use eligible public posts only, require 3 posts for a summary and 3 price-givers for a price, and never use saves or "Been here" taps (P16) |

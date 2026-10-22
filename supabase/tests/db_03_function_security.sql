@@ -23,6 +23,7 @@ VALUES
   ('api', 'create_invite', '', ARRAY['authenticated']),
   ('api', 'update_profile', 'p_username text, p_display_name text, p_bio text, p_home_city text, p_interests text[]', ARRAY['authenticated']),
   ('api', 'get_settings', '', ARRAY['authenticated']),
+  ('api', 'request_photo_uploads', 'p_count integer', ARRAY['authenticated']),
   ('admin_api', 'add_beta_testers', 'p_phones text[]', ARRAY['service_role']),
   ('admin_api', 'remove_beta_testers', 'p_phones text[]', ARRAY['service_role']),
   ('admin_api', 'sms_allowed', 'p_phone text', ARRAY['service_role']);

@@ -49,7 +49,7 @@ $function$;
 -- home city clears it. The username is checked as at sign-up (FR-PROF-01, FR-PROF-10) and may
 -- change at most once every 30 days, counted in Lagos dates so it is allowed all day on the date
 -- shown. An unchanged display name is not checked again, so a reserved word added later doesn't
--- block other edits. The old username is free at once (holding it is open question E17). Returns {"status": "updated", "profile": {...}} or one of
+-- block other edits. The old username is free at once (holding it is open question E18). Returns {"status": "updated", "profile": {...}} or one of
 -- read_only, username_invalid, username_not_allowed, username_taken, username_too_soon (with
 -- username_next_change_on), display_name_invalid, display_name_not_allowed, bio_invalid,
 -- home_city_invalid. Interests outside FR-PROF-09's six are a bad request.
