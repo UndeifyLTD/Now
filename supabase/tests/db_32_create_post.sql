@@ -3,7 +3,7 @@
 -- text and tags (FR-POST-04, 05), audiences, places the member can see (FR-PLC-07), past visits
 -- (FR-POST-15), the timer (FR-POST-07, 19), and no time in any answer (NFR-PRIV-11).
 BEGIN;
-SELECT plan(59);
+SELECT plan(60);
 
 UPDATE app.app_config SET value = 'false'::jsonb WHERE key = 'read_only';
 UPDATE app.rate_limits SET max_count = 1000 WHERE action = 'create_post';
@@ -329,6 +329,10 @@ SELECT throws_ok(
 );
 SELECT throws_ok(
   $$SELECT pg_temp.db32_post('d3', pg_temp.db32_photos(19), p_minutes => 31)$$, 'PT400', NULL, 'minutes go only with the custom timer'
+);
+SELECT throws_ok(
+  $$SELECT pg_temp.db32_post('d3', pg_temp.db32_photos(19), p_timer => 'custom', p_minutes => 31, p_post_now => true)$$, 'PT400', NULL,
+  'nor with "Post now"'
 );
 SELECT throws_ok(
   $$SELECT pg_temp.db32_post('d3', pg_temp.db32_photos(19), p_timer => '1_hour')$$, 'PT400', NULL, 'the old fixed choices are gone'

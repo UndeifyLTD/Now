@@ -163,7 +163,8 @@ BEGIN
     OR (p_picks IS NOT NULL AND pg_catalog.cardinality(p_picks) = 0)
     OR pg_catalog.array_position(COALESCE(p_picks, '{}'), NULL) IS NOT NULL
     OR (p_post_now IS NOT TRUE AND p_timer IS NULL)
-    OR (p_timer = 'custom') <> (p_delay_minutes IS NOT NULL)
+    OR (p_timer = 'custom' AND p_delay_minutes IS NULL)
+    OR (p_delay_minutes IS NOT NULL AND (p_timer IS DISTINCT FROM 'custom' OR p_post_now IS TRUE))
     OR p_delay_minutes NOT BETWEEN 5 AND 1440
     OR (p_visited_month IS NOT NULL AND (
       EXTRACT(day FROM p_visited_month) <> 1
