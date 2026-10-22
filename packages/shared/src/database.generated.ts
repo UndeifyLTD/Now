@@ -1841,6 +1841,7 @@ export type Database = {
         Args: { p_action: string; p_key: string };
         Returns: undefined;
       };
+      check_risky_text: { Args: { p_text: string }; Returns: boolean };
       cursor_keys: {
         Args: never;
         Returns: {
@@ -1925,7 +1926,12 @@ export type Database = {
         Args: { p_payload: string; p_secret: string };
         Returns: string;
       };
+      signal_weight: {
+        Args: { p_member: string; p_place: string };
+        Returns: number;
+      };
       signed_out: { Args: never; Returns: undefined };
+      take_audience_snapshot: { Args: { p_post: string }; Returns: undefined };
       too_many: { Args: never; Returns: undefined };
       username_skeleton: { Args: { p_name: string }; Returns: string };
       verify_receipt: {
