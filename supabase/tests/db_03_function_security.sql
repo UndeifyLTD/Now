@@ -1,6 +1,6 @@
 -- DB-03 runtime function allowlist, EXECUTE grant and search_path checks.
 BEGIN;
-SELECT plan(7);
+SELECT plan(8);
 
 CREATE TEMP TABLE db03_function_allowlist (
   schema_name text NOT NULL,
@@ -19,7 +19,11 @@ VALUES
     'p_username text, p_display_name text, p_dob date, p_invite_code text, p_rules_version integer, p_account_type text, p_interests text[]',
     ARRAY['authenticated']
   ),
-  ('api', 'accept_rules', 'p_rules_version integer', ARRAY['authenticated']);
+  ('api', 'accept_rules', 'p_rules_version integer', ARRAY['authenticated']),
+  ('api', 'create_invite', '', ARRAY['authenticated']),
+  ('admin_api', 'add_beta_testers', 'p_phones text[]', ARRAY['service_role']),
+  ('admin_api', 'remove_beta_testers', 'p_phones text[]', ARRAY['service_role']),
+  ('admin_api', 'sms_allowed', 'p_phone text', ARRAY['service_role']);
 
 -- Add a row whenever a reviewed function becomes callable. Keep roles explicit.
 CREATE TEMP VIEW db03_functions AS
@@ -179,6 +183,36 @@ SELECT ok(
       )
   ),
   'every function members can call applies the member check'
+);
+
+-- DB-16 review M1: admin_api is for staff (require_staff, audit log; DB-07). The only admin_api
+-- functions the service key may run are these, called by server code, each with its reason.
+CREATE TEMP TABLE db03_service_key_functions (
+  function_name text NOT NULL,
+  identity_arguments text NOT NULL,
+  reason text NOT NULL,
+  PRIMARY KEY (function_name, identity_arguments)
+) ON COMMIT DROP;
+
+INSERT INTO db03_service_key_functions (function_name, identity_arguments, reason)
+VALUES
+  ('add_beta_testers', 'p_phones text[]', 'DB-16: the founder tester-list script'),
+  ('remove_beta_testers', 'p_phones text[]', 'DB-16: the founder tester-list script'),
+  ('sms_allowed', 'p_phone text', 'DB-16: request-code and send-sms ask whether a code may go to a number');
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM db03_functions AS function_row
+    WHERE function_row.schema_name = 'admin_api'
+      AND has_function_privilege('service_role', function_row.function_oid, 'EXECUTE')
+      AND NOT EXISTS (
+        SELECT 1 FROM db03_service_key_functions AS listed
+        WHERE listed.function_name = function_row.function_name
+          AND listed.identity_arguments = function_row.identity_arguments
+      )
+  ),
+  'the service key runs only the named server-side admin_api functions'
 );
 
 SELECT * FROM finish();

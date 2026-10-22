@@ -19,7 +19,9 @@ WITH expected(role_name, schema_name, expected_usage) AS (
     ('authenticated', 'extensions', true),
     ('service_role', 'public', false),
     ('service_role', 'api', false),
-    ('service_role', 'admin_api', false),
+    -- DB-16: the founder tester script and the SMS hook use the service key to call the three
+    -- admin_api functions granted to service_role by name (DB-03 allowlist); nothing else.
+    ('service_role', 'admin_api', true),
     ('service_role', 'app', false),
     ('service_role', 'private', false),
     ('service_role', 'analytics', false),
@@ -35,7 +37,7 @@ WITH expected(role_name, schema_name, expected_usage) AS (
 SELECT is(
   (SELECT count(*) FROM actual WHERE expected_usage <> actual_usage),
   0::bigint,
-  'schema USAGE grants match the DB-01 role matrix'
+  'schema USAGE grants match the DB-01 role matrix (with DB-16''s service_role admin_api exception)'
 );
 
 SELECT * FROM finish();
