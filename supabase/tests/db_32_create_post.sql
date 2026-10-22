@@ -225,7 +225,7 @@ SELECT throws_ok(
 );
 SELECT throws_ok(
   $$SELECT pg_temp.db32_post('c7', pg_temp.db32_photos(7), p_audience => 'picked')$$, 'PT400', NULL,
-  '"Choose people" waits for DB-26'
+  '"Choose people" needs the people (E19, db_32_post_picks)'
 );
 SELECT throws_ok(
   format('SELECT api.create_post(%L, %L, %L, %L, %L, NULL, NULL, NULL, %L, NULL, %L, %L, false, NULL)',
