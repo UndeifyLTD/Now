@@ -83,7 +83,8 @@ SELECT throws_ok($$SELECT pg_temp.db11_profile('no_phone')$$, 'PT401', 'signed o
 
 -- Malformed input is an error.
 SELECT pg_temp.db11_as('503');
-SELECT throws_ok($$SELECT pg_temp.db11_profile('ada_eze', p_dob => (now() + interval '1 day')::date)$$, 'PT400', 'bad request', 'a birth date in the future is a bad request');
+-- Tomorrow in Lagos, the clock create_profile uses (UTC's tomorrow is Lagos's today from 23:00 UTC).
+SELECT throws_ok($$SELECT pg_temp.db11_profile('ada_eze', p_dob => private.lagos_date() + 1)$$, 'PT400', 'bad request', 'a birth date in the future is a bad request');
 SELECT throws_ok($$SELECT pg_temp.db11_profile('ada_eze', p_type => 'secret')$$, 'PT400', 'bad request', 'an unknown account type is a bad request');
 SELECT throws_ok($$SELECT pg_temp.db11_profile('ada_eze', p_interests => ARRAY['nightlife'])$$, 'PT400', 'bad request', 'an unknown interest is a bad request');
 SELECT throws_ok($$SELECT pg_temp.db11_profile('ada_eze', p_interests => array_fill('eat'::text, ARRAY[7]))$$, 'PT400', 'bad request', 'more than six interests is a bad request');
