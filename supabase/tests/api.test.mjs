@@ -167,6 +167,8 @@ after(async () => {
   }
   for (const placeId of createdPlaces) {
     try {
+      // Any post a failed clean-up above left behind would block the place's delete.
+      runQuery(`DELETE FROM app.posts WHERE place_id = '${placeId}'`);
       runQuery(`DELETE FROM app.places WHERE id = '${placeId}'`);
     } catch (error) {
       failures.push(error);

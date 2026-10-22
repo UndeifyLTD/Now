@@ -2,7 +2,7 @@
 -- rank fixed for good (FR-POST-08, NFR-PRIV-11), posts kept until deleted (FR-AUD-08), a post's
 -- photos only its author's, the inbox naming the real author, and no way in for the API roles.
 BEGIN;
-SELECT plan(50);
+SELECT plan(55);
 
 INSERT INTO auth.users (id, aud, role, phone)
 VALUES
@@ -15,10 +15,11 @@ VALUES
   ('00000000-0000-4000-8000-000000003102', 'db31_other'),
   ('00000000-0000-4000-8000-000000003103', 'db31_follower');
 INSERT INTO app.places (id, name, category_id, geom, source, status)
-VALUES (
-  '00000000-0000-4000-8000-0000000031a1', 'DB-31 Grill', 'restaurant',
-  extensions.ST_SetSRID(extensions.ST_MakePoint(3.47, 6.44), 4326), 'team', 'live'
-);
+VALUES
+  ('00000000-0000-4000-8000-0000000031a1', 'DB-31 Grill', 'restaurant',
+   extensions.ST_SetSRID(extensions.ST_MakePoint(3.47, 6.44), 4326), 'team', 'live'),
+  ('00000000-0000-4000-8000-0000000031a2', 'DB-31 Grill Two', 'restaurant',
+   extensions.ST_SetSRID(extensions.ST_MakePoint(3.48, 6.44), 4326), 'team', 'live');
 INSERT INTO app.photos (id, owner_id)
 VALUES
   ('00000000-0000-4000-8000-000000003151', '00000000-0000-4000-8000-000000003101'),
@@ -57,7 +58,7 @@ SELECT ok(
 SELECT ok(
   NOT EXISTS (
     SELECT 1
-    FROM unnest(ARRAY['private.posts_guard()', 'private.post_photo_is_authors()']) AS f(signature)
+    FROM unnest(ARRAY['private.posts_guard()', 'private.post_photo_is_authors()', 'private.comments_guard()']) AS f(signature)
     CROSS JOIN unnest(ARRAY['anon', 'authenticated', 'service_role']) AS r(role_name)
     WHERE has_function_privilege(r.role_name, f.signature, 'EXECUTE')
   ),
@@ -142,6 +143,14 @@ SELECT lives_ok(pg_temp.db31_post('b2', 'c2', 'status=''removed'''), 'a post can
 SELECT throws_ok(
   $$UPDATE app.posts SET status = 'held' WHERE id = '00000000-0000-4000-8000-0000000031b2'$$,
   '23514', NULL, 'a removed post stays removed'
+);
+SELECT throws_ok(
+  $$UPDATE app.posts SET text = 'Edited' WHERE id = '00000000-0000-4000-8000-0000000031b2'$$,
+  '23514', NULL, 'and nothing else about it changes'
+);
+SELECT lives_ok(
+  $$UPDATE app.posts SET place_id = '00000000-0000-4000-8000-0000000031a2' WHERE id = '00000000-0000-4000-8000-0000000031b2'$$,
+  'except its place, when two places merge (DB-48)'
 );
 
 -- One post per client ID per author, so a retry never posts twice.
@@ -246,6 +255,15 @@ SELECT lives_ok(
     VALUES ('00000000-0000-4000-8000-0000000031b6', '00000000-0000-4000-8000-000000003103', repeat('a', 300))$$,
   'a comment of 300 characters is fine'
 );
+SELECT lives_ok(
+  $$UPDATE app.comments SET status = 'deleted', deleted_on = current_date
+    WHERE post_id = '00000000-0000-4000-8000-0000000031b6'$$,
+  'a comment can be deleted'
+);
+SELECT throws_ok(
+  $$UPDATE app.comments SET status = 'live', deleted_on = NULL WHERE post_id = '00000000-0000-4000-8000-0000000031b6'$$,
+  '23514', NULL, 'a deleted comment stays deleted'
+);
 
 -- The inbox names the post's real author.
 UPDATE app.posts SET status = 'live', published_on = DATE '2026-10-22', day_rank = 3
@@ -261,6 +279,12 @@ SELECT throws_ok(
     VALUES ('00000000-0000-4000-8000-000000003102', '00000000-0000-4000-8000-0000000031b6',
             '00000000-0000-4000-8000-000000003103', DATE '2026-10-22', 3)$$,
   '23503', NULL, 'an inbox row can''t name someone else as the author'
+);
+SELECT throws_ok(
+  $$INSERT INTO app.feed_items (member_id, post_id, author_id, published_on, day_rank)
+    VALUES ('00000000-0000-4000-8000-000000003102', '00000000-0000-4000-8000-0000000031b6',
+            '00000000-0000-4000-8000-000000003101', DATE '2026-10-23', 3)$$,
+  '23503', NULL, 'nor a date or rank other than the post''s'
 );
 SELECT throws_ok(
   $$INSERT INTO app.feed_items (member_id, post_id, author_id, published_on, day_rank)

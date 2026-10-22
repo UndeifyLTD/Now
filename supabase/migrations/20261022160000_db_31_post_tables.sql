@@ -47,8 +47,8 @@ CREATE TABLE app.posts (
   deleted_on date,
   created_at timestamptz NOT NULL DEFAULT pg_catalog.now(),
   CONSTRAINT posts_client_id_once UNIQUE (author_id, client_id),
-  -- For feed_items' key, so an inbox row always names the post's real author.
-  CONSTRAINT posts_id_author UNIQUE (id, author_id),
+  -- For feed_items' key, so an inbox row always carries the post's real author, date and rank.
+  CONSTRAINT posts_feed_key UNIQUE (id, author_id, published_on, day_rank),
   CONSTRAINT posts_list_only_for_lists CHECK (list_id IS NULL OR audience = 'list'),
   CONSTRAINT posts_pending_list_only_for_lists CHECK (pending_list_id IS NULL OR pending_audience = 'list'),
   CONSTRAINT posts_pending_has_time CHECK ((pending_audience IS NULL) = (pending_at IS NULL)),
@@ -70,17 +70,27 @@ CREATE INDEX posts_deleted_idx ON app.posts (deleted_on) WHERE status = 'deleted
 CREATE INDEX posts_list_idx ON app.posts (list_id) WHERE list_id IS NOT NULL;
 
 -- RV3-02 rules a check can't hold, because they compare a row with its earlier self:
--- removed and deleted are final; a published post keeps its date and rank for good, so hiding and
--- keeping it can never move it in a feed; a post's ID, author and client ID never change.
+-- removed and deleted are final, and nothing else about such a post changes except the cut of
+-- its exact times to dates (RV3-22, DB-35) and its place when places merge (DB-48); a published
+-- post keeps its date and rank for good, so hiding and keeping it can never move it in a feed; a
+-- post's ID, author and client ID never change.
 CREATE FUNCTION private.posts_guard()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY INVOKER
 SET search_path = ''
 AS $function$
+DECLARE
+  v_rest app.posts;
 BEGIN
-  IF OLD.status IN ('removed', 'deleted') AND NEW.status IS DISTINCT FROM OLD.status THEN
-    RAISE EXCEPTION 'a removed or deleted post stays that way' USING ERRCODE = '23514';
+  IF OLD.status IN ('removed', 'deleted') THEN
+    v_rest := NEW;
+    v_rest.publish_at := OLD.publish_at;
+    v_rest.created_at := OLD.created_at;
+    v_rest.place_id := OLD.place_id;
+    IF v_rest IS DISTINCT FROM OLD THEN
+      RAISE EXCEPTION 'a removed or deleted post stays that way' USING ERRCODE = '23514';
+    END IF;
   END IF;
   IF OLD.published_on IS NOT NULL
     AND (NEW.published_on IS DISTINCT FROM OLD.published_on OR NEW.day_rank IS DISTINCT FROM OLD.day_rank)
@@ -136,11 +146,10 @@ CREATE TRIGGER post_photos_authors_own
 BEFORE INSERT OR UPDATE OF post_id, photo_id ON app.post_photos
 FOR EACH ROW EXECUTE FUNCTION private.post_photo_is_authors();
 
--- One like per member per post (DB-39). created_at is never returned.
+-- One like per member per post (DB-39). No time is kept: nothing needs one (NFR-PRIV-11).
 CREATE TABLE app.likes (
   post_id uuid NOT NULL REFERENCES app.posts (id) ON DELETE CASCADE,
   member_id uuid NOT NULL REFERENCES app.members (id) ON DELETE CASCADE,
-  created_at timestamptz NOT NULL DEFAULT pg_catalog.now(),
   PRIMARY KEY (post_id, member_id)
 );
 CREATE INDEX likes_member_idx ON app.likes (member_id);
@@ -150,6 +159,8 @@ CREATE INDEX likes_member_idx ON app.likes (member_id);
 --   live, held      shown, or waiting for review before it is shown
 --   hidden          taken down by staff or by a block (hide_comments_between, DB-57)
 --   deleted         by its author or the post's author; final
+-- created_at orders a post's comments and is never returned; DB-35's cut of exact times to
+-- dates covers it too (RV3-22).
 CREATE TABLE app.comments (
   id uuid PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   post_id uuid NOT NULL REFERENCES app.posts (id) ON DELETE CASCADE,
@@ -164,10 +175,35 @@ CREATE TABLE app.comments (
 CREATE INDEX comments_post_idx ON app.comments (post_id, created_at);
 CREATE INDEX comments_author_idx ON app.comments (author_id);
 
+-- A deleted comment stays deleted, with its date.
+CREATE FUNCTION private.comments_guard()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF OLD.status = 'deleted' AND (NEW.status, NEW.deleted_on) IS DISTINCT FROM (OLD.status, OLD.deleted_on) THEN
+    RAISE EXCEPTION 'a deleted comment stays deleted' USING ERRCODE = '23514';
+  END IF;
+  IF NEW.id IS DISTINCT FROM OLD.id OR NEW.post_id IS DISTINCT FROM OLD.post_id
+    OR NEW.author_id IS DISTINCT FROM OLD.author_id
+  THEN
+    RAISE EXCEPTION 'a comment''s ID, post and author never change' USING ERRCODE = '23514';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE TRIGGER comments_guard
+BEFORE UPDATE ON app.comments
+FOR EACH ROW EXECUTE FUNCTION private.comments_guard();
+
 -- The Following inbox (AD-25, DB-41): candidates only, every one checked again on read (rule 6).
 -- The publish step (DB-34) writes a row for each follower allowed to see the post; the newest 300
--- per member are kept. The key on (post_id, author_id) means a row always names the post's real
--- author, which an unfollow uses to clear the inbox.
+-- per member are kept. The key on (post_id, author_id, published_on, day_rank) means a row exists
+-- only for a published post and always carries its real author (which an unfollow uses to clear
+-- the inbox), date and rank (which order the feed, AD-28).
 CREATE TABLE app.feed_items (
   member_id uuid NOT NULL REFERENCES app.members (id) ON DELETE CASCADE,
   post_id uuid NOT NULL,
@@ -175,7 +211,8 @@ CREATE TABLE app.feed_items (
   published_on date NOT NULL,
   day_rank integer NOT NULL CHECK (day_rank >= 0),
   PRIMARY KEY (member_id, post_id),
-  FOREIGN KEY (post_id, author_id) REFERENCES app.posts (id, author_id) ON DELETE CASCADE,
+  FOREIGN KEY (post_id, author_id, published_on, day_rank)
+    REFERENCES app.posts (id, author_id, published_on, day_rank) ON DELETE CASCADE,
   CHECK (member_id <> author_id)
 );
 CREATE INDEX feed_items_order_idx ON app.feed_items (member_id, published_on DESC, day_rank DESC, post_id);
@@ -203,5 +240,6 @@ $do$;
 
 REVOKE ALL ON FUNCTION private.posts_guard() FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION private.post_photo_is_authors() FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION private.comments_guard() FROM PUBLIC, anon, authenticated, service_role;
 
 COMMIT;

@@ -73,8 +73,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 // A signed-in member with a profile (app.members and member_private on the current community
 // rules), as create_profile leaves them, for tests against the real tables. The rows are written
-// directly, so no sign-up limits apply. dispose removes the member's posts and profile first,
-// because a login with a profile can't be deleted (DB-10) and posts don't cascade (DB-31).
+// directly, so no sign-up limits apply. dispose removes the member's posts, photos and profile
+// first, because a login with a profile can't be deleted (DB-10) and neither posts nor photos
+// cascade (DB-31, DB-51); the login is removed even if that fails.
 export function createProfileMemberFactory({ createMember, runQuery }) {
   return async () => {
     const login = await createMember();
@@ -82,11 +83,12 @@ export function createProfileMemberFactory({ createMember, runQuery }) {
     const username = `db02_${login.id.replaceAll('-', '').slice(0, 12)}`;
     try {
       runQuery(`INSERT INTO app.members (id, username) VALUES ('${login.id}', '${username}')`);
-      runQuery(
+      const inserted = runQuery(
         `INSERT INTO app.member_private (member_id, is_18_plus, rules_version) ` +
           `SELECT '${login.id}', true, (config.value #>> '{}')::integer ` +
-          `FROM app.app_config AS config WHERE config.key = 'rules_version'`,
+          `FROM app.app_config AS config WHERE config.key = 'rules_version' RETURNING member_id`,
       );
+      if (inserted.length !== 1) throw new Error('app_config has no rules_version, so no profile was made.');
     } catch (error) {
       try {
         runQuery(`DELETE FROM app.members WHERE id = '${login.id}'`);
@@ -100,9 +102,13 @@ export function createProfileMemberFactory({ createMember, runQuery }) {
       ...login,
       username,
       dispose: async () => {
-        runQuery(`DELETE FROM app.posts WHERE author_id = '${login.id}'`);
-        runQuery(`DELETE FROM app.members WHERE id = '${login.id}'`);
-        await login.dispose();
+        try {
+          runQuery(`DELETE FROM app.posts WHERE author_id = '${login.id}'`);
+          runQuery(`DELETE FROM app.photos WHERE owner_id = '${login.id}'`);
+          runQuery(`DELETE FROM app.members WHERE id = '${login.id}'`);
+        } finally {
+          await login.dispose();
+        }
       },
     };
   };
