@@ -49,6 +49,25 @@ export default tseslint.config(
     },
   },
   {
+    // The app reaches the server only through the data layer's `api` functions (APP-04,
+    // NFR-SEC-01); screens never hold a database client or read tables.
+    files: ['app/**/*.ts', 'app/**/*.tsx'],
+    ignores: ['app/src/data/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@supabase/*'],
+              message: 'Call the server through app/src/data/api.ts (APP-04).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.mjs', '**/*.js'],
     ...tseslint.configs.disableTypeChecked,
   },

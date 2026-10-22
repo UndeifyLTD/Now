@@ -1,5 +1,10 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+
+// The data layer (APP-04) wraps every route and keeps its cache in AsyncStorage.
+jest.mock('@react-native-async-storage/async-storage', () =>
+  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
 
 // Drives the real routes in src/app (APP-03).
 describe('navigation and the sign-in gate', () => {

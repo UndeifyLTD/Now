@@ -9,7 +9,8 @@
     "userInterfaceStyle": "automatic",
     "platforms": ["android", "ios"],
     "android": {
-      "package": "com.undeify.now"
+      "package": "com.undeify.now",
+      "allowBackup": false
     },
     "ios": {
       "bundleIdentifier": "com.undeify.now",

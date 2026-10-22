@@ -30,7 +30,7 @@ Read across a row to see every task for one feature. "—" means the feature has
 
 | Feature | Owner | Design | Database | Backend | App | Tests and security |
 |---|---|---|---|---|---|---|
-| Foundations | Isaac | — | DB-01 to DB-04, DB-06 to DB-08, DB-19 | BE-01 (Tolu) | APP-01, APP-04 (Tolu) | SEC-01 to SEC-03, SEC-19 |
+| Foundations | Isaac | — | DB-01 to DB-04, DB-06 to DB-08, DB-19 | BE-01 (Tolu) | APP-01 (Tolu), APP-04 | SEC-01 to SEC-03, SEC-19 |
 | Sign-in and accounts | Tolu | DES-02 | DB-10 to DB-16, DB-59 | BE-02 to BE-06, BE-12, BE-13 | APP-03, APP-07, APP-10 to APP-16 | SEC-14, SEC-24, SPK-03, SPK-10 |
 | Social graph and profiles | Isaac | DES-03 | DB-20, DB-22 to DB-24, DB-29, DB-65 | — | APP-20 to APP-22, APP-26, APP-28 | SEC-10, SEC-11, SEC-13 |
 | Visibility, audiences and lists | Isaac | DES-03, DES-05 | DB-18, DB-21, DB-25 to DB-28 | — | APP-23 to APP-25, APP-29 | SEC-10, SEC-11, SEC-13 |

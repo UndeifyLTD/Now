@@ -96,7 +96,7 @@ Each table has one owner, who writes its migration and its rules. The other foun
 | Component or module | Provider (task) | Used by | Props or calls |
 |---|---|---|---|
 | `requireAccount(action)` and `useSession()` | Tolu (APP-03, APP-10) | Every screen with a member-only action | Runs sign-in when needed, then the action; the session, the member ID, sign-out |
-| API client and query keys | Tolu (APP-04) | Every screen | Typed calls to the functions in section 4; per-member cache keys; the wipe |
+| API client and query keys | Isaac (APP-04; moved from Tolu with his agreement, 2026-10-21) | Every screen | Typed calls to the functions in section 4; per-member cache keys; the wipe |
 | Design kit | Tolu (APP-02) | Every screen | Tokens and components from DES-01 |
 | `uploadPhotos(files, { checkLocation })` and `<Photo id size />` | Isaac (APP-27) | Posting (APP-33, APP-34), edit profile (APP-14), every photo on screen | `files → [{ receipt, locationResult }]` with progress and retries; `checkLocation` (Tolu's, APP-34) runs on each original before anything is stripped, and only its three-way result is kept; the photo component renews signed links itself |
 | `<AudiencePicker value onChange allowLists />` | Isaac (APP-23, APP-29) | Posting (APP-33), settings default audience (APP-13) | `{ audience, listId?, picks? }` |
