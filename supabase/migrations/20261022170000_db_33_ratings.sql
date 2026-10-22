@@ -11,9 +11,10 @@ BEGIN;
 --   active      counts in totals (DB-37), while its source exists (rating_counts)
 --   held        held for review by rating integrity (DB-63); counts nothing (FR-POST-16)
 --   superseded  replaced by the member's newer rating of the place; final
---   removed     taken out by staff; final
--- source_id is the post (source 'post') or, for "Did you go?", DB-40's row; a rating outlives its
--- source so the 30-day clock keeps running after a post is deleted (EC-09). created_at and
+--   removed     taken out by staff; final, and still blocks a new rating for its 30 days
+-- source_id is the post that made the rating (source 'post') or, for "Did you go?", DB-40's row.
+-- Every later post by the member at the place within 30 days shares the rating, so a rating
+-- outlives its first post and the 30-day clock keeps running after a post is deleted (EC-09). created_at and
 -- active_from are exact times, never returned (NFR-PRIV-11): totals need the hour (AD-12).
 CREATE TABLE app.ratings (
   id uuid PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
@@ -58,10 +59,12 @@ CREATE TRIGGER ratings_guard
 BEFORE UPDATE ON app.ratings
 FOR EACH ROW EXECUTE FUNCTION private.ratings_guard();
 
--- True while a rating's source exists, so the rating may count (F-17, pass 1): a post that is
--- live. A hidden, removed or deleted post takes its rating out of totals. "Did you go?" ratings
--- count nothing until DB-40 defines their source here (fails closed).
-CREATE FUNCTION private.rating_counts(p_source text, p_source_id uuid)
+-- True while a rating's source exists, so the rating may count (F-17, pass 1): for a post rating,
+-- while the member has a live post at the place (the first post or a later one sharing the
+-- rating); a hidden, removed or deleted post counts for nothing. How long a post must have been
+-- live before it counts (AD-12) is DB-37's. "Did you go?" ratings count nothing until DB-40
+-- defines their source here (fails closed).
+CREATE FUNCTION private.rating_counts(p_member uuid, p_place uuid, p_source text, p_source_id uuid)
 RETURNS boolean
 LANGUAGE sql
 STABLE
@@ -69,18 +72,21 @@ SECURITY INVOKER
 SET search_path = ''
 AS $function$
   SELECT CASE p_source
-    WHEN 'post' THEN EXISTS (SELECT 1 FROM app.posts AS post WHERE post.id = p_source_id AND post.status = 'live')
+    WHEN 'post' THEN EXISTS (
+      SELECT 1 FROM app.posts AS post
+      WHERE post.author_id = p_member AND post.place_id = p_place AND post.status = 'live'
+    )
     ELSE false
   END;
 $function$;
 
 -- The rating for a new post or "Did you go?" answer (F-03 step 4; FR-POST-11). For the caller's
 -- transaction, one at a time per member and place:
--- * a rating made in the last 30 days, pending or held ones included, is reused and its verdict
---   is locked: the caller's verdict and price are ignored. If its source no longer exists (the
---   post was deleted), it moves to the new source, so the 30-day clock keeps running (EC-09) and
---   the rating counts again with the new post;
--- * otherwise a new pending rating is made, and an older pending or active one is superseded.
+-- * a rating made in the last 30 days is reused and its verdict is locked: the caller's verdict
+--   and price are ignored. Pending, held and staff-removed ones count too, so deleting a post or a
+--   removal never opens a second rating within the 30 days (EC-09);
+-- * otherwise a new pending rating is made, and an older pending, active or held one is
+--   superseded, so a held rating released later (DB-63) can never become a second current one.
 -- Returns {rating, reused, verdict, price_bucket, rated_on (a Lagos date, never a time)}.
 -- A verdict or price outside the lists is a bad request.
 CREATE FUNCTION private.take_rating(
@@ -118,7 +124,7 @@ BEGIN
   FROM app.ratings AS rating
   WHERE rating.member_id = p_member
     AND rating.place_id = p_place
-    AND rating.status IN ('pending', 'active', 'held')
+    AND rating.status IN ('pending', 'active', 'held', 'removed')
     AND rating.created_at > pg_catalog.now() - interval '30 days'
   ORDER BY rating.created_at DESC
   LIMIT 1
@@ -126,18 +132,10 @@ BEGIN
 
   IF FOUND THEN
     v_reused := true;
-    -- A hidden post still exists (a decision is pending); a removed, deleted or erased one doesn't.
-    IF v_rating.source = 'post' AND NOT EXISTS (
-      SELECT 1 FROM app.posts AS post
-      WHERE post.id = v_rating.source_id AND post.status NOT IN ('removed', 'deleted')
-    ) THEN
-      UPDATE app.ratings SET source = p_source, source_id = p_source_id WHERE id = v_rating.id
-      RETURNING * INTO v_rating;
-    END IF;
   ELSE
     UPDATE app.ratings
     SET status = 'superseded'
-    WHERE member_id = p_member AND place_id = p_place AND status IN ('pending', 'active');
+    WHERE member_id = p_member AND place_id = p_place AND status IN ('pending', 'active', 'held');
     INSERT INTO app.ratings (member_id, place_id, verdict, price_bucket, source, source_id)
     VALUES (p_member, p_place, p_verdict, p_price_bucket, p_source, p_source_id)
     RETURNING * INTO v_rating;
@@ -153,8 +151,9 @@ BEGIN
 END;
 $function$;
 
--- The publish step (DB-34): the post's pending rating becomes active as the post goes live. A
--- reused rating that is already active, or held, stays as it is. Returns whether one changed.
+-- The publish step (DB-34): as a post goes live, its author's pending rating of the place becomes
+-- active, whichever of their posts made it (a first post may still be held when a later one goes
+-- live). An active, held or removed rating stays as it is. Returns whether one changed.
 CREATE FUNCTION private.activate_post_rating(p_post uuid)
 RETURNS boolean
 LANGUAGE plpgsql
@@ -165,9 +164,13 @@ AS $function$
 DECLARE
   v_count integer;
 BEGIN
-  UPDATE app.ratings
+  UPDATE app.ratings AS rating
   SET status = 'active', active_from = pg_catalog.now()
-  WHERE source = 'post' AND source_id = p_post AND status = 'pending';
+  FROM app.posts AS post
+  WHERE post.id = p_post
+    AND rating.member_id = post.author_id
+    AND rating.place_id = post.place_id
+    AND rating.status = 'pending';
   GET DIAGNOSTICS v_count = ROW_COUNT;
   RETURN v_count > 0;
 END;
@@ -184,7 +187,7 @@ REVOKE ALL ON TABLE app.ratings FROM PUBLIC, anon, authenticated, service_role;
 
 REVOKE ALL ON FUNCTION
   private.ratings_guard(),
-  private.rating_counts(text, uuid),
+  private.rating_counts(uuid, uuid, text, uuid),
   private.take_rating(uuid, uuid, text, text, text, uuid),
   private.activate_post_rating(uuid)
 FROM PUBLIC, anon, authenticated, service_role;

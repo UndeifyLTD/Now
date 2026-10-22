@@ -3,7 +3,7 @@
 -- text and tags (FR-POST-04, 05), audiences, places the member can see (FR-PLC-07), past visits
 -- (FR-POST-15), the timer (FR-POST-07, 19), and no time in any answer (NFR-PRIV-11).
 BEGIN;
-SELECT plan(49);
+SELECT plan(53);
 
 UPDATE app.app_config SET value = 'false'::jsonb WHERE key = 'read_only';
 UPDATE app.rate_limits SET max_count = 1000 WHERE action = 'create_post';
@@ -134,6 +134,13 @@ SELECT is(
   (SELECT count(*) FROM app.posts WHERE author_id = '00000000-0000-4000-8000-000000003201'), 1::bigint,
   'and makes nothing new'
 );
+SELECT pg_temp.db32_as('3202');
+SELECT ok(
+  (pg_temp.db32_post('c1', jsonb_build_array(jsonb_build_object('receipt', pg_temp.db32_receipt(31, '3202'), 'location_result', 'unknown')),
+                     p_acting => '3202') ->> 'post') <> (SELECT id::text FROM db32_post1),
+  'another member using the same client ID gets their own post'
+);
+SELECT pg_temp.db32_as('3201');
 
 -- The acting member (EC-61).
 SELECT is(
@@ -167,6 +174,8 @@ SELECT is(
 SELECT throws_ok(
   $$SELECT pg_temp.db32_post('c3', '[]'::jsonb)$$, 'PT400', NULL, 'a post needs a photo'
 );
+SELECT throws_ok($$SELECT pg_temp.db32_post('c3', '{}'::jsonb)$$, 'PT400', NULL, 'photos come as a list');
+SELECT throws_ok($$SELECT pg_temp.db32_post('c3', '"x"'::jsonb)$$, 'PT400', NULL, 'never as anything else');
 SELECT throws_ok(
   $$SELECT pg_temp.db32_post('c3', pg_temp.db32_photos(3, 4, 5, 6, 7, 8))$$, 'PT400', NULL, 'at most 5 photos'
 );
@@ -238,6 +247,13 @@ SELECT throws_ok(
 );
 SELECT throws_ok(
   $$SELECT pg_temp.db32_post('c8', pg_temp.db32_photos(8), p_place => 'ff')$$, 'PT404', NULL, 'nor is a missing one'
+);
+INSERT INTO app.follows (follower_id, followed_id)
+VALUES ('00000000-0000-4000-8000-000000003201', '00000000-0000-4000-8000-000000003202'),
+       ('00000000-0000-4000-8000-000000003202', '00000000-0000-4000-8000-000000003201');
+SELECT is(
+  pg_temp.db32_post('db', pg_temp.db32_photos(17), p_place => 'b3') ->> 'status', 'scheduled',
+  'a friend of the adder can post at their unchecked place (FR-PLC-07)'
 );
 SELECT is(
   pg_temp.db32_post('c8', pg_temp.db32_photos(8), p_place => 'b4') ->> 'status', 'scheduled',

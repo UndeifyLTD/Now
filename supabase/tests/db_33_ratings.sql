@@ -2,7 +2,7 @@
 -- every post (FR-POST-02); pending until the post is live; counted only while its source exists;
 -- the 30-day clock keeps running after a post is deleted (EC-09); no way in for the API roles.
 BEGIN;
-SELECT plan(30);
+SELECT plan(37);
 
 INSERT INTO auth.users (id, aud, role, phone)
 VALUES
@@ -16,10 +16,12 @@ VALUES
    extensions.ST_SetSRID(extensions.ST_MakePoint(3.47, 6.44), 4326), 'team', 'live'),
   ('00000000-0000-4000-8000-0000000033a2', 'DB-33 Bar', 'bar',
    extensions.ST_SetSRID(extensions.ST_MakePoint(3.48, 6.44), 4326), 'team', 'live');
+-- Posts 1-3 are the rater's, 4-5 the other member's, all at the first place.
 INSERT INTO app.posts (id, client_id, author_id, place_id, audience, publish_at)
 SELECT ('00000000-0000-4000-8000-0000000033b' || n)::uuid, ('00000000-0000-4000-8000-0000000033c' || n)::uuid,
-       '00000000-0000-4000-8000-000000003301', '00000000-0000-4000-8000-0000000033a1', 'public', now()
-FROM generate_series(1, 3) AS n;
+       CASE WHEN n <= 3 THEN '00000000-0000-4000-8000-000000003301' ELSE '00000000-0000-4000-8000-000000003302' END::uuid,
+       '00000000-0000-4000-8000-0000000033a1', 'public', now()
+FROM generate_series(1, 5) AS n;
 
 CREATE FUNCTION pg_temp.db33_take(p_post text, p_verdict text, p_price text DEFAULT NULL) RETURNS jsonb LANGUAGE sql AS $$
   SELECT private.take_rating(
@@ -29,6 +31,10 @@ CREATE FUNCTION pg_temp.db33_take(p_post text, p_verdict text, p_price text DEFA
 $$;
 CREATE FUNCTION pg_temp.db33_rating(p_id jsonb) RETURNS app.ratings LANGUAGE sql AS $$
   SELECT * FROM app.ratings WHERE id = (p_id ->> 'rating')::uuid;
+$$;
+CREATE FUNCTION pg_temp.db33_counts() RETURNS boolean LANGUAGE sql AS $$
+  SELECT private.rating_counts('00000000-0000-4000-8000-000000003301', '00000000-0000-4000-8000-0000000033a1', 'post',
+                               '00000000-0000-4000-8000-0000000033b1');
 $$;
 
 -- Closed to the API roles.
@@ -43,7 +49,7 @@ SELECT ok(
   NOT EXISTS (
     SELECT 1
     FROM unnest(ARRAY[
-      'private.ratings_guard()', 'private.rating_counts(text,uuid)',
+      'private.ratings_guard()', 'private.rating_counts(uuid,uuid,text,uuid)',
       'private.take_rating(uuid,uuid,text,text,text,uuid)', 'private.activate_post_rating(uuid)'
     ]) AS f(signature)
     CROSS JOIN unnest(ARRAY['anon', 'authenticated', 'service_role']) AS r(role_name)
@@ -85,7 +91,7 @@ SELECT throws_ok(
 );
 
 -- Counting while the source exists.
-SELECT is(private.rating_counts('post', '00000000-0000-4000-8000-0000000033b1'), false, 'a scheduled post''s rating counts nothing');
+SELECT is(pg_temp.db33_counts(), false, 'a rating counts nothing while none of the member''s posts there is live');
 UPDATE app.posts SET status = 'live', published_on = current_date, day_rank = 1 WHERE id = '00000000-0000-4000-8000-0000000033b1';
 SELECT is(private.activate_post_rating('00000000-0000-4000-8000-0000000033b1'), true, 'publishing activates the rating');
 SELECT ok(
@@ -93,11 +99,13 @@ SELECT ok(
   'it is active from now'
 );
 SELECT is(private.activate_post_rating('00000000-0000-4000-8000-0000000033b1'), false, 'activating twice changes nothing');
-SELECT is(private.rating_counts('post', '00000000-0000-4000-8000-0000000033b1'), true, 'a live post''s rating counts');
+SELECT is(pg_temp.db33_counts(), true, 'it counts while a post there is live');
 UPDATE app.posts SET status = 'hidden' WHERE id = '00000000-0000-4000-8000-0000000033b1';
-SELECT is(private.rating_counts('post', '00000000-0000-4000-8000-0000000033b1'), false, 'a hidden post''s rating doesn''t');
+SELECT is(pg_temp.db33_counts(), false, 'a hidden post counts for nothing');
 SELECT is(
-  private.rating_counts('did_you_go', '00000000-0000-4000-8000-0000000033b1'), false,
+  private.rating_counts('00000000-0000-4000-8000-000000003301', '00000000-0000-4000-8000-0000000033a1', 'did_you_go',
+                        '00000000-0000-4000-8000-0000000033b1'),
+  false,
   '"Did you go?" ratings count nothing until DB-40 (fails closed)'
 );
 
@@ -108,10 +116,9 @@ SELECT is(
   (SELECT row((r ->> 'reused')::boolean, r ->> 'verdict')::text FROM db33_after_delete), '(t,worth_it)',
   'a new post within 30 days of a deleted one still reuses its locked rating'
 );
-SELECT is(
-  (SELECT (pg_temp.db33_rating(r)).source_id FROM db33_after_delete), '00000000-0000-4000-8000-0000000033b3'::uuid,
-  'and the rating moves to the new post, so it can count again'
-);
+SELECT is(pg_temp.db33_counts(), false, 'the deleted post''s rating counts nothing');
+UPDATE app.posts SET status = 'live', published_on = current_date, day_rank = 3 WHERE id = '00000000-0000-4000-8000-0000000033b3';
+SELECT is(pg_temp.db33_counts(), true, 'and counts again once the new post is live');
 
 -- After 30 days a new rating replaces the old one.
 UPDATE app.ratings SET created_at = now() - interval '31 days' WHERE member_id = '00000000-0000-4000-8000-000000003301';
@@ -129,7 +136,8 @@ SELECT throws_ok(
   '23514', NULL, 'a superseded rating stays superseded'
 );
 
--- A held rating within 30 days is reused too, and stays held.
+-- A held rating within 30 days is reused too, and stays held; after 30 days it is superseded,
+-- so releasing it later (DB-63) can't make a second current rating.
 INSERT INTO app.ratings (id, member_id, place_id, verdict, source, source_id, status)
 VALUES ('00000000-0000-4000-8000-0000000033d1', '00000000-0000-4000-8000-000000003301',
         '00000000-0000-4000-8000-0000000033a2', 'worth_it', 'post', '00000000-0000-4000-8000-0000000033b2', 'held');
@@ -142,20 +150,50 @@ SELECT is(
 SELECT is(
   (SELECT status FROM app.ratings WHERE id = '00000000-0000-4000-8000-0000000033d1'), 'held', 'and stays held'
 );
-
--- Another member rates independently.
+UPDATE app.ratings SET created_at = now() - interval '31 days' WHERE id = '00000000-0000-4000-8000-0000000033d1';
+CREATE TEMP TABLE db33_after_held AS
+SELECT private.take_rating('00000000-0000-4000-8000-000000003301', '00000000-0000-4000-8000-0000000033a2', 'mid', NULL,
+                           'post', '00000000-0000-4000-8000-0000000033b2') AS r;
 SELECT is(
-  private.take_rating('00000000-0000-4000-8000-000000003302', '00000000-0000-4000-8000-0000000033a1', 'mid', NULL,
-                      'post', '00000000-0000-4000-8000-0000000033b2') ->> 'reused',
-  'false',
-  'another member''s rating of the place is their own'
+  (SELECT status FROM app.ratings WHERE id = '00000000-0000-4000-8000-0000000033d1'), 'superseded',
+  'after 30 days a new rating supersedes a held one'
 );
+
+-- A rating staff removed still blocks a new one for its 30 days.
+UPDATE app.ratings SET status = 'removed' WHERE id = (SELECT (r ->> 'rating')::uuid FROM db33_after_held);
+SELECT is(
+  private.take_rating('00000000-0000-4000-8000-000000003301', '00000000-0000-4000-8000-0000000033a2', 'worth_it', NULL,
+                      'post', '00000000-0000-4000-8000-0000000033b2') ->> 'rating',
+  (SELECT r ->> 'rating' FROM db33_after_held),
+  'a removed rating is reused, not replaced, within 30 days'
+);
+SELECT is(
+  (SELECT count(*) FROM app.ratings WHERE place_id = '00000000-0000-4000-8000-0000000033a2' AND status IN ('pending', 'active')),
+  0::bigint,
+  'so the place has no current rating from the member'
+);
+
+-- Another member rates independently; a later post going live activates the rating even while
+-- the post that made it waits (held, say).
+CREATE TEMP TABLE db33_other AS
+SELECT private.take_rating('00000000-0000-4000-8000-000000003302', '00000000-0000-4000-8000-0000000033a1', 'mid', NULL,
+                           'post', '00000000-0000-4000-8000-0000000033b4') AS r;
+SELECT is((SELECT r ->> 'reused' FROM db33_other), 'false', 'another member''s rating of the place is their own');
+UPDATE app.posts SET status = 'held' WHERE id = '00000000-0000-4000-8000-0000000033b4';
+SELECT is(
+  private.take_rating('00000000-0000-4000-8000-000000003302', '00000000-0000-4000-8000-0000000033a1', 'no', NULL,
+                      'post', '00000000-0000-4000-8000-0000000033b5') ->> 'rating',
+  (SELECT r ->> 'rating' FROM db33_other),
+  'their second post shares it'
+);
+SELECT is(private.activate_post_rating('00000000-0000-4000-8000-0000000033b5'), true, 'the second post going live activates it');
+SELECT is((SELECT (pg_temp.db33_rating(r)).status FROM db33_other), 'active', 'though the first post is still held');
 
 -- Bad input and guards.
 SELECT throws_ok($$SELECT pg_temp.db33_take('2', 'amazing')$$, 'PT400', NULL, 'an unknown verdict is a bad request');
 SELECT throws_ok($$SELECT pg_temp.db33_take('2', 'mid', '50k_plus')$$, 'PT400', NULL, 'an unknown price is a bad request');
 SELECT throws_ok(
-  format('UPDATE app.ratings SET status = %L WHERE id = %L', 'active', '00000000-0000-4000-8000-0000000033d1'),
+  format('UPDATE app.ratings SET active_from = NULL WHERE id = %L', (SELECT r ->> 'rating' FROM db33_other)),
   '23514', NULL, 'an active rating needs its start'
 );
 SELECT throws_ok(

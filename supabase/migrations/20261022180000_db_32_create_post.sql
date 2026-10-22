@@ -66,8 +66,9 @@ $function$;
 --   p_timer, p_post_now  when it shows (FR-POST-07, FR-POST-19)
 --   p_visited_month  a past visit: the first day of this month or one of the 3 before (FR-POST-15)
 -- Returns {"status": "scheduled" or "held", "post", "rating": {"reused", "verdict",
--- "price_bucket", "rated_on"}}; a retry with the same client ID returns the first post's status
--- and ID with "duplicate": true. Other answers: wrong_member, read_only, posting_paused (with
+-- "price_bucket", "rated_on"}}; a retry with the same client ID returns the first post's ID with
+-- "duplicate": true and "held" if it was held, otherwise "scheduled", so a retry never shows a
+-- staff decision (hidden or removed). Other answers: wrong_member, read_only, posting_paused (with
 -- posting_paused_until, a date), place_closed, text_invalid, timer_unavailable. A place or list
 -- the member can't use is "not found"; anything malformed, or a receipt that fails, is "bad
 -- request". Never returns a time (NFR-PRIV-11).
@@ -124,15 +125,17 @@ BEGIN
 
   -- Malformed input: the app never sends these, so they are errors, not answers.
   IF p_client_id IS NULL OR p_place IS NULL
-    OR p_photos IS NULL OR pg_catalog.jsonb_typeof(p_photos) <> 'array'
-    OR pg_catalog.jsonb_array_length(p_photos) NOT BETWEEN 1 AND 5
-    OR EXISTS (
-      SELECT 1 FROM pg_catalog.jsonb_array_elements(p_photos) AS photo(value)
-      WHERE pg_catalog.jsonb_typeof(photo.value) <> 'object'
-        OR pg_catalog.jsonb_typeof(photo.value -> 'receipt') IS DISTINCT FROM 'string'
-        OR (photo.value ->> 'location_result') IS NULL
-        OR (photo.value ->> 'location_result') NOT IN ('matches', 'far_away', 'unknown')
-    )
+    -- The array checks only run on an array, whatever order the planner picks.
+    OR CASE WHEN pg_catalog.jsonb_typeof(p_photos) IS DISTINCT FROM 'array' THEN true
+       ELSE pg_catalog.jsonb_array_length(p_photos) NOT BETWEEN 1 AND 5
+         OR EXISTS (
+           SELECT 1 FROM pg_catalog.jsonb_array_elements(p_photos) AS photo(value)
+           WHERE pg_catalog.jsonb_typeof(photo.value) <> 'object'
+             OR pg_catalog.jsonb_typeof(photo.value -> 'receipt') IS DISTINCT FROM 'string'
+             OR (photo.value ->> 'location_result') IS NULL
+             OR (photo.value ->> 'location_result') NOT IN ('matches', 'far_away', 'unknown')
+         )
+       END
     OR p_verdict IS NULL OR p_verdict NOT IN ('worth_it', 'mid', 'no')
     OR (p_price_bucket IS NOT NULL AND p_price_bucket NOT IN ('under_10k', '10k_20k', '20k_35k', '35k_plus'))
     OR pg_catalog.cardinality(COALESCE(p_tags, '{}')) > 8
@@ -154,7 +157,9 @@ BEGIN
   -- A retry of a post already made answers as the first call did, without claiming anything.
   SELECT * INTO v_existing FROM app.posts WHERE author_id = v_member AND client_id = p_client_id;
   IF FOUND THEN
-    RETURN pg_catalog.jsonb_build_object('status', v_existing.status, 'post', v_existing.id, 'duplicate', true);
+    RETURN pg_catalog.jsonb_build_object(
+      'status', CASE WHEN v_existing.status = 'held' THEN 'held' ELSE 'scheduled' END, 'post', v_existing.id, 'duplicate', true
+    );
   END IF;
 
   SELECT details.posting_paused_until INTO v_paused_until
@@ -192,7 +197,7 @@ BEGIN
   END IF;
 
   SELECT COALESCE(pg_catalog.array_agg(DISTINCT tag ORDER BY tag), '{}') INTO v_tags
-  FROM unnest(COALESCE(p_tags, '{}')) AS tag;
+  FROM pg_catalog.unnest(COALESCE(p_tags, '{}')) AS tag;
 
   -- Risky words hold the post for review (FR-POST-06): "Your post is being checked."
   v_status := CASE WHEN v_text IS NOT NULL AND private.check_risky_text(v_text) THEN 'held' ELSE 'scheduled' END;
@@ -205,7 +210,9 @@ BEGIN
     -- The same retry arrived twice at once: the first one made the post.
     WHEN unique_violation THEN
       SELECT * INTO v_existing FROM app.posts WHERE author_id = v_member AND client_id = p_client_id;
-      RETURN pg_catalog.jsonb_build_object('status', v_existing.status, 'post', v_existing.id, 'duplicate', true);
+      RETURN pg_catalog.jsonb_build_object(
+        'status', CASE WHEN v_existing.status = 'held' THEN 'held' ELSE 'scheduled' END, 'post', v_existing.id, 'duplicate', true
+      );
   END;
 
   -- Each receipt claims its photo for the member, once; any failure undoes the whole post.
