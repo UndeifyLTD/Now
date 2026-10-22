@@ -513,6 +513,112 @@ export type Database = {
           },
         ];
       };
+      overture_category_map: {
+        Row: {
+          category_id: string;
+          overture_category: string;
+        };
+        Insert: {
+          category_id: string;
+          overture_category: string;
+        };
+        Update: {
+          category_id?: string;
+          overture_category?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'overture_category_map_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      overture_licensed_sources: {
+        Row: {
+          licence: string;
+          source: string;
+        };
+        Insert: {
+          licence: string;
+          source: string;
+        };
+        Update: {
+          licence?: string;
+          source?: string;
+        };
+        Relationships: [];
+      };
+      overture_links: {
+        Row: {
+          how: string;
+          overture_id: string;
+          place_id: string | null;
+          release: string;
+          sources: string[];
+          updated_at: string;
+        };
+        Insert: {
+          how: string;
+          overture_id: string;
+          place_id?: string | null;
+          release: string;
+          sources?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          how?: string;
+          overture_id?: string;
+          place_id?: string | null;
+          release?: string;
+          sources?: string[];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'overture_links_place_id_fkey';
+            columns: ['place_id'];
+            isOneToOne: false;
+            referencedRelation: 'places';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      overture_staging: {
+        Row: {
+          confidence: number;
+          lat: number;
+          lon: number;
+          name: string;
+          operating_status: string | null;
+          overture_category: string;
+          overture_id: string;
+          sources: string[];
+        };
+        Insert: {
+          confidence: number;
+          lat: number;
+          lon: number;
+          name: string;
+          operating_status?: string | null;
+          overture_category: string;
+          overture_id: string;
+          sources?: string[];
+        };
+        Update: {
+          confidence?: number;
+          lat?: number;
+          lon?: number;
+          name?: string;
+          operating_status?: string | null;
+          overture_category?: string;
+          overture_id?: string;
+          sources?: string[];
+        };
+        Relationships: [];
+      };
       photos: {
         Row: {
           created_at: string;
@@ -542,11 +648,68 @@ export type Database = {
           },
         ];
       };
+      place_import_reviews: {
+        Row: {
+          candidate_place_ids: string[];
+          category_id: string | null;
+          created_at: string;
+          geom: unknown;
+          id: number;
+          name: string;
+          overture_category: string;
+          overture_id: string;
+          reason: string;
+          release: string;
+          resolution: string | null;
+          resolved_at: string | null;
+          sources: string[];
+        };
+        Insert: {
+          candidate_place_ids?: string[];
+          category_id?: string | null;
+          created_at?: string;
+          geom: unknown;
+          id?: never;
+          name: string;
+          overture_category: string;
+          overture_id: string;
+          reason: string;
+          release: string;
+          resolution?: string | null;
+          resolved_at?: string | null;
+          sources?: string[];
+        };
+        Update: {
+          candidate_place_ids?: string[];
+          category_id?: string | null;
+          created_at?: string;
+          geom?: unknown;
+          id?: never;
+          name?: string;
+          overture_category?: string;
+          overture_id?: string;
+          reason?: string;
+          release?: string;
+          resolution?: string | null;
+          resolved_at?: string | null;
+          sources?: string[];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'place_import_reviews_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       places: {
         Row: {
           added_by: string | null;
           area_id: string | null;
           category_id: string;
+          corrected_fields: string[];
           created_at: string;
           geom: unknown;
           id: string;
@@ -562,6 +725,7 @@ export type Database = {
           added_by?: string | null;
           area_id?: string | null;
           category_id: string;
+          corrected_fields?: string[];
           created_at?: string;
           geom?: unknown;
           id?: string;
@@ -577,6 +741,7 @@ export type Database = {
           added_by?: string | null;
           area_id?: string | null;
           category_id?: string;
+          corrected_fields?: string[];
           created_at?: string;
           geom?: unknown;
           id?: string;
@@ -1845,6 +2010,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      apply_overture_import: {
+        Args: { p_min_confidence?: number; p_release: string };
+        Returns: Json;
+      };
       b64url_decode: { Args: { p_text: string }; Returns: string };
       b64url_encode: { Args: { p_data: string }; Returns: string };
       bad_request: { Args: never; Returns: undefined };
@@ -1914,6 +2083,10 @@ export type Database = {
         Args: { p_member: string; p_ref: string; p_type: string };
         Returns: undefined;
       };
+      overture_category: {
+        Args: { p_overture_category: string };
+        Returns: string;
+      };
       own_settings: { Args: { p_member: string }; Returns: Json };
       photo_keys: {
         Args: { p_family: string };
@@ -1933,6 +2106,10 @@ export type Database = {
       require_edge_or_member: { Args: never; Returns: string };
       require_member: { Args: never; Returns: string };
       require_session: { Args: never; Returns: string };
+      resolve_place_import_review: {
+        Args: { p_place?: string; p_resolution: string; p_review: number };
+        Returns: string;
+      };
       revocations_to_export: {
         Args: never;
         Returns: {

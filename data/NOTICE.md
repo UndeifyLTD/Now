@@ -12,4 +12,6 @@ The data is © Overture Maps Foundation and its contributors.
 
 Check the licence again on every new release before shipping any of this data in the app.
 
+The all-Lagos import (DB-47) is made with `scripts/overture_places.py extract` and `import`. Its extracts are not committed. The database keeps each imported place's Overture ID, source datasets and release in `app.overture_links`, for attribution and the licence check (NFR-LEG-01). It imports only places whose sources are all in `app.overture_licensed_sources`: for release 2026-09-23.1, Foursquare (Apache 2.0) and Overture, meta, Microsoft, AllThePlaces, DAC and PinMeTo (CDLA-Permissive-2.0). A place with any other source, OpenStreetMap above all (ODbL), is skipped and counted. Add a source there only after checking its licence.
+
 The file holds business names, categories, locations and source datasets only. It holds no data about people.
