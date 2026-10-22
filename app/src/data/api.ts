@@ -31,8 +31,9 @@ type Client = SupabaseClient<Database, 'api'>;
 let memberClient: Client | undefined;
 let guestClient: Client | undefined;
 
-function env(name: string, value: string | undefined): string {
-  if (!value) throw new Error(`${name} is not set (see app/README.md)`);
+// `unknown` because process.env is untyped in CI, which has no generated expo-env.d.ts.
+function env(name: string, value: unknown): string {
+  if (typeof value !== 'string' || !value) throw new Error(`${name} is not set (see app/README.md)`);
   return value;
 }
 
