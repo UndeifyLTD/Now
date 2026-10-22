@@ -95,6 +95,9 @@ AS $$
   );
 $$;
 
+-- The app is out of read-only mode for these tests (the default keeps it read-only).
+UPDATE app.app_config SET value = 'false'::jsonb WHERE key = 'read_only';
+
 SELECT pg_temp.db16_as('1611');
 CREATE TEMP TABLE db16_invite AS SELECT api.create_invite() AS result;
 SELECT is((SELECT result ->> 'status' FROM db16_invite), 'created', 'a member makes an invite');
