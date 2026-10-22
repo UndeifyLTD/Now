@@ -25,6 +25,11 @@ cdk.out/
 supabase/.branches/
 supabase/.temp/
 
+# Overture extracts from scripts/overture_places.py (DB-47): regenerated per release, not committed.
+# The 2026-10-13 research extract in data/ is the one kept on purpose.
+*.csv
+!data/overture-lekki-vi-places-2026-09-23.1.csv
+
 # Secrets and signing material: never in the repo (NFR-SEC-03, CONTRIBUTING section 5)
 *.pem
 *.key
