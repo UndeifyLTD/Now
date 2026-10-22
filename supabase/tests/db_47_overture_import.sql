@@ -1,7 +1,7 @@
 -- DB-47 Overture import: scope, matching, re-runs that respect the team's work (FR-PLC-18), the
 -- team's answers to reviews, and no way in for the API roles.
 BEGIN;
-SELECT plan(47);
+SELECT plan(51);
 
 -- A staged Overture place at a point offset from Lekki (3.47, 6.44): 0.0001 degrees is about 11 m.
 CREATE FUNCTION pg_temp.stage(
@@ -41,7 +41,7 @@ SELECT pg_temp.stage('ovt-db47-new', 'Bukka Hut Lekki', 'african_restaurant', 0.
 SELECT pg_temp.stage('ovt-db47-dup', 'Bukka Hut Lekki', 'african_restaurant', 0.8, 0.0001, 0);
 SELECT pg_temp.stage('ovt-db47-low', 'Low Confidence Grill', 'restaurant', 0.5, 0.0500, 0);
 SELECT pg_temp.stage('ovt-db47-oos', 'Smile Dental Clinic', 'dentist', 0.9, 0.0510, 0);
-SELECT pg_temp.stage('ovt-db47-bad', E'Hidden​Bar', 'bar', 0.9, 0.0520, 0);
+SELECT pg_temp.stage('ovt-db47-bad', 'Hidden' || chr(8203) || 'Bar', 'bar', 0.9, 0.0520, 0);
 SELECT pg_temp.stage('ovt-db47-cls', 'Gone Lounge', 'lounge', 0.9, 0.0530, 0, 'permanently_closed');
 SELECT pg_temp.stage('ovt-db47-pnd', 'Mama Titi Kitchen', 'restaurant', 0.9, 0.0101, 0);
 SELECT pg_temp.stage('ovt-db47-tm1', 'Terra Kulture', 'art_gallery', 0.95, 0.0201, 0);
@@ -174,18 +174,30 @@ SELECT is(
 );
 
 -- The team answers.
+SELECT throws_ok(
+  format(
+    'SELECT private.resolve_place_import_review(%s, %L, %L)', (pg_temp.review_for('ovt-db47-pnd')).id, 'same_place',
+    '00000000-0000-4000-8000-0000000047a2'
+  ),
+  'PT404', NULL, 'same_place must name one of the review''s candidates'
+);
+SELECT throws_ok(
+  format(
+    'SELECT private.resolve_place_import_review(%s, %L, %L)', (pg_temp.review_for('ovt-db47-pnd')).id, 'same_place',
+    '00000000-0000-4000-8000-0000000047a1'
+  ),
+  'PT404', NULL, 'a member''s pending place is approved before anything is linked to it'
+);
+UPDATE app.places SET status = 'live' WHERE id = '00000000-0000-4000-8000-0000000047a1';
 SELECT is(
   private.resolve_place_import_review((pg_temp.review_for('ovt-db47-pnd')).id, 'same_place', '00000000-0000-4000-8000-0000000047a1'),
   '00000000-0000-4000-8000-0000000047a1'::uuid,
-  'the team can say it is the same place'
+  'once it is approved, the team can say it is the same place'
 );
 SELECT is(
   (SELECT row(how, place_id)::text FROM app.overture_links WHERE overture_id = 'ovt-db47-pnd'),
   '(team_match,00000000-0000-4000-8000-0000000047a1)',
   'which links it'
-);
-SELECT is(
-  (SELECT status FROM app.places WHERE id = '00000000-0000-4000-8000-0000000047a1'), 'pending', 'without approving the pending place'
 );
 
 CREATE TEMP TABLE db47_new_place AS
@@ -215,6 +227,10 @@ SELECT throws_ok(
 SELECT throws_ok(
   format('SELECT private.resolve_place_import_review(%s, %L)', (pg_temp.review_for('ovt-db47-wk')).id, 'same_place'),
   'PT400', NULL, 'same_place needs the place'
+);
+SELECT throws_ok(
+  format('SELECT private.resolve_place_import_review(%s, %L)', (pg_temp.review_for('ovt-db47-wk')).id, 'approve'),
+  'PT400', NULL, 'an unknown answer is refused'
 );
 SELECT throws_ok(
   format('SELECT private.resolve_place_import_review(%s, %L)', (pg_temp.review_for('ovt-db47-sev')).id, 'new_place'),
@@ -254,7 +270,22 @@ SELECT is(
   (SELECT status FROM app.places WHERE id = pg_temp.place_for('ovt-db47-shut2')), 'closed', 'which keeps its posts but is never a pin'
 );
 
+-- A link a merge moved onto the team's place (DB-48) never rewrites that place.
+UPDATE app.overture_links SET place_id = '00000000-0000-4000-8000-0000000047a5' WHERE overture_id = 'ovt-db47-cor';
+SELECT pg_temp.stage('ovt-db47-cor', 'Something Else Entirely', 'bakery', 0.9, 0.0400, 0);
+SELECT private.apply_overture_import('2027-01-14.0');
+SELECT is(
+  (SELECT row(name, category_id, source)::text FROM app.places WHERE id = '00000000-0000-4000-8000-0000000047a5'),
+  '(Shiro,lounge,team)',
+  'an imported record linked to another place never overwrites it'
+);
+
 -- Checks on input and access.
+SELECT throws_ok(
+  $$INSERT INTO app.overture_staging (overture_id, name, overture_category, confidence, operating_status, lon, lat)
+    VALUES ('ovt-db47-chk', 'A Place', 'bar', 0.9, 'gone', 3.47, 6.44)$$,
+  '23514', NULL, 'staged places carry only Overture''s statuses'
+);
 SELECT throws_ok($$SELECT private.apply_overture_import('latest')$$, '22023', NULL, 'the release must be named');
 SELECT throws_ok(
   $$UPDATE app.places SET corrected_fields = '{address}' WHERE id = '00000000-0000-4000-8000-0000000047a2'$$,

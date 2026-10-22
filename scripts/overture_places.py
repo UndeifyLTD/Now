@@ -11,13 +11,16 @@ all of Lagos and loads the result into the database (system architecture §4.14,
     #    The 2026-10-13 research box (VI, Oniru, Lekki Phase 1, part of Ikoyi):
     python scripts/overture_places.py extract --bbox 3.39 6.415 3.50 6.455 --out lekki-vi.csv
 
-    # 2. Import it. The connection string comes from the environment, never a file or argument.
-    #    --dry-run prints what would change and changes nothing.
-    NOW_DATABASE_URL=postgresql://... python scripts/overture_places.py import lagos.csv --release 2026-09-23.1 --dry-run
-    NOW_DATABASE_URL=postgresql://... python scripts/overture_places.py import lagos.csv --release 2026-09-23.1
+    # 2. Import it. The connection string comes from the environment, never a file or argument;
+    #    read it without echoing so it stays out of shell history. A remote database needs
+    #    sslmode=require (or verify-full) in the string. --dry-run prints what would change and
+    #    changes nothing, but it still locks the places it has seen until it ends.
+    read -rs NOW_DATABASE_URL && export NOW_DATABASE_URL
+    python scripts/overture_places.py import lagos.csv --release 2026-09-23.1 --dry-run
+    python scripts/overture_places.py import lagos.csv --release 2026-09-23.1
 
 Before importing a new release, check its licence (data/NOTICE.md, NFR-LEG-01). For a large
-run on a live database, turn the app's read-only switch on first (§4.8).
+run on a live database, dry run or not, turn the app's read-only switch on first (§4.8).
 
 Latest releases: https://docs.overturemaps.org/release/latest/
 """
@@ -32,7 +35,7 @@ import unicodedata
 LAGOS_STATE = [2.70, 6.36, 4.35, 6.70]  # lon/lat box around Lagos State
 
 # Characters private.is_clean_text refuses in a name: control, zero-width and direction marks.
-UNCLEAN = re.compile("[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁩﻿]")
+UNCLEAN = re.compile(r"[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]")
 COLUMNS = ["overture_id", "name", "overture_category", "confidence", "operating_status", "sources", "lon", "lat"]
 
 
@@ -84,6 +87,10 @@ def import_(a):
     url = os.environ.get("NOW_DATABASE_URL")
     if not url:
         sys.exit("Set NOW_DATABASE_URL to the database's connection string (never pass it as an argument).")
+    info = psycopg.conninfo.conninfo_to_dict(url)
+    local = info.get("host", "localhost") in ("localhost", "127.0.0.1", "::1")
+    if not local and info.get("sslmode") not in ("require", "verify-ca", "verify-full"):
+        sys.exit("A remote database needs sslmode=require (or verify-full) in NOW_DATABASE_URL.")
 
     with open(a.csv, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))

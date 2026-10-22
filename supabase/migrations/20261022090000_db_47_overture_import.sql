@@ -106,10 +106,16 @@ $function$;
 CREATE TABLE app.overture_staging (
   overture_id text PRIMARY KEY CHECK (pg_catalog.length(overture_id) BETWEEN 8 AND 64),
   name text NOT NULL,
-  overture_category text NOT NULL,
+  overture_category text NOT NULL CHECK (overture_category ~ '^[a-z][a-z0-9_]{1,80}$'),
   confidence real NOT NULL CHECK (confidence BETWEEN 0 AND 1),
-  operating_status text,
-  sources text[] NOT NULL DEFAULT '{}',
+  operating_status text CHECK (operating_status IN ('open', 'temporarily_closed', 'permanently_closed')),
+  -- Dataset names only (meta, Foursquare...), since they are shown for attribution.
+  sources text[] NOT NULL DEFAULT '{}' CHECK (
+    pg_catalog.cardinality(sources) <= 10 AND (
+      sources = '{}'
+      OR pg_catalog.array_to_string(sources, '|', '') ~ '^[A-Za-z0-9 ._-]{1,40}(\|[A-Za-z0-9 ._-]{1,40})*$'
+    )
+  ),
   lon double precision NOT NULL CHECK (lon BETWEEN -180 AND 180),
   lat double precision NOT NULL CHECK (lat BETWEEN -90 AND 90)
 );
@@ -119,7 +125,8 @@ CREATE TABLE app.overture_staging (
 --   auto_match  the import matched it to a place NOW already had
 --   team_match  the team matched it to a place NOW already had
 --   ignored     the team decided it should never be imported
--- A merge (DB-48) points the links of the merged place at the place that replaced it.
+-- A merge (DB-48) points the links of the merged place at the place that replaced it, as
+-- team_match. Only the place made from an Overture record ever takes that record's details.
 CREATE TABLE app.overture_links (
   overture_id text PRIMARY KEY CHECK (pg_catalog.length(overture_id) BETWEEN 8 AND 64),
   place_id uuid REFERENCES app.places (id),
@@ -271,6 +278,10 @@ BEGIN
               geom = CASE WHEN 'pin' = ANY (place.corrected_fields) THEN place.geom ELSE v_geom END,
               updated_at = pg_catalog.now()
           WHERE place.id = v_place.id
+            -- Only the place made from this record: a link a merge moved onto a member's or the
+            -- team's place never rewrites it.
+            AND place.source = 'overture'
+            AND place.overture_id = v_row.overture_id
             AND (
               (NOT 'name' = ANY (place.corrected_fields) AND place.name IS DISTINCT FROM v_row.name)
               OR (NOT 'category' = ANY (place.corrected_fields) AND place.category_id IS DISTINCT FROM v_category)
@@ -361,9 +372,11 @@ $function$;
 --   ignore      never import it
 --   close       (closed_in_overture) the place has closed: it keeps its posts, never a pin
 --   keep_open   (closed_in_overture) it is still open; the import won't ask again
--- Returns the place, or null for ignore. A review that is already answered, or a place that is
--- missing, merged or rejected, gives "not found"; an answer that doesn't fit the reason gives
--- "bad request".
+-- Returns the place, or null for ignore. A review that is already answered, a place that isn't
+-- one of the candidates or isn't live or closed, or (for close and keep_open) a place no longer
+-- live gives "not found"; an answer that doesn't fit the reason gives "bad request". The staff
+-- function that calls this (DB-61, DB-68) checks the staff member and writes the audit log with
+-- who answered (FR-MOD-09).
 CREATE FUNCTION private.resolve_place_import_review(p_review bigint, p_resolution text, p_place uuid DEFAULT NULL)
 RETURNS uuid
 LANGUAGE plpgsql
@@ -382,15 +395,20 @@ BEGIN
     PERFORM private.not_found();
   END IF;
 
-  IF (v_review.reason = 'closed_in_overture') <> (p_resolution IN ('close', 'keep_open'))
-     OR p_resolution IS NULL
+  IF p_resolution IS NULL
+     OR p_resolution NOT IN ('same_place', 'new_place', 'ignore', 'close', 'keep_open')
+     OR (v_review.reason = 'closed_in_overture') <> (p_resolution IN ('close', 'keep_open'))
      OR (p_resolution = 'same_place') <> (p_place IS NOT NULL) THEN
     PERFORM private.bad_request();
   END IF;
 
   IF p_resolution = 'same_place' THEN
+    -- One of the review's candidates, live or closed. A member's pending place is approved (or
+    -- rejected) first, so a link never points at a place that may yet be rejected.
     SELECT place.id INTO v_place FROM app.places AS place
-    WHERE place.id = p_place AND place.status IN ('live', 'pending', 'closed');
+    WHERE place.id = p_place
+      AND place.id = ANY (v_review.candidate_place_ids)
+      AND place.status IN ('live', 'closed');
     IF NOT FOUND THEN
       PERFORM private.not_found();
     END IF;
@@ -409,10 +427,17 @@ BEGIN
     INSERT INTO app.overture_links (overture_id, place_id, how, sources, release)
     VALUES (v_review.overture_id, NULL, 'ignored', v_review.sources, v_review.release);
   ELSE
-    v_place := v_review.candidate_place_ids[1];
+    -- The place the record is linked to now (a merge may have moved it), still live.
+    SELECT place.id INTO v_place
+    FROM app.overture_links AS link
+    JOIN app.places AS place ON place.id = link.place_id
+    WHERE link.overture_id = v_review.overture_id AND place.status = 'live'
+    FOR UPDATE OF place;
+    IF NOT FOUND THEN
+      PERFORM private.not_found();
+    END IF;
     IF p_resolution = 'close' THEN
-      UPDATE app.places SET status = 'closed', updated_at = pg_catalog.now()
-      WHERE id = v_place AND status = 'live';
+      UPDATE app.places SET status = 'closed', updated_at = pg_catalog.now() WHERE id = v_place;
     END IF;
   END IF;
 
