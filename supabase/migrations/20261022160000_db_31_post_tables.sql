@@ -13,7 +13,7 @@ BEGIN;
 -- published_on (a Lagos date) and day_rank (random within the day) are set once, by the one
 -- publish step (DB-34), and never change: they order every feed with no clock in it (AD-28).
 -- publish_at and created_at are exact times kept only while needed, never returned (RV3-22).
--- Text is up to 500 characters (FR-POST-05; proposed, Tolu to confirm); pending_text holds an
+-- Text is up to 500 characters (FR-POST-05; accepted by Tolu on Claude's recommendation, 2026-10-22); pending_text holds an
 -- edit waiting for review (DB-35). The verdict and price live in ratings (DB-33).
 CREATE TABLE app.posts (
   id uuid PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
@@ -154,7 +154,7 @@ CREATE TABLE app.likes (
 );
 CREATE INDEX likes_member_idx ON app.likes (member_id);
 
--- Comments (DB-39): up to 300 characters (proposed, Tolu to confirm), held for review when they
+-- Comments (DB-39): up to 300 characters (accepted by Tolu, 2026-10-22), held for review when they
 -- carry risky words (FR-POST-06), with pending_text for an edit waiting for review, as posts.
 --   live, held      shown, or waiting for review before it is shown
 --   hidden          taken down by staff or by a block (hide_comments_between, DB-57)
