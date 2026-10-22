@@ -40,9 +40,10 @@ AS $function$
     AND NOT private.is_blocked(p_member, pick);
 $function$;
 
--- Replaces an unpublished post's picks (contracts.md §2), keeping only those friends_among
--- allows. For Isaac's change_audience before publish (DB-27); once a post is published, a change
--- goes through post_audience_pending instead, so this is a bad request. Returns how many were kept.
+-- Replaces an unpublished "Choose people" post's picks (contracts.md §2), keeping only those
+-- friends_among allows. For Isaac's change_audience before publish (DB-27), which checks the caller
+-- is the author; a post that is published, or isn't a picked post, is a bad request (a published
+-- post's changes go through post_audience_pending). Returns how many were kept.
 CREATE FUNCTION private.set_post_picks(p_post uuid, p_picks uuid[])
 RETURNS integer
 LANGUAGE plpgsql
@@ -56,7 +57,7 @@ DECLARE
 BEGIN
   SELECT post.author_id INTO v_author
   FROM app.posts AS post
-  WHERE post.id = p_post AND post.status IN ('scheduled', 'held')
+  WHERE post.id = p_post AND post.status IN ('scheduled', 'held') AND post.audience = 'picked'
   FOR UPDATE;
   IF v_author IS NULL OR pg_catalog.cardinality(COALESCE(p_picks, '{}')) > 100 THEN
     PERFORM private.bad_request();

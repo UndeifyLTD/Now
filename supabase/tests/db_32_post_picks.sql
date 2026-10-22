@@ -2,7 +2,7 @@
 -- FR-AUD-06) until publish; the picks can be replaced only before publish; no way in for the API
 -- roles.
 BEGIN;
-SELECT plan(14);
+SELECT plan(17);
 
 UPDATE app.app_config SET value = 'false'::jsonb WHERE key = 'read_only';
 UPDATE app.rate_limits SET max_count = 1000 WHERE action = 'create_post';
@@ -125,6 +125,21 @@ SELECT is(
   private.set_post_picks((SELECT (r ->> 'post')::uuid FROM db34_first), ARRAY[pg_temp.db34_member(4), pg_temp.db34_member(5)]),
   0,
   'replacing the picks keeps the same rule'
+);
+SELECT is(
+  private.set_post_picks((SELECT (r ->> 'post')::uuid FROM db34_first), ARRAY[pg_temp.db34_member(2)]),
+  1,
+  'and a friend can be picked again'
+);
+SELECT is(
+  (SELECT array_agg(member_id) FROM app.post_picks WHERE post_id = (SELECT (r ->> 'post')::uuid FROM db34_first)),
+  ARRAY[pg_temp.db34_member(2)],
+  'the picks are replaced, not added to'
+);
+CREATE TEMP TABLE db34_friends_post AS SELECT pg_temp.db34_post('4', 4, 'friends', NULL) AS r;
+SELECT throws_ok(
+  format('SELECT private.set_post_picks(%L, %L)', (SELECT r ->> 'post' FROM db34_friends_post), ARRAY[pg_temp.db34_member(2)]),
+  'PT400', NULL, 'only a "Choose people" post has picks'
 );
 UPDATE app.posts SET status = 'live', published_on = current_date, day_rank = 1
 WHERE id = (SELECT (r ->> 'post')::uuid FROM db34_first);
