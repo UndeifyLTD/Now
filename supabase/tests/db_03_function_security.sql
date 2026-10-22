@@ -21,6 +21,7 @@ VALUES
   ),
   ('api', 'accept_rules', 'p_rules_version integer', ARRAY['authenticated']),
   ('api', 'create_invite', '', ARRAY['authenticated']),
+  ('api', 'request_photo_uploads', 'p_count integer', ARRAY['authenticated']),
   ('admin_api', 'add_beta_testers', 'p_phones text[]', ARRAY['service_role']),
   ('admin_api', 'remove_beta_testers', 'p_phones text[]', ARRAY['service_role']),
   ('admin_api', 'sms_allowed', 'p_phone text', ARRAY['service_role']);

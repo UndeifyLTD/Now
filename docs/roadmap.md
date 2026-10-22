@@ -26,6 +26,7 @@ Read this section first. It says what is happening now and what to do next. If s
 - **No outstanding approval from Tolu's latest proposals.** Isaac accepted decision 0012, P16 and the place-review requirements on 2026-10-17. Their pre-tester conditions and implementation tasks remain open; see the [SRS](requirements/srs.md) and [workstreams](implementation/README.md).
 - **Cleared 2026-10-21:** `acting_member` in `create_post` is a shared-phone guard only; the server rejects it unless it matches the token and always takes the author from the token ([contracts.md](implementation/contracts.md)). **Tolu to confirm**, since contracts need both founders.
 - **CONTRIBUTING §3:** Isaac accepted Tolu's Dependabot review and shared-account restriction on 2026-10-17.
+- **E17 (2026-10-22): does a block survive the blocked person deleting their account?** See [open questions](open-questions.md). It shapes DB-23 and DB-65, and Tolu's account purges call DB-65's erase helpers.
 - **FND-06 no longer waiting for FND-01:** code review by agreement until GitHub Team is paid for.
 
 **2. Joint decisions (Isaac and Tolu)**
