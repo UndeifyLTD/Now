@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 
 import { useSession } from '../session/session';
-import { ApiError, auth, onSignedOut } from './api';
+import { ApiError, auth, isSignedOut, onSignedOut } from './api';
 
 // Shared-phone safety (EC-61, EC-100, NFR-SEC-13). Each member, and the guest, gets their own
 // QueryClient and their own stored cache (`now-cache-<member>`). A new client is made in the same
@@ -33,7 +33,7 @@ declare module '@tanstack/react-query' {
 
 // The server's refusals are final: retrying a "signed out" or "not found" changes nothing.
 const retry = (failures: number, error: Error) =>
-  !(error instanceof ApiError && error.code.startsWith('PT4')) && failures < 3;
+  !(error instanceof ApiError && error.code.startsWith('PT4')) && !isSignedOut(error) && failures < 3;
 
 /** AsyncStorage for one owner's cache that refuses writes once closed, so a throttled save
  * scheduled before a wipe can't write the cache back after it. */

@@ -24,8 +24,13 @@ export class ApiError extends Error {
   }
 }
 
-/** PT401: the server has ended this session ("log out of all devices", a ban, deletion, expiry). */
-export const isSignedOut = (error: unknown) => error instanceof ApiError && error.code === 'PT401';
+// PT401 comes from our functions; PGRST301 (bad token) and PGRST303 (expired or invalid claims)
+// come from PostgREST when it rejects the token before any function runs.
+const SIGNED_OUT_CODES = new Set(['PT401', 'PGRST301', 'PGRST303']);
+
+/** The server has ended this session ("log out of all devices", a ban, deletion, expiry). */
+export const isSignedOut = (error: unknown) =>
+  error instanceof ApiError && SIGNED_OUT_CODES.has(error.code);
 
 type Client = SupabaseClient<Database, 'api'>;
 let memberClient: Client | undefined;

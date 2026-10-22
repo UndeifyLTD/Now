@@ -148,17 +148,18 @@ describe('shared-phone safety (EC-61, EC-100)', () => {
     expect(clientA.getQueryData(['post', 'late'])).toBeUndefined();
   });
 
-  it('when the server ends the session (PT401), the phone signs out and wipes', async () => {
+  // PT401 from our functions; PGRST301 and PGRST303 when PostgREST itself rejects the token.
+  it.each(['PT401', 'PGRST301', 'PGRST303'])('when the server ends the session (%s), the phone signs out and wipes', async (code) => {
     const hook = setup();
     await signIn(hook, A);
     const clientA = await loadAsA(hook);
     mockRpc.mockResolvedValueOnce({
       data: null,
-      error: { code: 'PT401', message: 'signed out' },
+      error: { code, message: 'signed out' },
     });
 
     await act(async () => {
-      await expect(call('get_app_config')).rejects.toMatchObject({ code: 'PT401' });
+      await expect(call('get_app_config')).rejects.toMatchObject({ code });
     });
 
     expect(hook.result.current.session.session).toEqual({ status: 'guest' });
