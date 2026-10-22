@@ -841,6 +841,56 @@ export type Database = {
           },
         ];
       };
+      place_stats: {
+        Row: {
+          eligible_public_post_count: number;
+          place_id: string;
+          price_givers: number;
+          price_median: string | null;
+          public_pin: boolean;
+          rater_weight: number;
+          raters: number;
+          score: number;
+          top_tags: Json;
+          worth_rate: number | null;
+          worth_weighted: number;
+        };
+        Insert: {
+          eligible_public_post_count?: number;
+          place_id: string;
+          price_givers?: number;
+          price_median?: string | null;
+          public_pin?: boolean;
+          rater_weight?: number;
+          raters?: number;
+          score?: number;
+          top_tags?: Json;
+          worth_rate?: number | null;
+          worth_weighted?: number;
+        };
+        Update: {
+          eligible_public_post_count?: number;
+          place_id?: string;
+          price_givers?: number;
+          price_median?: string | null;
+          public_pin?: boolean;
+          rater_weight?: number;
+          raters?: number;
+          score?: number;
+          top_tags?: Json;
+          worth_rate?: number | null;
+          worth_weighted?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'place_stats_place_id_fkey';
+            columns: ['place_id'];
+            isOneToOne: true;
+            referencedRelation: 'places';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       places: {
         Row: {
           added_by: string | null;
@@ -2403,6 +2453,16 @@ export type Database = {
           tag: string;
         }[];
       };
+      eligible_public_posts: {
+        Args: never;
+        Returns: {
+          author_id: string;
+          has_photo: boolean;
+          place_id: string;
+          post_id: string;
+          visited_on: string;
+        }[];
+      };
       encode_cursor: {
         Args: { p_kind: string; p_position: Json };
         Returns: string;
@@ -2485,6 +2545,7 @@ export type Database = {
         };
         Returns: boolean;
       };
+      refresh_place_stats: { Args: { p_all?: boolean }; Returns: number };
       require_edge: { Args: never; Returns: undefined };
       require_edge_or_member: { Args: never; Returns: string };
       require_member: { Args: never; Returns: string };

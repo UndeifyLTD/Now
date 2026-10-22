@@ -3,7 +3,7 @@
 -- below 3 posts or price below 3 givers (NFR-PRIV-12), the 6-month price window (FR-PLC-15), the
 -- smoothed ranking (FR-MAP-04), pins (FR-MAP-03), and nothing for the API roles.
 BEGIN;
-SELECT plan(25);
+SELECT plan(32);
 
 -- Live posts are fixtures here: bulk mode with no member signed in (DB-34).
 SELECT set_config('now.bulk_mode', 'on', true);
@@ -27,20 +27,23 @@ VALUES
   (pg_temp.pl(1), 'Totals Live', 'restaurant', extensions.ST_SetSRID(extensions.ST_MakePoint(3.47, 6.44), 4326), 'team', 'live', NULL),
   (pg_temp.pl(2), 'Totals Pending', 'restaurant', extensions.ST_SetSRID(extensions.ST_MakePoint(3.48, 6.44), 4326), 'member', 'pending', pg_temp.m(1)),
   (pg_temp.pl(3), 'Totals Closed', 'restaurant', extensions.ST_SetSRID(extensions.ST_MakePoint(3.49, 6.44), 4326), 'team', 'closed', NULL),
-  (pg_temp.pl(4), 'Totals Small', 'restaurant', extensions.ST_SetSRID(extensions.ST_MakePoint(3.50, 6.44), 4326), 'team', 'live', NULL);
+  (pg_temp.pl(4), 'Totals Small', 'restaurant', extensions.ST_SetSRID(extensions.ST_MakePoint(3.50, 6.44), 4326), 'team', 'live', NULL),
+  (pg_temp.pl(5), 'Totals Mixed', 'restaurant', extensions.ST_SetSRID(extensions.ST_MakePoint(3.51, 6.44), 4326), 'team', 'live', NULL),
+  (pg_temp.pl(6), 'Totals Timed', 'restaurant', extensions.ST_SetSRID(extensions.ST_MakePoint(3.52, 6.44), 4326), 'team', 'live', NULL),
+  (pg_temp.pl(7), 'Totals One Fan', 'restaurant', extensions.ST_SetSRID(extensions.ST_MakePoint(3.53, 6.44), 4326), 'team', 'live', NULL);
 
 -- A live post written p_age ago, with a photo if asked, and its author's rating of the place.
 CREATE FUNCTION pg_temp.post(
   p_n int, p_member int, p_place int, p_verdict text, p_price text DEFAULT NULL, p_audience text DEFAULT 'public',
   p_age interval DEFAULT interval '2 hours', p_photo boolean DEFAULT false, p_visited date DEFAULT NULL,
-  p_rating_status text DEFAULT 'active'
+  p_rating_status text DEFAULT 'active', p_live_age interval DEFAULT NULL
 ) RETURNS uuid LANGUAGE plpgsql AS $$
 DECLARE
   v_post uuid := ('00000000-0000-4000-8000-0000000038' || lpad(to_hex(p_n), 2, '0'))::uuid;
 BEGIN
   INSERT INTO app.posts (id, client_id, author_id, place_id, audience, status, publish_at, published_on, day_rank, visited_month, created_at)
-  VALUES (v_post, v_post, pg_temp.m(p_member), pg_temp.pl(p_place), p_audience, 'live', now() - p_age, current_date, p_n,
-          p_visited, now() - p_age);
+  VALUES (v_post, v_post, pg_temp.m(p_member), pg_temp.pl(p_place), p_audience, 'live', now() - COALESCE(p_live_age, p_age),
+          current_date, p_n, p_visited, now() - p_age);
   IF p_photo THEN
     INSERT INTO app.photos (id, owner_id) VALUES (v_post, pg_temp.m(p_member));
     INSERT INTO app.post_photos (post_id, photo_id, position, location_result) VALUES (v_post, v_post, 1, 'matches');
@@ -177,13 +180,57 @@ UPDATE app.posts SET status = 'removed' WHERE place_id = pg_temp.pl(4);
 UPDATE app.posts SET created_at = now() - interval '200 days' WHERE place_id = pg_temp.pl(4);
 UPDATE app.ratings SET created_at = now() - interval '200 days' WHERE place_id = pg_temp.pl(4);
 SELECT private.refresh_place_stats();
-SELECT is((SELECT raters FROM pg_temp.stats(4)), 1, 'the hourly refresh leaves a place with no recent activity');
+SELECT is((SELECT raters FROM pg_temp.stats(4)), 0, 'a place with public totals is refreshed hourly, so a removal shows within the hour');
 SELECT private.refresh_place_stats(true);
 SELECT is(
   (SELECT row(eligible_public_post_count, raters, worth_rate, public_pin)::text FROM pg_temp.stats(4)), '(0,0,,f)',
   'the nightly refresh resets it, so nothing stale stays public'
 );
 SELECT is(private.refresh_place_stats(true), 0, 'a refresh with nothing new changes no row');
+
+-- A verdict given on a private post never counts because an older public post exists (review H1):
+-- the public post's own rating was replaced by the friends post's after 30 days.
+SELECT pg_temp.post(15, 2, 5, 'worth_it', 'under_10k', p_age => interval '40 days', p_rating_status => 'superseded');
+SELECT pg_temp.post(16, 2, 5, 'no', '35k_plus', p_audience => 'friends');
+-- A rating given on a friends post and then shown on a later public post (DB-33 reuse) is public.
+SELECT pg_temp.post(17, 3, 5, 'worth_it', p_audience => 'friends', p_age => interval '2 days');
+SELECT pg_temp.post(18, 3, 5, 'no', p_age => interval '1 day');
+SELECT private.refresh_place_stats();
+SELECT is(
+  (SELECT row(eligible_public_post_count, raters)::text FROM pg_temp.stats(5)), '(1,1)',
+  'a private verdict never reaches public totals; a verdict shown on a public post does'
+);
+SELECT is(
+  (SELECT worth_weighted FROM pg_temp.stats(5)), 1::numeric, 'and the verdict counted is the one the public post shows'
+);
+
+-- An hour from going live, not only from writing (NFR-PRIV-10).
+SELECT pg_temp.post(19, 5, 6, 'worth_it', p_age => interval '3 hours', p_live_age => interval '10 minutes');
+SELECT private.refresh_place_stats();
+SELECT is((SELECT raters FROM pg_temp.stats(6)), 0, 'a timed post written long ago counts only an hour after it goes live');
+
+-- A verdict needs 3 people, not 3 posts by one (FR-MAP-12).
+SELECT pg_temp.post(20, 9, 7, 'worth_it');
+SELECT pg_temp.post(21, 9, 7, 'worth_it');
+SELECT pg_temp.post(22, 9, 7, 'worth_it');
+SELECT private.refresh_place_stats();
+SELECT is(
+  (SELECT row(eligible_public_post_count, raters, worth_rate)::text FROM pg_temp.stats(7)), '(3,1,)',
+  'three posts by one person show no verdict'
+);
+
+-- Settings: the floors hold whatever is set, and bad settings fail closed.
+UPDATE app.app_config SET value = value || '{"min_summary_posts": 1, "min_price_givers": 0, "prior_ratings": 0}'::jsonb
+WHERE key = 'place_ranking';
+SELECT lives_ok($$SELECT private.refresh_place_stats(true)$$, 'a prior of 0 can''t divide by zero');
+SELECT is(
+  (SELECT row(worth_rate, price_median)::text FROM pg_temp.stats(7)), '(,)',
+  'and the privacy floors of 3 hold even when set lower'
+);
+UPDATE app.app_config SET value = value || '{"min_summary_posts": "abc"}'::jsonb WHERE key = 'place_ranking';
+SELECT throws_ok($$SELECT private.refresh_place_stats()$$, 'P0001', 'server error', 'a malformed setting fails closed');
+UPDATE app.app_config SET value = '{"prior_ratings": 5, "score_days": 90, "price_days": 183, "min_summary_posts": 3, "min_price_givers": 3}'::jsonb
+WHERE key = 'place_ranking';
 
 -- Saves and "Been here" never count: there is no input for them (P16). The settings are needed.
 UPDATE app.app_config SET value = value || '{"min_summary_posts": 6}'::jsonb WHERE key = 'place_ranking';
