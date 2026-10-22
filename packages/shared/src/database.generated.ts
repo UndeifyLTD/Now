@@ -236,7 +236,7 @@ export type Database = {
           {
             foreignKeyName: 'block_pairs_mirror';
             columns: ['b_id', 'a_id', 'blocker_id'];
-            isOneToOne: true;
+            isOneToOne: false;
             referencedRelation: 'block_pairs';
             referencedColumns: ['a_id', 'b_id', 'blocker_id'];
           },
