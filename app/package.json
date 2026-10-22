@@ -11,11 +11,21 @@
     "test": "jest"
   },
   "dependencies": {
+    "@noble/ciphers": "2.4.0",
+    "@now/shared": "workspace:*",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@supabase/supabase-js": "2.117.3",
+    "@tanstack/query-async-storage-persister": "5.104.2",
+    "@tanstack/react-query": "5.104.2",
+    "@tanstack/react-query-persist-client": "5.104.2",
     "expo": "57.0.29",
     "expo-constants": "57.0.22",
+    "expo-crypto": "57.0.4",
     "expo-dev-client": "57.0.20",
+    "expo-image": "57.0.5",
     "expo-linking": "57.0.13",
     "expo-router": "57.0.27",
+    "expo-secure-store": "57.0.4",
     "expo-status-bar": "57.0.1",
     "expo-system-ui": "57.0.4",
     "react": "19.2.3",
@@ -40,7 +50,7 @@
   "jest": {
     "preset": "jest-expo",
     "transformIgnorePatterns": [
-      "node_modules/(?!(?:\\.pnpm/)?((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg|standard-navigation))"
+      "node_modules/(?!(?:\\.pnpm/)?((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg|standard-navigation|@noble[+/].*))"
     ]
   }
 }

@@ -43,6 +43,19 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_rules: { Args: { p_rules_version: number }; Returns: Json };
+      create_profile: {
+        Args: {
+          p_account_type: string;
+          p_display_name: string;
+          p_dob: string;
+          p_interests: string[];
+          p_invite_code: string;
+          p_rules_version: number;
+          p_username: string;
+        };
+        Returns: Json;
+      };
       get_app_config: { Args: never; Returns: Json };
     };
     Enums: {
@@ -283,6 +296,21 @@ export type Database = {
           action?: string;
           max_count?: number;
           window_seconds?: number;
+        };
+        Relationships: [];
+      };
+      reserved_usernames: {
+        Row: {
+          match: string;
+          term: string;
+        };
+        Insert: {
+          match?: string;
+          term: string;
+        };
+        Update: {
+          match?: string;
+          term?: string;
         };
         Relationships: [];
       };
@@ -1465,10 +1493,12 @@ export type Database = {
         Args: { p_kind: string; p_position: Json };
         Returns: string;
       };
+      identity_hmac: { Args: { p_phone: string }; Returns: string };
       is_clean_text: {
         Args: { p_allow_newlines: boolean; p_text: string };
         Returns: boolean;
       };
+      is_reserved_name: { Args: { p_name: string }; Returns: boolean };
       lagos_date: { Args: { p_at?: string }; Returns: string };
       log_event: { Args: { p_name: string; p_props: Json }; Returns: undefined };
       log_revocation: {
@@ -1509,6 +1539,7 @@ export type Database = {
       };
       signed_out: { Args: never; Returns: undefined };
       too_many: { Args: never; Returns: undefined };
+      username_skeleton: { Args: { p_name: string }; Returns: string };
     };
     Enums: {
       [_ in never]: never;

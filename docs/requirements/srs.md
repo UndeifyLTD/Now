@@ -92,7 +92,7 @@ NOW (working name) is a social map of places, starting in Lagos. Users post abou
 | FR-PROF-07 | Show no public rank, streak or "who viewed your profile". | Must | Beta | D0006, FF §4 | Accepted |
 | FR-PROF-08 | Provide an invite link and QR code on the profile. | Should | Beta | FF §7 | Accepted |
 | FR-PROF-09 | Let members pick optional interests at sign-up (eat, drinks, cafés, go out, outdoors, free or cheap). | Should | Beta | WT §3 | Accepted |
-| FR-PROF-10 | Block usernames that impersonate the NOW team or use reserved words (for example "now", "nowteam", "admin", "support"). | Must | Beta | Junior | Proposed |
+| FR-PROF-10 | Block usernames that impersonate the NOW team or use reserved words (for example "now", "nowteam", "admin", "support"), including look-alikes (n0w, adrnin, the.now.team), and display names that pose as NOW staff or carry a check mark. | Must | Beta | Junior | Accepted |
 | FR-PROF-11 | Show a "NOW team" badge on team accounts. | Should | Beta | D0006 | Proposed |
 
 ### 3.3 Following and friends (FR-SOC)
@@ -413,6 +413,7 @@ Targets marked **Proposed** are Junior's starting numbers, to be confirmed by To
 - **Proposed targets** in section 4: Tolu confirms or changes them now the stack is chosen (0008, 2026-10-15).
 
 ## 7. Change log
+- 2026-10-21, Claude for Tolu: Tolu accepted FR-PROF-10 (reserved usernames), widened to look-alikes and to display names that pose as NOW staff or carry a check mark, as built in DB-11. Counts unchanged: 145 functional and 78 non-functional requirements.
 - 2026-10-17, Isaac: accepted decision 0012 and Tolu's P16 answer plus the place-review requirements FR-POST-21 to 23, FR-PLC-13 to 21, FR-MOD-10. Updated FR-MAP-04, FR-MAP-12, FR-PLC-02, FR-PLC-04, FR-PLC-08, FR-PLC-10, FR-PLC-12 and FR-PLC-14/15 to match the accepted public-summary rules; expanded NFR-SEC-22 and corrected the session-delivery wording in NFR-SEC-25. Counts unchanged: 145 functional and 78 non-functional requirements.
 - 2026-10-16, Claude for Tolu (APP-01): NFR-COMP-03 set from Expo SDK 57: Android 7.0 (API 24) or later, iOS 16.4 or later; status Accepted (it records the SDK's fixed minimums). Counts unchanged: 145 functional and 78 non-functional requirements.
 - 2026-10-16, Claude for Tolu: decision 0012 (proposed): beta sign-in codes through VerifyNow until Undeify Ltd is registered; added FR-AUTH-20 and NFR-SEC-25, both Proposed. Now 145 functional and 78 non-functional requirements.
