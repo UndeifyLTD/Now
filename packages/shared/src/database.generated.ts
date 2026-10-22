@@ -996,6 +996,7 @@ export type Database = {
           created_at: string;
           day_rank: number | null;
           deleted_on: string | null;
+          held_reason: string | null;
           id: string;
           list_id: string | null;
           pending_at: string | null;
@@ -1018,6 +1019,7 @@ export type Database = {
           created_at?: string;
           day_rank?: number | null;
           deleted_on?: string | null;
+          held_reason?: string | null;
           id?: string;
           list_id?: string | null;
           pending_at?: string | null;
@@ -1040,6 +1042,7 @@ export type Database = {
           created_at?: string;
           day_rank?: number | null;
           deleted_on?: string | null;
+          held_reason?: string | null;
           id?: string;
           list_id?: string | null;
           pending_at?: string | null;
@@ -2410,6 +2413,10 @@ export type Database = {
         Args: { p_member: string; p_picks: string[] };
         Returns: string[];
       };
+      hold_post: {
+        Args: { p_post: string; p_reason: string };
+        Returns: undefined;
+      };
       identity_hmac: { Args: { p_phone: string }; Returns: string };
       is_blocked: { Args: { p_a: string; p_b: string }; Returns: boolean };
       is_clean_text: {
@@ -2436,6 +2443,7 @@ export type Database = {
         Args: { p_through: unknown };
         Returns: undefined;
       };
+      may_go_live: { Args: { p_post: string }; Returns: boolean };
       new_invite_code: { Args: never; Returns: string };
       new_public_id: { Args: never; Returns: string };
       not_found: { Args: never; Returns: undefined };
@@ -2464,6 +2472,8 @@ export type Database = {
         Returns: string;
       };
       profile_required: { Args: never; Returns: undefined };
+      publish_due_posts: { Args: never; Returns: Json };
+      publish_post: { Args: { p_post: string }; Returns: string };
       purge_rate_buckets: { Args: never; Returns: number };
       purge_revocation_log: { Args: never; Returns: number };
       rating_counts: {

@@ -141,8 +141,7 @@ SELECT throws_ok(
   format('SELECT private.set_post_picks(%L, %L)', (SELECT r ->> 'post' FROM db34_friends_post), ARRAY[pg_temp.db34_member(2)]),
   'PT400', NULL, 'only a "Choose people" post has picks'
 );
-UPDATE app.posts SET status = 'live', published_on = current_date, day_rank = 1
-WHERE id = (SELECT (r ->> 'post')::uuid FROM db34_first);
+SELECT private.publish_post((SELECT (r ->> 'post')::uuid FROM db34_first));
 SELECT throws_ok(
   format('SELECT private.set_post_picks(%L, %L)', (SELECT r ->> 'post' FROM db34_first), ARRAY[pg_temp.db34_member(2)]),
   'PT400', NULL, 'a published post''s picks can''t be replaced (changes go through post_audience_pending)'

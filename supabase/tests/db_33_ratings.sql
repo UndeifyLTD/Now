@@ -4,6 +4,10 @@
 BEGIN;
 SELECT plan(37);
 
+-- These tests make posts live directly, as fixtures: bulk mode with no member signed in is the
+-- one way past the publish-step guard besides publish_post (DB-34).
+SELECT set_config('now.bulk_mode', 'on', true);
+
 INSERT INTO auth.users (id, aud, role, phone)
 VALUES
   ('00000000-0000-4000-8000-000000003301', 'authenticated', 'authenticated', '2348000003301'),
@@ -179,7 +183,7 @@ CREATE TEMP TABLE db33_other AS
 SELECT private.take_rating('00000000-0000-4000-8000-000000003302', '00000000-0000-4000-8000-0000000033a1', 'mid', NULL,
                            'post', '00000000-0000-4000-8000-0000000033b4') AS r;
 SELECT is((SELECT r ->> 'reused' FROM db33_other), 'false', 'another member''s rating of the place is their own');
-UPDATE app.posts SET status = 'held' WHERE id = '00000000-0000-4000-8000-0000000033b4';
+UPDATE app.posts SET status = 'held', held_reason = 'risky_words' WHERE id = '00000000-0000-4000-8000-0000000033b4';
 SELECT is(
   private.take_rating('00000000-0000-4000-8000-000000003302', '00000000-0000-4000-8000-0000000033a1', 'no', NULL,
                       'post', '00000000-0000-4000-8000-0000000033b5') ->> 'rating',
