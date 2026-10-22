@@ -183,7 +183,7 @@ CREATE TEMP TABLE db33_other AS
 SELECT private.take_rating('00000000-0000-4000-8000-000000003302', '00000000-0000-4000-8000-0000000033a1', 'mid', NULL,
                            'post', '00000000-0000-4000-8000-0000000033b4') AS r;
 SELECT is((SELECT r ->> 'reused' FROM db33_other), 'false', 'another member''s rating of the place is their own');
-UPDATE app.posts SET status = 'held' WHERE id = '00000000-0000-4000-8000-0000000033b4';
+UPDATE app.posts SET status = 'held', held_reason = 'risky_words' WHERE id = '00000000-0000-4000-8000-0000000033b4';
 SELECT is(
   private.take_rating('00000000-0000-4000-8000-000000003302', '00000000-0000-4000-8000-0000000033a1', 'no', NULL,
                       'post', '00000000-0000-4000-8000-0000000033b5') ->> 'rating',

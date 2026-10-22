@@ -14,7 +14,8 @@ BEGIN;
 --   picks_gone       none of the people picked is still a friend
 --   publish_failed   the publish step failed on it (an error, logged without content)
 ALTER TABLE app.posts
-  ADD COLUMN held_reason text CHECK (held_reason IN ('risky_words', 'author_inactive', 'list_deleted', 'picks_gone', 'publish_failed'));
+  ADD COLUMN held_reason text CHECK (held_reason IN ('risky_words', 'author_inactive', 'list_deleted', 'picks_gone', 'publish_failed')),
+  ADD CONSTRAINT posts_held_has_reason CHECK ((status = 'held') = (held_reason IS NOT NULL));
 
 -- True when this transaction may make p_post live: inside publish_post or DB-57's "keep" (both
 -- set now.go_live to the post's ID for the one statement), or in bulk mode (restores, §4.8) when
@@ -34,8 +35,9 @@ AS $function$
 $function$;
 
 -- EC-76, NFR-REL-08: no other way to make a post live. A post can be written as scheduled or
--- held only, and becomes live only through publish_post (or DB-57's "keep" of a hidden post);
--- with posts_guard (DB-31) a once-live post can never be published again.
+-- held only, and becomes live only through publish_post (or DB-57's "keep" of a hidden post), and
+-- never jumps from before publishing straight to hidden; with posts_guard (DB-31) a once-live post
+-- can never be published again.
 CREATE FUNCTION private.posts_go_live_guard()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -46,7 +48,10 @@ BEGIN
   IF TG_OP = 'INSERT' AND NEW.status IN ('live', 'hidden') AND NOT private.may_go_live(NEW.id) THEN
     RAISE EXCEPTION 'a post goes live only through the publish step' USING ERRCODE = '23514';
   END IF;
-  IF TG_OP = 'UPDATE' AND NEW.status = 'live' AND OLD.status IS DISTINCT FROM 'live' AND NOT private.may_go_live(NEW.id) THEN
+  IF TG_OP = 'UPDATE' AND NOT private.may_go_live(NEW.id) AND (
+    (NEW.status = 'live' AND OLD.status IS DISTINCT FROM 'live')
+    OR (NEW.status = 'hidden' AND OLD.status IN ('scheduled', 'held'))
+  ) THEN
     RAISE EXCEPTION 'a post goes live only through the publish step' USING ERRCODE = '23514';
   END IF;
   RETURN NEW;
@@ -57,7 +62,8 @@ CREATE TRIGGER posts_go_live_guard
 BEFORE INSERT OR UPDATE OF status ON app.posts
 FOR EACH ROW EXECUTE FUNCTION private.posts_go_live_guard();
 
--- Holds a post that can't go out, with its reason, and tells the author.
+-- Holds a post that can't go out, with its reason, and tells the author, unless the author is
+-- banned or deleting their account (author_inactive): they get nothing.
 CREATE FUNCTION private.hold_post(p_post uuid, p_reason text)
 RETURNS void
 LANGUAGE plpgsql
@@ -71,7 +77,7 @@ BEGIN
   UPDATE app.posts SET status = 'held', held_reason = p_reason
   WHERE id = p_post AND status IN ('scheduled', 'held')
   RETURNING author_id INTO v_author;
-  IF v_author IS NOT NULL THEN
+  IF v_author IS NOT NULL AND p_reason <> 'author_inactive' THEN
     PERFORM private.notify(v_author, 'post_held', p_post);
   END IF;
 END;
@@ -81,7 +87,8 @@ $function$;
 -- and is scheduled or held can be published (RV3-01): anything else, removed and deleted posts
 -- included, is a bad request. Staff clearing a hold (DB-61) call this too.
 -- Inbox rows (AD-25) are candidates only, checked again on every read (rule 6): for a public post,
--- every active follower; for a friends post, followers who are friends; never a blocked one. List
+-- every active follower; for a friends post, followers who are friends; never a blocked one, and
+-- never one who can't see the place (a member's unchecked place, FR-PLC-07). List
 -- and picked posts get their inbox rows once DB-26 gives the snapshot's members to this step; until
 -- then they reach followers only through the feed's direct read (DB-41). Only me: none.
 -- "Posted near you" (FR-NOT-04) waits for the member's home area (EC-14, DB-44).
@@ -142,6 +149,7 @@ BEGIN
     WHERE follower <> v_post.author_id
       AND NOT private.is_blocked(v_post.author_id, follower)
       AND (v_post.audience = 'public' OR private.is_friend(v_post.author_id, follower))
+      AND private.place_visible(v_post.place_id, follower)
     ON CONFLICT (member_id, post_id) DO NOTHING;
   END IF;
 
@@ -152,10 +160,12 @@ BEGIN
 END;
 $function$;
 
--- Every minute (Supabase Cron): due scheduled posts, oldest first, at most 500 a run. Each one
--- is published on its own: a post another run holds is skipped (SKIP LOCKED); a lock timeout or
--- deadlock leaves it for the next run; any other error holds it as publish_failed, logged with
--- its SQLSTATE only, and the rest still go out. Returns the counts.
+-- Every minute (Supabase Cron): due scheduled posts, oldest first, at most 100 a run. Each one
+-- is locked only when its turn comes, so members editing the others aren't kept waiting, and is
+-- published on its own: a post another run has is skipped (SKIP LOCKED) and one that changed is
+-- skipped; a lock timeout or deadlock leaves it for the next run; any other error holds it as
+-- publish_failed, logged with its SQLSTATE only, and the rest still go out. The cron command
+-- stops a run at 50 seconds (statement_timeout), before the next one starts. Returns the counts.
 CREATE FUNCTION private.publish_due_posts()
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -176,10 +186,15 @@ BEGIN
     SELECT post.id FROM app.posts AS post
     WHERE post.status = 'scheduled' AND post.publish_at <= pg_catalog.now()
     ORDER BY post.publish_at, post.id
-    LIMIT 500
-    FOR UPDATE SKIP LOCKED
+    LIMIT 100
   LOOP
     BEGIN
+      PERFORM 1 FROM app.posts AS post
+      WHERE post.id = v_id AND post.status = 'scheduled' AND post.publish_at <= pg_catalog.now()
+      FOR UPDATE SKIP LOCKED;
+      IF NOT FOUND THEN
+        CONTINUE;
+      END IF;
       v_result := private.publish_post(v_id);
       IF v_result = 'live' THEN
         v_live := v_live + 1;
@@ -436,8 +451,15 @@ REVOKE ALL ON FUNCTION
   private.publish_due_posts()
 FROM PUBLIC, anon, authenticated, service_role;
 
--- Supabase Cron (AD-06), installed as Supabase's guide does. The job runs as the migration's owner.
+-- Supabase Cron (AD-06), installed as Supabase's guide does. The jobs run as the migration's owner.
+-- Supabase Cron never prunes its run log (about 1,440 rows a day from publish_due_posts), and an
+-- upgrade copies it, so runs older than 3 days are removed daily.
 CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog;
-SELECT cron.schedule('publish_due_posts', '* * * * *', 'SELECT private.publish_due_posts()');
+SELECT cron.schedule(
+  'publish_due_posts', '* * * * *', $cron$SET statement_timeout = '50s'; SELECT private.publish_due_posts()$cron$
+);
+SELECT cron.schedule(
+  'prune_cron_runs', '15 3 * * *', $cron$DELETE FROM cron.job_run_details WHERE end_time < now() - interval '3 days'$cron$
+);
 
 COMMIT;

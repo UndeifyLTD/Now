@@ -2,7 +2,7 @@
 -- and a random rank, the rating activated, inbox rows only for followers allowed to see the post,
 -- holds with their reason (RV3-17), each due post on its own, and "Post now" at once.
 BEGIN;
-SELECT plan(29);
+SELECT plan(33);
 
 UPDATE app.app_config SET value = 'false'::jsonb WHERE key = 'read_only';
 UPDATE app.rate_limits SET max_count = 1000 WHERE action = 'create_post';
@@ -134,6 +134,14 @@ SELECT pg_temp.post('6', 'list', p_list => '00000000-0000-4000-8000-0000000035d1
 DELETE FROM app.audience_lists WHERE id = '00000000-0000-4000-8000-0000000035d1';
 SELECT is(private.publish_post(pg_temp.p('6')), 'held', 'a post whose list was deleted during the wait is held');
 SELECT is((SELECT held_reason FROM app.posts WHERE id = pg_temp.p('6')), 'list_deleted', 'with the reason');
+-- A public post at a member's unchecked place reaches only followers who can see the place.
+INSERT INTO app.places (id, name, category_id, geom, source, status, added_by)
+VALUES ('00000000-0000-4000-8000-0000000035b2', 'Pending Spot', 'restaurant',
+        extensions.ST_SetSRID(extensions.ST_MakePoint(3.48, 6.44), 4326), 'member', 'pending', pg_temp.m(1));
+SELECT pg_temp.post('c');
+UPDATE app.posts SET place_id = '00000000-0000-4000-8000-0000000035b2' WHERE id = pg_temp.p('c');
+SELECT private.publish_post(pg_temp.p('c'));
+SELECT is(pg_temp.inbox('c'), ARRAY[pg_temp.m(2)], 'a public post at an unchecked place reaches the adder''s friends only');
 SELECT pg_temp.post('7', 'picked');
 INSERT INTO app.post_picks (post_id, member_id) VALUES (pg_temp.p('7'), pg_temp.m(3));
 SELECT is(private.publish_post(pg_temp.p('7')), 'held', 'a picked post with no friend left is held');
@@ -203,6 +211,19 @@ SELECT is(
 
 SELECT is(
   (SELECT schedule FROM cron.job WHERE jobname = 'publish_due_posts'), '* * * * *', 'the job runs every minute on Supabase Cron'
+);
+SELECT is(
+  (SELECT schedule FROM cron.job WHERE jobname = 'prune_cron_runs'), '15 3 * * *', 'and its run log is pruned daily'
+);
+
+-- Holding rules.
+SELECT throws_ok(
+  format('UPDATE app.posts SET status = %L, held_reason = NULL WHERE id = %L', 'held', pg_temp.p('a')),
+  '23514', NULL, 'a held post always has its reason'
+);
+SELECT throws_ok(
+  format('UPDATE app.posts SET status = %L, published_on = current_date, day_rank = 1 WHERE id = %L', 'hidden', pg_temp.p('a')),
+  '23514', NULL, 'a post never jumps from waiting to hidden'
 );
 
 SELECT * FROM finish();
