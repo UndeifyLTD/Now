@@ -37,8 +37,11 @@ REVOKE ALL ON TABLE app.photos FROM PUBLIC, anon, authenticated, service_role;
 -- 'photo_receipt_key:<YYYYMMDDHHMM>', 64 to 256 characters; other names and lengths are ignored.
 -- The newest ticket key signs tickets; any listed receipt key verifies receipts, so deleting a key
 -- retires it (RV3-15). Both are copied into the `img` function's Parameter Store entry (BE-20).
--- Rotate: add a new key, give it to the function, wait out the lifetime (10 minutes for tickets,
--- 1 hour for receipts), then delete the old one.
+-- Rotate in this order, because a new ticket key signs the moment it is in Vault, while a receipt
+-- key is only trusted here once it is in Vault:
+--   ticket key   give it to the function first, then add it to Vault; delete the old one 10 minutes later
+--   receipt key  add it to Vault first, then give it to the function; delete the old one 1 hour later
+-- Copy keys without echoing them (FND-11 runbook), never by pasting.
 CREATE FUNCTION private.photo_keys(p_family text)
 RETURNS TABLE (tag text, secret text)
 LANGUAGE sql
@@ -79,8 +82,9 @@ ON CONFLICT (action) DO NOTHING;
 -- Upload tickets for 1 to 5 photos (system architecture §4.5). Each ticket is valid for 10 minutes,
 -- for one photo, for this member, for at most 3 MB. Returns
 --   {"status": "created", "uploads": [{"photo_id": ..., "ticket": ...}, ...]}
--- or {"status": "read_only"} while the app is read-only, or {"status": "too_many_open"} when the
--- member already has 10 photos waiting for a post (they are cleaned up after 24 hours).
+-- or {"status": "read_only"} while the app is read-only, {"status": "posting_paused"} while a
+-- strike pauses the member's posting, or {"status": "too_many_open"} when the member already has
+-- 10 photos waiting for a post (they are cleaned up after 24 hours).
 CREATE FUNCTION api.request_photo_uploads(p_count integer)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -99,6 +103,14 @@ BEGIN
 
   IF (api.get_app_config() ->> 'read_only') IS DISTINCT FROM 'false' THEN
     RETURN pg_catalog.jsonb_build_object('status', 'read_only');
+  END IF;
+
+  -- A paused member can't post, so their uploads would only fill S3.
+  IF EXISTS (
+    SELECT 1 FROM app.member_private AS member
+    WHERE member.member_id = v_member AND member.posting_paused_until > pg_catalog.now()
+  ) THEN
+    RETURN pg_catalog.jsonb_build_object('status', 'posting_paused');
   END IF;
 
   IF p_count IS NULL OR p_count NOT BETWEEN 1 AND 5 THEN
@@ -198,6 +210,8 @@ BEGIN
       <> extensions.digest(private.sign_photo_token(v_payload, v_secret), 'sha256')
     OR v_fields[3]::uuid <> p_member
     OR v_fields[4]::bigint <= EXTRACT(epoch FROM pg_catalog.now())
+    -- Receipts last 1 hour; a later expiry means the signer is wrong (a minute's clock skew allowed).
+    OR v_fields[4]::bigint > EXTRACT(epoch FROM pg_catalog.now()) + 3660
   THEN
     PERFORM private.bad_request();
   END IF;

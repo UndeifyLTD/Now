@@ -23,6 +23,13 @@ export const guardrailsPolicy = {
       ],
       Resource: '*',
     },
+    // No long-lived credentials (FND-10, T-30): people sign in through Identity Center, GitHub through OIDC.
+    {
+      Sid: 'DenyLongLivedCredentials',
+      Effect: 'Deny',
+      Action: ['iam:CreateUser', 'iam:CreateAccessKey', 'iam:CreateLoginProfile'],
+      Resource: '*',
+    },
     // Also covers deleting the account's Block Public Access setting. Turn it on in each account before this applies.
     {
       Sid: 'KeepS3BlockPublicAccess',

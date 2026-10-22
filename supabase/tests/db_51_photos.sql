@@ -1,6 +1,6 @@
 -- DB-51 photo records, upload tickets and receipts.
 BEGIN;
-SELECT plan(39);
+SELECT plan(44);
 
 -- The table is closed to every API role.
 SELECT ok(
@@ -146,6 +146,13 @@ UPDATE app.app_config SET value = 'true'::jsonb WHERE key = 'read_only';
 SELECT is(api.request_photo_uploads(1) ->> 'status', 'read_only', 'no tickets while the app is read-only');
 UPDATE app.app_config SET value = 'false'::jsonb WHERE key = 'read_only';
 
+SELECT pg_temp.db51_as('5102');
+UPDATE app.member_private SET posting_paused_until = now() + interval '7 days'
+WHERE member_id = '00000000-0000-4000-8000-000000005102';
+SELECT is(api.request_photo_uploads(1) ->> 'status', 'posting_paused', 'no tickets while a strike pauses posting');
+UPDATE app.members SET status = 'banned' WHERE id = '00000000-0000-4000-8000-000000005102';
+SELECT throws_ok($$SELECT api.request_photo_uploads(1)$$, 'PT401', 'signed out', 'a banned member gets no tickets');
+
 SELECT set_config('request.jwt.claims', '{"role":"anon"}', true);
 SELECT throws_ok($$SELECT api.request_photo_uploads(1)$$, 'PT401', 'signed out', 'a guest gets no tickets');
 
@@ -225,6 +232,33 @@ SELECT throws_ok(
     '00000000-0000-4000-8000-000000005101'
   ),
   'PT400', 'bad request', 'a ticket is not a receipt'
+);
+SELECT throws_ok(
+  format(
+    'SELECT private.verify_receipt(%L, %L)',
+    (SELECT pg_temp.db51_receipt(photo_id::text, '00000000-0000-4000-8000-000000005101', extract(epoch FROM now())::bigint + 7200) FROM db51_second),
+    '00000000-0000-4000-8000-000000005101'
+  ),
+  'PT400', 'bad request', 'a receipt lasting longer than an hour is refused'
+);
+SELECT throws_ok(
+  format(
+    'SELECT private.verify_receipt(%L, %L)',
+    (SELECT private.sign_photo_token(concat_ws('|', 'r1', photo_id, '00000000-0000-4000-8000-000000005101', extract(epoch FROM now())::bigint + 3600, '199901010000'), repeat('k', 64))
+     FROM db51_second),
+    '00000000-0000-4000-8000-000000005101'
+  ),
+  'PT400', 'bad request', 'a receipt naming a key that doesn''t exist is refused'
+);
+-- A receipt signed with a key that was deleted (retired) after signing.
+SELECT vault.create_secret(repeat('d', 64), 'photo_receipt_key:209912312359', 'db51 test');
+CREATE TEMP TABLE db51_retired AS
+SELECT private.sign_photo_token(concat_ws('|', 'r1', photo_id, '00000000-0000-4000-8000-000000005101', extract(epoch FROM now())::bigint + 3600, '209912312359'), repeat('d', 64)) AS receipt
+FROM db51_second;
+DELETE FROM vault.secrets WHERE name = 'photo_receipt_key:209912312359';
+SELECT throws_ok(
+  format('SELECT private.verify_receipt(%L, %L)', (SELECT receipt FROM db51_retired), '00000000-0000-4000-8000-000000005101'),
+  'PT400', 'bad request', 'a receipt signed with a deleted key is refused'
 );
 CREATE FUNCTION pg_temp.db51_refused(p_receipt text)
 RETURNS boolean

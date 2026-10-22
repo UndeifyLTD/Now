@@ -101,8 +101,9 @@ export interface AlertsStackProps extends StackProps {
   alertEmails: string[];
 }
 
-// Every account, in both allowed regions: email both founders on any root activity, and (in
-// us-east-1, where IAM's events arrive) on any IAM change. Needs the organisation trail running.
+// Every account, in both allowed regions: email both founders on any root activity and any
+// Identity Center change, and (in us-east-1, where IAM's events arrive) on any IAM change. Needs
+// the organisation trail running.
 export class AlertsStack extends Stack {
   constructor(scope: Construct, id: string, props: AlertsStackProps) {
     super(scope, id, props);
@@ -130,24 +131,23 @@ export class AlertsStack extends Stack {
         eventPattern: {
           source: ['aws.iam'],
           detailType: ['AWS API Call via CloudTrail'],
-          detail: {
-            eventName: [
-              'Create',
-              'Delete',
-              'Put',
-              'Attach',
-              'Detach',
-              'Update',
-              'Add',
-              'Remove',
-              'Upload',
-              'Set',
-            ].map((prefix) => ({ prefix })),
-          },
+          // Every write, not a list of name prefixes, so DeactivateMFADevice and the like also email.
+          detail: { readOnly: [false] },
         },
         targets: [target],
       });
     }
+
+    // Identity Center is the founders' sign-in path; its events arrive in its home region, which
+    // is one of the two, so the rule sits in both.
+    new Rule(this, 'IdentityCenterChange', {
+      eventPattern: {
+        source: ['aws.sso', 'aws.sso-directory', 'aws.identitystore'],
+        detailType: ['AWS API Call via CloudTrail'],
+        detail: { readOnly: [false] },
+      },
+      targets: [target],
+    });
   }
 }
 

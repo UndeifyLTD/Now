@@ -14,6 +14,18 @@ void test('each SCP fits the 5,120-character limit', () => {
   }
 });
 
+void test('guardrails deny long-lived IAM credentials', () => {
+  assert.ok(
+    guardrailsPolicy.Statement.some(
+      (s) =>
+        s.Effect === 'Deny' &&
+        ['iam:CreateUser', 'iam:CreateAccessKey', 'iam:CreateLoginProfile'].every((a) =>
+          ([] as string[]).concat(s.Action).includes(a),
+        ),
+    ),
+  );
+});
+
 void test('org stack: three SCPs on the root, one free trail, budget alerts', () => {
   const t = Template.fromStack(
     new OrgStack(new App(), 'Org', {
@@ -69,10 +81,10 @@ void test('org stack: three SCPs on the root, one free trail, budget alerts', ()
   );
 });
 
-void test('alerts: root activity everywhere, IAM changes only in us-east-1', () => {
+void test('alerts: root and Identity Center everywhere, IAM changes only in us-east-1', () => {
   for (const [region, rules] of [
-    ['us-east-1', 2],
-    ['eu-west-2', 1],
+    ['us-east-1', 3],
+    ['eu-west-2', 2],
   ] as const) {
     const t = Template.fromStack(
       new AlertsStack(new App(), 'Alerts', { env: { account, region }, alertEmails }),
@@ -82,6 +94,16 @@ void test('alerts: root activity everywhere, IAM changes only in us-east-1', () 
     t.hasResourceProperties('AWS::Events::Rule', {
       EventPattern: { detail: { userIdentity: { type: ['Root'] } } },
     });
+    t.hasResourceProperties('AWS::Events::Rule', {
+      EventPattern: Match.objectLike({
+        source: ['aws.sso', 'aws.sso-directory', 'aws.identitystore'],
+        detail: { readOnly: [false] },
+      }),
+    });
+    if (region === 'us-east-1')
+      t.hasResourceProperties('AWS::Events::Rule', {
+        EventPattern: Match.objectLike({ source: ['aws.iam'], detail: { readOnly: [false] } }),
+      });
   }
 });
 
