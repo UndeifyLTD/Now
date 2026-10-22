@@ -60,6 +60,7 @@ export type Database = {
         Returns: Json;
       };
       get_app_config: { Args: never; Returns: Json };
+      request_photo_uploads: { Args: { p_count: number }; Returns: Json };
     };
     Enums: {
       [_ in never]: never;
@@ -121,6 +122,68 @@ export type Database = {
         };
         Relationships: [];
       };
+      audience_list_members: {
+        Row: {
+          created_at: string;
+          list_id: string;
+          member_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          list_id: string;
+          member_id: string;
+        };
+        Update: {
+          created_at?: string;
+          list_id?: string;
+          member_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'audience_list_members_list_id_fkey';
+            columns: ['list_id'];
+            isOneToOne: false;
+            referencedRelation: 'audience_lists';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'audience_list_members_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      audience_lists: {
+        Row: {
+          created_at: string;
+          id: string;
+          name: string;
+          owner_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          name: string;
+          owner_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          name?: string;
+          owner_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'audience_lists_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       beta_testers: {
         Row: {
           added_at: string;
@@ -135,6 +198,49 @@ export type Database = {
           phone_hmac?: string;
         };
         Relationships: [];
+      };
+      block_pairs: {
+        Row: {
+          a_id: string;
+          b_id: string;
+          blocker_id: string;
+          created_at: string;
+        };
+        Insert: {
+          a_id: string;
+          b_id: string;
+          blocker_id: string;
+          created_at?: string;
+        };
+        Update: {
+          a_id?: string;
+          b_id?: string;
+          blocker_id?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'block_pairs_a_id_fkey';
+            columns: ['a_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'block_pairs_b_id_fkey';
+            columns: ['b_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'block_pairs_mirror';
+            columns: ['b_id', 'a_id', 'blocker_id'];
+            isOneToOne: true;
+            referencedRelation: 'block_pairs';
+            referencedColumns: ['a_id', 'b_id', 'blocker_id'];
+          },
+        ];
       };
       categories: {
         Row: {
@@ -156,6 +262,72 @@ export type Database = {
           sort_order?: number;
         };
         Relationships: [];
+      };
+      follow_requests: {
+        Row: {
+          created_at: string;
+          requester_id: string;
+          target_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          requester_id: string;
+          target_id: string;
+        };
+        Update: {
+          created_at?: string;
+          requester_id?: string;
+          target_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'follow_requests_requester_id_fkey';
+            columns: ['requester_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'follow_requests_target_id_fkey';
+            columns: ['target_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      follows: {
+        Row: {
+          created_at: string;
+          followed_id: string;
+          follower_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          followed_id: string;
+          follower_id: string;
+        };
+        Update: {
+          created_at?: string;
+          followed_id?: string;
+          follower_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'follows_followed_id_fkey';
+            columns: ['followed_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'follows_follower_id_fkey';
+            columns: ['follower_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       invites: {
         Row: {
@@ -296,6 +468,68 @@ export type Database = {
           username_changed_at?: string | null;
         };
         Relationships: [];
+      };
+      mutes: {
+        Row: {
+          created_at: string;
+          member_id: string;
+          muted_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          member_id: string;
+          muted_id: string;
+        };
+        Update: {
+          created_at?: string;
+          member_id?: string;
+          muted_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'mutes_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'mutes_muted_id_fkey';
+            columns: ['muted_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      photos: {
+        Row: {
+          created_at: string;
+          id: string;
+          owner_id: string;
+          status: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          owner_id: string;
+          status?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          owner_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'photos_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       places: {
         Row: {
@@ -1633,6 +1867,7 @@ export type Database = {
         Args: { p_kind: string; p_position: Json };
         Returns: string;
       };
+      expire_unattached_photos: { Args: never; Returns: number };
       identity_hmac: { Args: { p_phone: string }; Returns: string };
       is_clean_text: {
         Args: { p_allow_newlines: boolean; p_text: string };
@@ -1655,6 +1890,13 @@ export type Database = {
       notify: {
         Args: { p_member: string; p_ref: string; p_type: string };
         Returns: undefined;
+      };
+      photo_keys: {
+        Args: { p_family: string };
+        Returns: {
+          secret: string;
+          tag: string;
+        }[];
       };
       profile_required: { Args: never; Returns: undefined };
       purge_rate_buckets: { Args: never; Returns: number };
@@ -1679,9 +1921,17 @@ export type Database = {
         Args: { p_author: string; p_follower: string };
         Returns: undefined;
       };
+      sign_photo_token: {
+        Args: { p_payload: string; p_secret: string };
+        Returns: string;
+      };
       signed_out: { Args: never; Returns: undefined };
       too_many: { Args: never; Returns: undefined };
       username_skeleton: { Args: { p_name: string }; Returns: string };
+      verify_receipt: {
+        Args: { p_member: string; p_receipt: string };
+        Returns: string;
+      };
     };
     Enums: {
       [_ in never]: never;

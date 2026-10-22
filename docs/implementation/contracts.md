@@ -25,7 +25,7 @@ These live in the `private` schema and are never exposed to the app.
 | `private.take_audience_snapshot(post)` | Isaac (DB-26) | Tolu's `private.publish_post` (DB-34) | `(post uuid) → void`; writes `post_audience` for lists and picks, trimmed to current friends, locking follow rows first | Yes (DB-18): does nothing, since Public, Friends and Only me need no snapshot |
 | `private.signal_weight(member, place)` | Isaac (DB-63) | Tolu's `refresh_place_stats` (DB-37) and rankings (DB-45) | `(member uuid, place uuid) → numeric` between 0 and 1: 0 for held signals, 0.5 for young accounts, 1 otherwise | Yes (DB-18): returns 1 |
 | `private.check_risky_text(text)` | Isaac (DB-62) | Tolu's post and comment triggers (DB-32, DB-35, DB-39) | `(text) → boolean`, true when the text must be held | Yes (DB-18): returns false |
-| `private.verify_receipt(receipt, member)` | Isaac (DB-51) | Tolu's `create_post` (DB-32) | `(receipt text, member uuid) → photo uuid or error`; a receipt is valid once, for its owner; the photo's location result (matches, far away or unknown) travels beside it | No, real at M1 |
+| `private.verify_receipt(receipt, member)` | Isaac (DB-51) | Tolu's `create_post` (DB-32) | `(p_receipt text, p_member uuid) → uuid`; claims the photo for the member, once, before the receipt expires, and only while the photo waits for a post; every failure is "bad request". The claim is part of the caller's transaction, so a failed `create_post` leaves the receipt usable. The photo's location result (matches, far away or unknown) travels beside it from the app. Token format in §6. **Built (DB-51).** | No, real at M1 |
 | `private.sign_photo_url(viewer, photo, size)` | Isaac (DB-50) | Tolu's place, post and feed reads | `(viewer uuid, photo uuid, 's' or 'l') → text or null`; null when the viewer may not see the post holding the photo | No, real at M1 |
 | `private.notify(member, type, ref)` | Tolu (DB-44) | Isaac's follow functions (DB-22), audience changes (DB-27), place decisions (DB-68) | `(member uuid, type text, ref uuid) → void`; respects switches and quiet hours; push text generic. **Never used for safety alerts.** | Yes (DB-17): does nothing |
 | `private.alert_founders(kind, ref)` | Tolu (DB-44) | Isaac's reports in safety categories (DB-60), stalled jobs | Pushes **and** emails both founders at once, ignoring quiet hours and switches | No |
@@ -49,7 +49,7 @@ Each table has one owner, who writes its migration and its rules. The other foun
 
 | Owner | Tables |
 |---|---|
-| Isaac | `follows`, `follow_requests`, `block_pairs`, `mutes`, `audience_lists`, `audience_list_members`, `post_audience`, `post_audience_pending`, `photos`, `upload_tickets`, `rate_buckets`, `revocation_log`, `staff`, `audit_log`, `reports`, `moderation_items`, `moderation_actions`, `legal_requests`, `abuse_signals` |
+| Isaac | `follows`, `follow_requests`, `block_pairs`, `mutes`, `audience_lists`, `audience_list_members`, `post_audience`, `post_audience_pending`, `photos` (`upload_tickets` dropped 2026-10-22: the `img` function can't write to the database, so a photo row's status carries the ticket's life), `rate_buckets`, `revocation_log`, `staff`, `audit_log`, `reports`, `moderation_items`, `moderation_actions`, `legal_requests`, `abuse_signals` |
 | Tolu | `members` (except `is_private`, which only Isaac's `set_private` writes), `member_private` (strikes, pauses and restrictions written only through `apply_sanction`), `invites`, `age_refusals`, `beta_testers`, `places`, `areas`, `place_names`, `search_terms`, `posts`, `post_photos`, `ratings`, `place_stats`, `likes`, `comments`, `saves`, `been_here`, `feed_items`, `ranking_comparisons`, `notifications`, `notification_prefs`, `push_tokens`, `app_config`, `ai_query_cache`, the `analytics` schema |
 
 ## 4. Functions the app and the web call
@@ -75,7 +75,7 @@ Each table has one owner, who writes its migration and its rules. The other foun
 | Map | `get_weekend_strip(lat, lng)` | Guest, member | → top places, public projection | Tolu (DB-45) | M2 |
 | Places | `get_place(public_id)`, `get_place_preview(place)`, `get_place_posts(place, order, cursor)` | Guest, member | → per-viewer content; signed photo links | Tolu (DB-38) | M1 |
 | Places | `add_place(name, category, lat, lng)`, `find_same_place(name, lat, lng)` | Member | → pending place; matches only from places the member may see | Tolu (DB-36) | M2 |
-| Photos | `request_photo_uploads(count)` | Member | → photo IDs and 10-minute tickets | Isaac (DB-51) | M1 |
+| Photos | `request_photo_uploads(p_count integer)` | Member | 1–5 → `{"status": "created", "uploads": [{"photo_id", "ticket"}]}` (each ticket 10 minutes, 3 MB), `{"status": "read_only"}` or `{"status": "too_many_open"}` (10 photos already waiting for a post); 20 tickets an hour per member. **Built (DB-51)** | Isaac (DB-51) | M1 |
 | Posts | `create_post(acting_member, place, photos[{receipt, location_result}], verdict, price, tags, text, audience, list, picks, timer, post_now, visited_month)` | Member | → post ID, status `scheduled` or `held` | Tolu (DB-32) | M1 |
 | Posts | `move_post(post, new_place)` (FR-POST-21, accepted by Isaac 2026-10-17) | Member (author) | → post at the new place; within 7 days | Tolu (DB-54) | M2 |
 | Posts | `get_post(id)`, `update_post(...)`, `delete_post(id)` | Member | → post; held edit keeps old text | Tolu (DB-35) | M2 |
@@ -118,7 +118,7 @@ Each table has one owner, who writes its migration and its rules. The other foun
 | `share-in` | Tolu (BE-10) | Member | `link → { cleaned_link, suggestions }`; TikTok oEmbed only |
 | `account` | Tolu (BE-06) | Member | Export once a day; new-device notices |
 | `jobs`, `health` | Tolu (BE-07), Isaac (BE-11) | Scheduler, uptime monitor | Secret header; `health` returns an error when anything has stalled |
-| `img` upload route | Isaac (BE-20) | The app's photo module | `PUT /u/{photo_id}` with ticket and SHA-256 → signed receipt |
+| `img` upload route | Isaac (BE-20) | The app's photo module | `PUT /u/{photo_id}` with ticket and SHA-256 → signed receipt. Tokens are `base64url(payload) '.' base64url(HMAC-SHA256(key, payload))`, no padding; ticket payload `t1\|photo_id\|owner_id\|expires (Unix seconds)\|max bytes\|key tag`, receipt payload `r1\|photo_id\|owner_id\|expires\|key tag` (receipts valid 1 hour). Separate Vault keys `photo_ticket_key:<YYYYMMDDHHMM>` and `photo_receipt_key:<YYYYMMDDHHMM>`, copied to the function's Parameter Store entry; test vectors in `supabase/tests/db_51_photos.sql` (DB-51) |
 | Photo export links and deletion | Isaac (BE-26) | `account` (BE-06), `jobs` (BE-07), erase helpers (DB-65) | Own-photo links valid 7 days under the export key; a delete call for photo files |
 | `backup-feed` | Isaac (BE-15) | The scheduled export Lambda only | Ed25519-signed requests; returns new `revocation_log` rows (kinds, IDs, times; no content) |
 | Photo links | Isaac (BE-21) | Every photo on screen | `https://img.<domain>/v1/{photo_id}/{s|l}?e=…&k=…&s=…`, valid 30–60 minutes |
