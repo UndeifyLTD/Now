@@ -2457,6 +2457,7 @@ export type Database = {
         Args: never;
         Returns: {
           author_id: string;
+          created_at: string;
           has_photo: boolean;
           place_id: string;
           post_id: string;
