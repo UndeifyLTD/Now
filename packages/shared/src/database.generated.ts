@@ -956,6 +956,36 @@ export type Database = {
           },
         ];
       };
+      post_picks: {
+        Row: {
+          member_id: string;
+          post_id: string;
+        };
+        Insert: {
+          member_id: string;
+          post_id: string;
+        };
+        Update: {
+          member_id?: string;
+          post_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'post_picks_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'post_picks_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'posts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       posts: {
         Row: {
           audience: string;
@@ -2375,6 +2405,10 @@ export type Database = {
       };
       expire_unattached_photos: { Args: never; Returns: number };
       followers_of: { Args: { p_author: string }; Returns: string[] };
+      friends_among: {
+        Args: { p_member: string; p_picks: string[] };
+        Returns: string[];
+      };
       identity_hmac: { Args: { p_phone: string }; Returns: string };
       is_blocked: { Args: { p_a: string; p_b: string }; Returns: boolean };
       is_clean_text: {
@@ -2460,6 +2494,10 @@ export type Database = {
       seed_inbox: {
         Args: { p_author: string; p_follower: string };
         Returns: undefined;
+      };
+      set_post_picks: {
+        Args: { p_picks: string[]; p_post: string };
+        Returns: number;
       };
       sign_photo_token: {
         Args: { p_payload: string; p_secret: string };
