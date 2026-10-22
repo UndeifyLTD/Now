@@ -9,7 +9,9 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      add_beta_testers: { Args: { p_phones: string[] }; Returns: number };
+      remove_beta_testers: { Args: { p_phones: string[] }; Returns: number };
+      sms_allowed: { Args: { p_phone: string }; Returns: boolean };
     };
     Enums: {
       [_ in never]: never;
@@ -44,6 +46,7 @@ export type Database = {
     };
     Functions: {
       accept_rules: { Args: { p_rules_version: number }; Returns: Json };
+      create_invite: { Args: never; Returns: Json };
       create_profile: {
         Args: {
           p_account_type: string;
@@ -1646,16 +1649,19 @@ export type Database = {
         Args: { p_through: unknown };
         Returns: undefined;
       };
+      new_invite_code: { Args: never; Returns: string };
       new_public_id: { Args: never; Returns: string };
       not_found: { Args: never; Returns: undefined };
       notify: {
         Args: { p_member: string; p_ref: string; p_type: string };
         Returns: undefined;
       };
+      profile_required: { Args: never; Returns: undefined };
       purge_rate_buckets: { Args: never; Returns: number };
       purge_revocation_log: { Args: never; Returns: number };
       require_edge: { Args: never; Returns: undefined };
       require_edge_or_member: { Args: never; Returns: string };
+      require_member: { Args: never; Returns: string };
       require_session: { Args: never; Returns: string };
       revocations_to_export: {
         Args: never;
@@ -1668,6 +1674,7 @@ export type Database = {
           xact: unknown;
         }[];
       };
+      rules_required: { Args: never; Returns: undefined };
       seed_inbox: {
         Args: { p_author: string; p_follower: string };
         Returns: undefined;

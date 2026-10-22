@@ -140,7 +140,7 @@ In plain words:
 | Schema | Holds | Reachable from the API? |
 |---|---|---|
 | `api` | The functions the app calls (section 4.3) | Yes |
-| `admin_api` | Staff functions: each requires a staff role, multi-factor sign-in (`aal2`) and a multi-factor check within 12 hours (read from the time of the TOTP step in the token's `amr` claim, not the token's issue time, which renews hourly), and writes the audit log | Yes, but only staff logins pass the checks |
+| `admin_api` | Staff functions: each requires a staff role, multi-factor sign-in (`aal2`) and a multi-factor check within 12 hours (read from the time of the TOTP step in the token's `amr` claim, not the token's issue time, which renews hourly), and writes the audit log. The one exception: three server-side functions the service key calls (`add_beta_testers`, `remove_beta_testers`, `sms_allowed`; DB-16), listed with reasons in the DB-03 test | Yes, but only staff logins pass the checks |
 | `app` | All tables | No |
 | `private` | Owner-mode helpers, triggers, jobs, signing | No |
 | `analytics` | Events and weekly aggregates | No |
@@ -361,7 +361,7 @@ Bulk operations (imports, restores) run in a **bulk mode** that per-row triggers
 
 ### 4.11 Admin console (C-11)
 - The app's admin screens built for the web, at `admin.<domain>`, behind Cloudflare Access (free up to 50 users). Kept in v5 as a free tool that hosts no member data (Isaac, 2026-10-15).
-- **Access hides the console; it does not guard the database.** The guard is in the database: every `admin_api` function requires a staff role, multi-factor sign-in (`aal2`) and a sign-in within 12 hours, and writes `audit_log` (NFR-SEC-07, NFR-SEC-09, NFR-SEC-17).
+- **Access hides the console; it does not guard the database.** The guard is in the database: every `admin_api` function requires a staff role, multi-factor sign-in (`aal2`) and a sign-in within 12 hours, and writes `audit_log` (NFR-SEC-07, NFR-SEC-09, NFR-SEC-17), apart from DB-16's three service-key functions, which no staff login can call.
 - **Separate staff logins** (founders decide, RV1-05): staff accounts that can't post or follow, so no phone carries staff power.
 - Strict content security policy; member text shown as plain text only (a script hidden in a post can't run in the console).
 - Moderators see only held or reported items. Looking up a member's phone number or recovery email is founders-only, logged with a reason (NFR-SEC-17).
