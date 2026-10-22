@@ -100,6 +100,23 @@ AS $function$
   );
 $function$;
 
+-- The source datasets whose licence the team has checked (data/NOTICE.md, NFR-LEG-01), in lower
+-- case. A place with any other source (OpenStreetMap's ODbL above all) is never imported. Checked
+-- for release 2026-09-23.1; the team adds a row only after checking a new source's licence.
+CREATE TABLE app.overture_licensed_sources (
+  source text PRIMARY KEY CHECK (source ~ '^[a-z0-9 ._-]{1,40}$'),
+  licence text NOT NULL CHECK (licence IN ('CDLA-Permissive-2.0', 'Apache-2.0'))
+);
+
+INSERT INTO app.overture_licensed_sources (source, licence) VALUES
+  ('overture', 'CDLA-Permissive-2.0'),
+  ('meta', 'CDLA-Permissive-2.0'),
+  ('microsoft', 'CDLA-Permissive-2.0'),
+  ('alltheplaces', 'CDLA-Permissive-2.0'),
+  ('dac', 'CDLA-Permissive-2.0'),
+  ('pinmeto', 'CDLA-Permissive-2.0'),
+  ('foursquare', 'Apache-2.0');
+
 -- One run's places, copied in by the script and emptied by the import. operating_status is
 -- Overture's (open, temporarily_closed, permanently_closed, or empty). sources are Overture's
 -- source datasets (meta, Foursquare...), kept for attribution and the licence check.
@@ -169,8 +186,9 @@ CREATE UNIQUE INDEX place_import_reviews_one_open_idx
 
 -- Applies the staged places (§4.14 step 3). Places are taken highest confidence first, so a
 -- duplicate inside one release matches the place its better copy just made. For each place:
--- 1. Out of scope (below p_min_confidence, a category NOW doesn't show, a name that fails the
---    clean-text check): skipped.
+-- 1. Out of scope (below p_min_confidence, outside the Lagos State box, a source whose licence
+--    the team hasn't checked, a category NOW doesn't show, a name that fails the clean-text
+--    check): skipped. The box and licence checks don't trust the script's extract.
 -- 2. A known Overture ID: only a live place changes, so a closed, rejected or merged place is
 --    never reopened. A place NOW made from Overture takes the new name, category and pin, except
 --    the fields the team corrected. A place matched to a member's or the team's place keeps its
@@ -215,7 +233,8 @@ BEGIN
 
   FOREACH v_key IN ARRAY ARRAY[
     'added', 'updated', 'unchanged', 'auto_matched', 'sent_to_review', 'waiting_for_review',
-    'skipped_low_confidence', 'skipped_out_of_scope', 'skipped_bad_name', 'skipped_closed'
+    'skipped_low_confidence', 'skipped_out_of_area', 'skipped_licence', 'skipped_out_of_scope', 'skipped_bad_name',
+    'skipped_closed'
   ] LOOP
     v_counts := v_counts || pg_catalog.jsonb_build_object(v_key, 0);
   END LOOP;
@@ -226,6 +245,17 @@ BEGIN
     -- 1. In scope?
     IF v_row.confidence < p_min_confidence THEN
       v_key := 'skipped_low_confidence';
+    ELSIF v_row.lon NOT BETWEEN 2.70 AND 4.35 OR v_row.lat NOT BETWEEN 6.36 AND 6.70 THEN
+      -- The Lagos State box, as in the script.
+      v_key := 'skipped_out_of_area';
+    ELSIF pg_catalog.cardinality(v_row.sources) = 0 OR EXISTS (
+      SELECT 1 FROM unnest(v_row.sources) AS staged(source)
+      WHERE NOT EXISTS (
+        SELECT 1 FROM app.overture_licensed_sources AS licensed
+        WHERE licensed.source = pg_catalog.lower(staged.source)
+      )
+    ) THEN
+      v_key := 'skipped_licence';
     ELSE
       v_category := private.overture_category(v_row.overture_category);
       IF v_category IS NULL THEN
@@ -244,14 +274,16 @@ BEGIN
     v_geom := extensions.ST_SetSRID(extensions.ST_MakePoint(v_row.lon, v_row.lat), 4326);
 
     -- 2. An Overture ID NOW has seen before.
-    SELECT * INTO v_link FROM app.overture_links WHERE overture_id = v_row.overture_id FOR UPDATE;
+    -- NO KEY UPDATE, so members' posts, saves and ratings that point at these places (foreign
+    -- keys take KEY SHARE) don't wait for the import to end.
+    SELECT * INTO v_link FROM app.overture_links WHERE overture_id = v_row.overture_id FOR NO KEY UPDATE;
     IF FOUND THEN
       UPDATE app.overture_links
       SET sources = v_row.sources, release = p_release, updated_at = pg_catalog.now()
       WHERE overture_id = v_row.overture_id;
 
       v_key := 'unchanged';
-      SELECT * INTO v_place FROM app.places WHERE id = v_link.place_id FOR UPDATE;
+      SELECT * INTO v_place FROM app.places WHERE id = v_link.place_id FOR NO KEY UPDATE;
       IF v_link.place_id IS NOT NULL AND v_place.status = 'live' THEN
         IF v_row.operating_status = 'permanently_closed' THEN
           -- Asked once: an open review, or the team's earlier "keep open", stands.
@@ -405,10 +437,13 @@ BEGIN
   IF p_resolution = 'same_place' THEN
     -- One of the review's candidates, live or closed. A member's pending place is approved (or
     -- rejected) first, so a link never points at a place that may yet be rejected.
+    -- FOR SHARE: a merge or rejection running at the same time waits, so the link never points
+    -- at a place that just stopped being live or closed.
     SELECT place.id INTO v_place FROM app.places AS place
     WHERE place.id = p_place
       AND place.id = ANY (v_review.candidate_place_ids)
-      AND place.status IN ('live', 'closed');
+      AND place.status IN ('live', 'closed')
+    FOR SHARE;
     IF NOT FOUND THEN
       PERFORM private.not_found();
     END IF;
@@ -432,7 +467,7 @@ BEGIN
     FROM app.overture_links AS link
     JOIN app.places AS place ON place.id = link.place_id
     WHERE link.overture_id = v_review.overture_id AND place.status = 'live'
-    FOR UPDATE OF place;
+    FOR NO KEY UPDATE OF place;
     IF NOT FOUND THEN
       PERFORM private.not_found();
     END IF;
@@ -452,7 +487,9 @@ DO $do$
 DECLARE
   v_table text;
 BEGIN
-  FOREACH v_table IN ARRAY ARRAY['overture_category_map', 'overture_staging', 'overture_links', 'place_import_reviews'] LOOP
+  FOREACH v_table IN ARRAY ARRAY[
+    'overture_category_map', 'overture_licensed_sources', 'overture_staging', 'overture_links', 'place_import_reviews'
+  ] LOOP
     EXECUTE pg_catalog.format('ALTER TABLE app.%I ENABLE ROW LEVEL SECURITY', v_table);
     EXECUTE pg_catalog.format(
       'CREATE POLICY %I ON app.%I FOR ALL TO anon, authenticated, service_role USING (false) WITH CHECK (false)',

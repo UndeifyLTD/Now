@@ -19,8 +19,12 @@ all of Lagos and loads the result into the database (system architecture §4.14,
     python scripts/overture_places.py import lagos.csv --release 2026-09-23.1 --dry-run
     python scripts/overture_places.py import lagos.csv --release 2026-09-23.1
 
-Before importing a new release, check its licence (data/NOTICE.md, NFR-LEG-01). For a large
-run on a live database, dry run or not, turn the app's read-only switch on first (§4.8).
+Before importing a new release, check its licence (data/NOTICE.md, NFR-LEG-01). The database
+imports only places whose sources are in app.overture_licensed_sources, and only inside the
+Lagos State box, whatever the CSV says. For a large run on a live database, dry run or not, turn
+the app's read-only switch on first (§4.8). Run one import at a time, and not while the team is
+answering import reviews: a clash rolls the run back. `extract` downloads DuckDB's signed httpfs
+extension the first time it runs.
 
 Latest releases: https://docs.overturemaps.org/release/latest/
 """
@@ -34,6 +38,8 @@ import unicodedata
 
 LAGOS_STATE = [2.70, 6.36, 4.35, 6.70]  # lon/lat box around Lagos State
 
+# Overture dataset names, as app.overture_staging accepts them.
+SOURCE = re.compile(r"[A-Za-z0-9 ._-]{1,40}")
 # Characters private.is_clean_text refuses in a name: control, zero-width and direction marks.
 UNCLEAN = re.compile(r"[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]")
 COLUMNS = ["overture_id", "name", "overture_category", "confidence", "operating_status", "sources", "lon", "lat"]
@@ -75,7 +81,10 @@ def extract(a):
             name = clean_name(name)
             if not name:
                 continue
-            w.writerow([oid, name, category, confidence, status or "", "{" + ",".join(sources or []) + "}", lon, lat])
+            # Only well-formed dataset names; anything else is left out, so the database's licence
+            # check sees the record as having an unchecked or no source and skips it.
+            sources = [s for s in (sources or []) if s and SOURCE.fullmatch(s)]
+            w.writerow([oid, name, category, confidence, status or "", "{" + ",".join(sources) + "}", lon, lat])
             kept += 1
     print(f"{kept} places from release {a.release} written to {a.out} ({len(rows) - kept} without a usable name).")
     print("Check the licence for this release before importing (data/NOTICE.md).")
@@ -87,8 +96,18 @@ def import_(a):
     url = os.environ.get("NOW_DATABASE_URL")
     if not url:
         sys.exit("Set NOW_DATABASE_URL to the database's connection string (never pass it as an argument).")
-    info = psycopg.conninfo.conninfo_to_dict(url)
-    local = info.get("host", "localhost") in ("localhost", "127.0.0.1", "::1")
+    try:
+        info = psycopg.conninfo.conninfo_to_dict(url)
+    except Exception:
+        sys.exit("NOW_DATABASE_URL is not a valid connection string.")  # never echo any of it
+    # Local only when the string itself names this machine and nothing else; PGHOST, PGHOSTADDR
+    # and PGSSLMODE from the environment are not trusted to make a connection local or safe.
+    hosts = [h for h in (info.get("host") or "").split(",") if h]
+    local = (
+        bool(hosts)
+        and all(h in ("localhost", "127.0.0.1", "::1") for h in hosts)
+        and info.get("hostaddr") in (None, "127.0.0.1", "::1")
+    )
     if not local and info.get("sslmode") not in ("require", "verify-ca", "verify-full"):
         sys.exit("A remote database needs sslmode=require (or verify-full) in NOW_DATABASE_URL.")
 
@@ -99,6 +118,9 @@ def import_(a):
 
     with psycopg.connect(url) as con:
         with con.cursor() as cur:
+            # Give up rather than hold up members: wait at most 5 s for a lock, 10 min in all.
+            cur.execute("SET LOCAL lock_timeout = '5s'")
+            cur.execute("SET LOCAL statement_timeout = '10min'")
             cur.execute("TRUNCATE app.overture_staging")
             with cur.copy(f"COPY app.overture_staging ({', '.join(COLUMNS)}) FROM STDIN") as copy:
                 for r in rows:

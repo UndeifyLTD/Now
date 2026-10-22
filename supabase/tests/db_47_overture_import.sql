@@ -1,7 +1,7 @@
 -- DB-47 Overture import: scope, matching, re-runs that respect the team's work (FR-PLC-18), the
 -- team's answers to reviews, and no way in for the API roles.
 BEGIN;
-SELECT plan(51);
+SELECT plan(55);
 
 -- A staged Overture place at a point offset from Lekki (3.47, 6.44): 0.0001 degrees is about 11 m.
 CREATE FUNCTION pg_temp.stage(
@@ -56,7 +56,7 @@ CREATE TEMP TABLE db47_run1 AS SELECT private.apply_overture_import('2026-09-23.
 SELECT is(
   (SELECT counts FROM db47_run1),
   '{"added": 3, "updated": 0, "unchanged": 0, "auto_matched": 2, "sent_to_review": 4, "waiting_for_review": 0,
-    "skipped_low_confidence": 1, "skipped_out_of_scope": 1, "skipped_bad_name": 1, "skipped_closed": 1}'::jsonb,
+    "skipped_low_confidence": 1, "skipped_out_of_area": 0, "skipped_licence": 0, "skipped_out_of_scope": 1, "skipped_bad_name": 1, "skipped_closed": 1}'::jsonb,
   'the first run reports what it did with each place'
 );
 SELECT is((SELECT count(*) FROM app.overture_staging), 0::bigint, 'the staging table is emptied');
@@ -142,7 +142,7 @@ CREATE TEMP TABLE db47_run2 AS SELECT private.apply_overture_import('2026-10-22.
 SELECT is(
   (SELECT counts FROM db47_run2),
   '{"added": 0, "updated": 1, "unchanged": 3, "auto_matched": 0, "sent_to_review": 1, "waiting_for_review": 4,
-    "skipped_low_confidence": 0, "skipped_out_of_scope": 0, "skipped_bad_name": 0, "skipped_closed": 0}'::jsonb,
+    "skipped_low_confidence": 0, "skipped_out_of_area": 0, "skipped_licence": 0, "skipped_out_of_scope": 0, "skipped_bad_name": 0, "skipped_closed": 0}'::jsonb,
   'the second run adds nothing new and leaves reviews waiting'
 );
 SELECT is(
@@ -280,6 +280,29 @@ SELECT is(
   'an imported record linked to another place never overwrites it'
 );
 
+-- Run 4: a place outside Lagos, or from a source whose licence the team hasn't checked, is never
+-- imported, whatever the extract says (NFR-LEG-01).
+SELECT pg_temp.stage('ovt-db47-far', 'Abuja Grill', 'restaurant', 0.9, 4.0, 2.6);
+INSERT INTO app.overture_staging (overture_id, name, overture_category, confidence, sources, lon, lat) VALUES
+  ('ovt-db47-osm', 'Mapped Elsewhere Cafe', 'cafe', 0.9, ARRAY['meta', 'OpenStreetMap'], 3.57, 6.44),
+  ('ovt-db47-nos', 'No Source Cafe', 'cafe', 0.9, '{}', 3.58, 6.44),
+  ('ovt-db47-fsq', 'Foursquare Cafe', 'cafe', 0.9, ARRAY['Foursquare', 'Overture'], 3.59, 6.44);
+CREATE TEMP TABLE db47_run4 AS SELECT private.apply_overture_import('2027-02-11.0') AS counts;
+SELECT is(
+  (SELECT (counts ->> 'skipped_out_of_area')::integer FROM db47_run4), 1, 'a place outside the Lagos State box is skipped'
+);
+SELECT is(
+  (SELECT (counts ->> 'skipped_licence')::integer FROM db47_run4), 2,
+  'a place with an unchecked source (OpenStreetMap) or no source is skipped'
+);
+SELECT ok(
+  NOT EXISTS (SELECT 1 FROM app.overture_links WHERE overture_id IN ('ovt-db47-far', 'ovt-db47-osm', 'ovt-db47-nos')),
+  'so none of them is imported'
+);
+SELECT is(
+  (SELECT how FROM app.overture_links WHERE overture_id = 'ovt-db47-fsq'), 'imported', 'checked sources match in any case'
+);
+
 -- Checks on input and access.
 SELECT throws_ok(
   $$INSERT INTO app.overture_staging (overture_id, name, overture_category, confidence, operating_status, lon, lat)
@@ -294,7 +317,10 @@ SELECT throws_ok(
 SELECT ok(
   NOT EXISTS (
     SELECT 1
-    FROM unnest(ARRAY['app.overture_category_map', 'app.overture_staging', 'app.overture_links', 'app.place_import_reviews']) AS t(name)
+    FROM unnest(ARRAY[
+      'app.overture_category_map', 'app.overture_licensed_sources', 'app.overture_staging', 'app.overture_links',
+      'app.place_import_reviews'
+    ]) AS t(name)
     CROSS JOIN unnest(ARRAY['anon', 'authenticated', 'service_role']) AS r(role_name)
     WHERE has_table_privilege(r.role_name, t.name, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
   ),
