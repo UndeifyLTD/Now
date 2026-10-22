@@ -274,6 +274,93 @@ export type Database = {
         };
         Relationships: [];
       };
+      comments: {
+        Row: {
+          author_id: string;
+          created_at: string;
+          deleted_on: string | null;
+          id: string;
+          pending_text: string | null;
+          post_id: string;
+          status: string;
+          text: string;
+        };
+        Insert: {
+          author_id: string;
+          created_at?: string;
+          deleted_on?: string | null;
+          id?: string;
+          pending_text?: string | null;
+          post_id: string;
+          status?: string;
+          text: string;
+        };
+        Update: {
+          author_id?: string;
+          created_at?: string;
+          deleted_on?: string | null;
+          id?: string;
+          pending_text?: string | null;
+          post_id?: string;
+          status?: string;
+          text?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'comments_author_id_fkey';
+            columns: ['author_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'comments_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'posts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      feed_items: {
+        Row: {
+          author_id: string;
+          day_rank: number;
+          member_id: string;
+          post_id: string;
+          published_on: string;
+        };
+        Insert: {
+          author_id: string;
+          day_rank: number;
+          member_id: string;
+          post_id: string;
+          published_on: string;
+        };
+        Update: {
+          author_id?: string;
+          day_rank?: number;
+          member_id?: string;
+          post_id?: string;
+          published_on?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'feed_items_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'feed_items_post_id_author_id_published_on_day_rank_fkey';
+            columns: ['post_id', 'author_id', 'published_on', 'day_rank'];
+            isOneToOne: false;
+            referencedRelation: 'posts';
+            referencedColumns: ['id', 'author_id', 'published_on', 'day_rank'];
+          },
+        ];
+      };
       follow_requests: {
         Row: {
           created_at: string;
@@ -384,6 +471,36 @@ export type Database = {
             columns: ['used_by'];
             isOneToOne: true;
             referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      likes: {
+        Row: {
+          member_id: string;
+          post_id: string;
+        };
+        Insert: {
+          member_id: string;
+          post_id: string;
+        };
+        Update: {
+          member_id?: string;
+          post_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'likes_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'likes_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'posts';
             referencedColumns: ['id'];
           },
         ];
@@ -778,6 +895,140 @@ export type Database = {
           {
             foreignKeyName: 'places_merged_into_fkey';
             columns: ['merged_into'];
+            isOneToOne: false;
+            referencedRelation: 'places';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      post_photos: {
+        Row: {
+          location_result: string;
+          photo_id: string;
+          position: number;
+          post_id: string;
+        };
+        Insert: {
+          location_result: string;
+          photo_id: string;
+          position: number;
+          post_id: string;
+        };
+        Update: {
+          location_result?: string;
+          photo_id?: string;
+          position?: number;
+          post_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'post_photos_photo_id_fkey';
+            columns: ['photo_id'];
+            isOneToOne: true;
+            referencedRelation: 'photos';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'post_photos_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'posts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      posts: {
+        Row: {
+          audience: string;
+          author_id: string;
+          client_id: string;
+          comments_off: boolean;
+          created_at: string;
+          day_rank: number | null;
+          deleted_on: string | null;
+          id: string;
+          list_id: string | null;
+          pending_at: string | null;
+          pending_audience: string | null;
+          pending_list_id: string | null;
+          pending_text: string | null;
+          place_id: string;
+          publish_at: string;
+          published_on: string | null;
+          status: string;
+          tags: string[];
+          text: string | null;
+          visited_month: string | null;
+        };
+        Insert: {
+          audience: string;
+          author_id: string;
+          client_id: string;
+          comments_off?: boolean;
+          created_at?: string;
+          day_rank?: number | null;
+          deleted_on?: string | null;
+          id?: string;
+          list_id?: string | null;
+          pending_at?: string | null;
+          pending_audience?: string | null;
+          pending_list_id?: string | null;
+          pending_text?: string | null;
+          place_id: string;
+          publish_at: string;
+          published_on?: string | null;
+          status?: string;
+          tags?: string[];
+          text?: string | null;
+          visited_month?: string | null;
+        };
+        Update: {
+          audience?: string;
+          author_id?: string;
+          client_id?: string;
+          comments_off?: boolean;
+          created_at?: string;
+          day_rank?: number | null;
+          deleted_on?: string | null;
+          id?: string;
+          list_id?: string | null;
+          pending_at?: string | null;
+          pending_audience?: string | null;
+          pending_list_id?: string | null;
+          pending_text?: string | null;
+          place_id?: string;
+          publish_at?: string;
+          published_on?: string | null;
+          status?: string;
+          tags?: string[];
+          text?: string | null;
+          visited_month?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'posts_author_id_fkey';
+            columns: ['author_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'posts_list_id_fkey';
+            columns: ['list_id'];
+            isOneToOne: false;
+            referencedRelation: 'audience_lists';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'posts_pending_list_id_fkey';
+            columns: ['pending_list_id'];
+            isOneToOne: false;
+            referencedRelation: 'audience_lists';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'posts_place_id_fkey';
+            columns: ['place_id'];
             isOneToOne: false;
             referencedRelation: 'places';
             referencedColumns: ['id'];
