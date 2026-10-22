@@ -69,6 +69,45 @@ export function createMemberFactory({ admin, apiUrl, anonKey, createClient }) {
   };
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+// A signed-in member with a profile (app.members and member_private on the current community
+// rules), as create_profile leaves them, for tests against the real tables. The rows are written
+// directly, so no sign-up limits apply. dispose removes the member's posts and profile first,
+// because a login with a profile can't be deleted (DB-10) and posts don't cascade (DB-31).
+export function createProfileMemberFactory({ createMember, runQuery }) {
+  return async () => {
+    const login = await createMember();
+    if (!UUID.test(login.id)) throw new TypeError(`Unexpected member ID: ${login.id}`);
+    const username = `db02_${login.id.replaceAll('-', '').slice(0, 12)}`;
+    try {
+      runQuery(`INSERT INTO app.members (id, username) VALUES ('${login.id}', '${username}')`);
+      runQuery(
+        `INSERT INTO app.member_private (member_id, is_18_plus, rules_version) ` +
+          `SELECT '${login.id}', true, (config.value #>> '{}')::integer ` +
+          `FROM app.app_config AS config WHERE config.key = 'rules_version'`,
+      );
+    } catch (error) {
+      try {
+        runQuery(`DELETE FROM app.members WHERE id = '${login.id}'`);
+      } finally {
+        await login.dispose();
+      }
+      throw error;
+    }
+
+    return {
+      ...login,
+      username,
+      dispose: async () => {
+        runQuery(`DELETE FROM app.posts WHERE author_id = '${login.id}'`);
+        runQuery(`DELETE FROM app.members WHERE id = '${login.id}'`);
+        await login.dispose();
+      },
+    };
+  };
+}
+
 export function createDatabaseRowFactory({ schema, table, runQuery }) {
   const qualifiedTable = `${quoteIdentifier(schema)}.${quoteIdentifier(table)}`;
 
@@ -99,6 +138,7 @@ export function createDatabaseRowFactory({ schema, table, runQuery }) {
 export function createDomainFactories({ createMember, runQuery, schema = 'app', tables = {} }) {
   return {
     member: createMember,
+    profileMember: createProfileMemberFactory({ createMember, runQuery }),
     follow: createDatabaseRowFactory({ schema, table: tables.follow ?? 'follows', runQuery }),
     place: createDatabaseRowFactory({ schema, table: tables.place ?? 'places', runQuery }),
     post: createDatabaseRowFactory({ schema, table: tables.post ?? 'posts', runQuery }),

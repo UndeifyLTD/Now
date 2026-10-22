@@ -23,10 +23,9 @@ const supabasePrefix = supabaseCommand === process.execPath ? [windowsCliScript]
 const runId = randomUUID().replaceAll('-', '');
 const identityFunction = `db02_test_identity_${runId}`;
 const writeProbeFunction = `db02_test_write_${runId}`;
+// The write probe's own scratch table; follows, places and posts use the real tables.
 const fixtureTables = {
-  follow: `db02_test_follow_${runId}`,
-  place: `db02_test_place_${runId}`,
-  post: `db02_test_post_${runId}`,
+  writeProbe: `db02_test_write_${runId}`,
 };
 const createdFixtureTables = new Set();
 
@@ -37,6 +36,8 @@ let admin;
 let guest;
 let member;
 let factories;
+const profileMembers = [];
+const createdPlaces = [];
 let identityProbeCreated = false;
 let writeProbeCreated = false;
 
@@ -117,7 +118,7 @@ function createWriteProbe() {
     SECURITY DEFINER
     SET search_path = ''
     AS $function$
-      INSERT INTO private.${fixtureTables.place} (id, payload)
+      INSERT INTO private.${fixtureTables.writeProbe} (id, payload)
       VALUES (extensions.gen_random_uuid(), '{"probe":"tx"}'::jsonb)
     $function$;
   `);
@@ -127,7 +128,7 @@ function createWriteProbe() {
 
 function countWriteProbeRows() {
   return Number(
-    runQuery(`SELECT count(*)::int AS n FROM private.${fixtureTables.place} WHERE payload ->> 'probe' = 'tx'`)[0].n,
+    runQuery(`SELECT count(*)::int AS n FROM private.${fixtureTables.writeProbe} WHERE payload ->> 'probe' = 'tx'`)[0].n,
   );
 }
 
@@ -149,8 +150,6 @@ before(async () => {
   factories = createDomainFactories({
     createMember: createMemberFactory({ admin, apiUrl, anonKey, createClient }),
     runQuery,
-    schema: 'private',
-    tables: fixtureTables,
   });
   member = await factories.member();
 });
@@ -158,6 +157,21 @@ before(async () => {
 after(async () => {
   if (!apiUrl) return;
   const failures = [];
+  // Profiles (and their posts) before the places those posts point at.
+  for (const profileMember of profileMembers) {
+    try {
+      await profileMember.dispose();
+    } catch (error) {
+      failures.push(error);
+    }
+  }
+  for (const placeId of createdPlaces) {
+    try {
+      runQuery(`DELETE FROM app.places WHERE id = '${placeId}'`);
+    } catch (error) {
+      failures.push(error);
+    }
+  }
   if (member) {
     try {
       await member.dispose();
@@ -215,16 +229,35 @@ test('the service key reaches its named admin_api functions and nothing in api',
   assert.notEqual(refused.error, null);
 });
 
-test('follow, place and post fixture factories seed isolated database rows', async () => {
-  const fixtures = [
-    ['follow', { id: randomUUID(), payload: { follower_id: member.id, followee_id: randomUUID() } }],
-    ['place', { id: randomUUID(), payload: { name: 'DB-02 fixture place' } }],
-    ['post', { id: randomUUID(), payload: { author_id: member.id, text: 'DB-02 fixture post' } }],
-  ];
+test('member, follow, place and post factories seed rows in the real tables', async () => {
+  const author = await factories.profileMember();
+  profileMembers.push(author);
+  const follower = await factories.profileMember();
+  profileMembers.push(follower);
 
-  for (const [kind, values] of fixtures) {
-    const inserted = await factories[kind](values);
-    assert.deepEqual(inserted, values);
-  }
+  const follow = await factories.follow({ follower_id: follower.id, followed_id: author.id });
+  assert.equal(follow.follower_id, follower.id);
+  assert.equal(follow.followed_id, author.id);
+
+  const place = await factories.place({
+    name: 'DB-02 fixture place',
+    category_id: 'restaurant',
+    geom: 'SRID=4326;POINT(3.47 6.44)',
+    source: 'team',
+    status: 'live',
+  });
+  createdPlaces.push(place.id);
+  assert.equal(place.name, 'DB-02 fixture place');
+
+  const post = await factories.post({
+    client_id: randomUUID(),
+    author_id: author.id,
+    place_id: place.id,
+    audience: 'public',
+    publish_at: new Date().toISOString(),
+  });
+  assert.equal(post.author_id, author.id);
+  assert.equal(post.status, 'scheduled');
+  assert.equal(post.published_on, null, 'no date before the first publish');
 });
 });
