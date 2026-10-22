@@ -7,7 +7,7 @@ A contract is the fixed shape of something one founder builds and the other uses
 ## 1. Rules
 1. **The provider owns the contract** and builds it; the user builds against it and never reaches past it (no reading the other's tables directly).
 2. **Signatures here are the target,** written in plain terms. The exact SQL types are set in the provider's first migration and copied back here.
-3. **Stubs first.** Where one founder's M1 code calls the other's helper, the provider ships a stub with the final signature first (DB-17, DB-18), and replaces it later without changing the signature.
+3. **Stubs first.** Where one founder's M1 code calls the other's helper, the provider ships a stub with the final signature first (DB-17, DB-18), and replaces it later without changing the signature. A stub fixes everything a caller can depend on: parameter names, volatility, strictness and security mode, not only the types. It is tagged with a comment starting "contract stub:", and its contract test must pass unchanged when the real function replaces it (DB-18). No tagged stub may remain at the pre-beta sign-off (SEC-33).
 4. **Every member-facing function** checks the session, the member's status and the community rules; answers "not found" for anything a block, an inactive member or a missing row hides; returns dates, never times; uses encrypted cursors; caps pages at 100 rows (system architecture §4.3).
 5. **Changes:** a change to a signature or a behaviour another task relies on needs both founders' approval in the pull request. A breaking change gets a new name (`get_place_v2`), and the old one stays until no supported app version uses it.
 6. **Freeze per milestone** (CON-02): from the start of each milestone, its contracts change only to fix a bug.
