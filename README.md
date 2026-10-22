@@ -27,7 +27,7 @@ NOW is a social map of places, starting in Lagos. People post about places they'
 17. `docs/decisions/0014-base-map-from-openfreemap.md`: base map tiles from OpenFreeMap through our own style file; Protomaps on AWS as the measured fallback. Proposed by Isaac on 2026-10-22; waiting for Tolu.
 18. `docs/research/2026-10-13-concept-research.md`: the full background check.
 19. `docs/research/2026-10-13-tolu-brief-review.md`: Junior's review of Tolu's brief (filed in `docs/research/external/`); its "Kona" screenshots are Corner's.
-19. `docs/validation/test-plan.md`: the WhatsApp concierge test, superseded by the beta. History only.
+20. `docs/validation/test-plan.md`: the WhatsApp concierge test, superseded by the beta. History only.
 
 ## Code
 The monorepo layout is in system architecture §12; each folder's README names the task that fills it. Built on 2026-10-16 (FND-06); only placeholders so far.
