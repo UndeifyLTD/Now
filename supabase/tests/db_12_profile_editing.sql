@@ -59,7 +59,8 @@ SELECT is(
   jsonb_build_object(
     'username', 'db12_member', 'display_name', NULL, 'bio', NULL, 'home_city', NULL, 'account_type', 'public',
     'time_zone', 'Africa/Lagos', 'username_next_change_on', NULL, 'strikes', 0,
-    'posting_paused_until', NULL, 'rating_restricted_until', NULL
+    'posting_paused_until', NULL, 'rating_restricted_until', NULL,
+    'notifications_off', '[]'::jsonb
   ),
   'get_settings returns the member''s own profile and settings'
 );

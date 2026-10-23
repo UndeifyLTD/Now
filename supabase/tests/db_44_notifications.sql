@@ -281,7 +281,8 @@ SELECT ok(
     AND EXISTS (SELECT 1 FROM app.push_tokens WHERE token = pg_temp.tok('bbbbbbbbbbbbbbb011')),
   'the phone seen longest ago goes first'
 );
-UPDATE app.rate_limits SET max_count = 0 WHERE action = 'notification_settings';
+-- Member 2 has made a dozen changes this hour; a limit of 1 is long used up.
+UPDATE app.rate_limits SET max_count = 1 WHERE action = 'notification_settings';
 SELECT api.remove_push_token(pg_temp.tok('bbbbbbbbbbbbbbb011'));
 UPDATE app.rate_limits SET max_count = 1000 WHERE action = 'notification_settings';
 SELECT is((SELECT count(*) FROM app.push_tokens WHERE member_id = pg_temp.m(2)), 9::bigint, 'signing out removes this phone, even past the rate limit');
@@ -314,7 +315,7 @@ SELECT is(pg_temp.queued(), 0::bigint, 'and leaves the queue');
 SELECT throws_ok($$SELECT admin_api.claim_pushes(0)$$, 'PT400', NULL, 'a claim needs a size');
 SELECT is(admin_api.remove_push_tokens(ARRAY[pg_temp.tok('cccccccccccccccc01')]), 1, 'a dead token is removed');
 SELECT is(
-  (SELECT ids FROM app.revocation_log WHERE kind = 'push_token_removed' ORDER BY id DESC LIMIT 1)[1], pg_temp.m(1),
+  ((SELECT ids FROM app.revocation_log WHERE kind = 'push_token_removed' ORDER BY id DESC LIMIT 1))[1], pg_temp.m(1),
   'and logged'
 );
 
@@ -335,7 +336,7 @@ SELECT is((private.health_facts() ->> 'founder_alerts_held_back_last_day')::inte
 DELETE FROM pgmq.q_founder_alerts WHERE message ->> 'alert' IN (SELECT id::text FROM app.founder_alerts WHERE kind = 'threat');
 CREATE TEMP TABLE db44_alerts AS SELECT admin_api.claim_founder_alerts(10) AS r;
 SELECT is(
-  (SELECT r -> 0 - 'message' - 'alert' FROM db44_alerts),
+  (SELECT (r -> 0) - 'message' - 'alert' FROM db44_alerts),
   '{"kind": "child_safety", "ref": "00000000-0000-4000-8000-0000000044ff"}'::jsonb,
   'the server gets the kind and the item to open'
 );
