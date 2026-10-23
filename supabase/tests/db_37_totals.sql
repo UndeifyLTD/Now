@@ -229,7 +229,7 @@ SELECT is(
 );
 UPDATE app.app_config SET value = value || '{"min_summary_posts": "abc"}'::jsonb WHERE key = 'place_ranking';
 SELECT throws_ok($$SELECT private.refresh_place_stats()$$, 'P0001', 'server error', 'a malformed setting fails closed');
-UPDATE app.app_config SET value = '{"prior_ratings": 5, "score_days": 90, "price_days": 183, "min_summary_posts": 3, "min_price_givers": 3}'::jsonb
+UPDATE app.app_config SET value = '{"prior_ratings": 5, "score_days": 90, "price_days": 183, "min_summary_posts": 3, "min_price_givers": 3, "tag_opposites": [["chill", "turn_up"]], "mixed_margin": 0.2, "price_varies_spread": 2}'::jsonb
 WHERE key = 'place_ranking';
 
 -- Saves and "Been here" never count: there is no input for them (P16). The settings are needed.
