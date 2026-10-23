@@ -3001,6 +3001,7 @@ export type Database = {
         Returns: Json;
       };
       too_many: { Args: never; Returns: undefined };
+      ui_event_props: { Args: { p_name: string; p_props: Json }; Returns: Json };
       username_skeleton: { Args: { p_name: string }; Returns: string };
       verify_receipt: {
         Args: { p_member: string; p_receipt: string };
