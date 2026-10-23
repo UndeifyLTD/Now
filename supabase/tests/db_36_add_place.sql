@@ -3,7 +3,7 @@
 -- repeated by the server (FR-PLC-11, decision 0011 point 7); the adder is never given out; a
 -- rejected place is erased within 30 days (point 10).
 BEGIN;
-SELECT plan(38);
+SELECT plan(45);
 
 UPDATE app.app_config SET value = 'false'::jsonb WHERE key = 'read_only';
 UPDATE app.rate_limits SET max_count = 1000 WHERE action IN ('add_place', 'find_same_place');
@@ -75,6 +75,26 @@ SELECT is(jsonb_array_length(pg_temp.find('Hidden Home')), 1, 'but its adder see
 SELECT pg_temp.as_member(1);
 SELECT throws_ok($$SELECT api.find_same_place('   ', 6.44, 3.42)$$, 'PT400', NULL, 'a name is needed');
 SELECT throws_ok($$SELECT api.find_same_place('Shawarma', 95, 3.42)$$, 'PT400', NULL, 'and a pin on Earth');
+SELECT throws_ok(format('SELECT api.find_same_place(%L, 6.44, 3.42)', repeat('a', 501)), 'PT400', NULL, 'and not a page of text');
+
+-- Six similar places: the first five shown, then the sixth once the member rules those out.
+INSERT INTO app.places (id, name, category_id, geom, source, status)
+SELECT ('00000000-0000-4000-8000-0000000039' || lpad(n::text, 2, '0'))::uuid, 'Suya Hub ' || n, 'suya_spot',
+       extensions.ST_SetSRID(extensions.ST_MakePoint(3.4200 + n / 100000.0, 6.44), 4326), 'team', 'live'
+FROM generate_series(1, 6) AS n;
+SELECT is(jsonb_array_length(pg_temp.find('Suya Hub')), 5, 'at most five are shown');
+SELECT is(
+  api.add_place('Suya Hub', 'suya_spot', 6.44, 3.42,
+    ARRAY(SELECT ('00000000-0000-4000-8000-0000000039' || lpad(n::text, 2, '0'))::uuid FROM generate_series(1, 5) AS n)
+      || '00000000-0000-4000-8000-0000000038a4'::uuid) -> 'places' -> 0 ->> 'name',
+  'Suya Hub 6', 'ruling out those five still asks about the sixth; a hidden place in the list changes nothing'
+);
+UPDATE app.places SET status = 'merged', merged_into = '00000000-0000-4000-8000-000000003901'
+WHERE id = '00000000-0000-4000-8000-000000003906';
+SELECT is(
+  (SELECT count(*) FROM jsonb_array_elements(pg_temp.find('Suya Hub 6')) AS item WHERE item ->> 'name' = 'Suya Hub 6'),
+  0::bigint, 'a merged place is never offered'
+);
 
 -- Adding.
 SELECT is(
@@ -87,7 +107,7 @@ CREATE TEMP TABLE db36_added AS
 SELECT api.add_place('  Shawarma   Corner ', 'street_food', 6.44, 3.42, ARRAY['00000000-0000-4000-8000-0000000038a1'::uuid]) AS r;
 SELECT is((SELECT r ->> 'status' FROM db36_added), 'added', 'once the member says it isn''t, the place is added');
 SELECT is(
-  (SELECT r -> 'place' - 'id' - 'public_id' FROM db36_added),
+  (SELECT (r -> 'place') - 'id' - 'public_id' FROM db36_added),
   '{"name": "Shawarma Corner", "category": "street_food", "pending": true}'::jsonb,
   'with its name tidied, unchecked'
 );
@@ -128,9 +148,13 @@ SELECT 'Pending ' || n, 'bar', extensions.ST_SetSRID(extensions.ST_MakePoint(3.5
 FROM generate_series(1, 20) AS n;
 SELECT pg_temp.as_member(3);
 SELECT is(api.add_place('One More', 'bar', 6.45, 3.43) ->> 'status', 'too_many_pending', 'at most 20 places waiting for the team');
+UPDATE app.places SET status = 'rejected' WHERE added_by = pg_temp.m(3) AND name IN ('Pending 1', 'Pending 2', 'Pending 3', 'Pending 4');
+SELECT is(api.add_place('One More', 'bar', 6.45, 3.43) ->> 'status', 'too_many_rejected', 'nor after three rejected in 30 days');
 SELECT pg_temp.as_member(1);
-UPDATE app.rate_limits SET max_count = 1 WHERE action = 'add_place';
-SELECT throws_ok($$SELECT api.add_place('Second Spot', 'bar', 6.45, 3.43)$$, 'PT429', NULL, 'and a daily limit');
+-- Member 1 has made one place; asking "is this the same?" didn't count against the 10 a day.
+UPDATE app.rate_limits SET max_count = 2 WHERE action = 'add_place';
+SELECT is(api.add_place('Second Spot', 'bar', 6.45, 3.43) ->> 'status', 'added', 'a check_same answer doesn''t use up an add');
+SELECT throws_ok($$SELECT api.add_place('Third Spot', 'bar', 6.452, 3.432)$$, 'PT429', NULL, 'but adds have a daily limit');
 UPDATE app.rate_limits SET max_count = 1000 WHERE action = 'add_place';
 UPDATE app.app_config SET value = 'true'::jsonb WHERE key = 'read_only';
 SELECT is(api.add_place('Read Only Spot', 'bar', 6.45, 3.43) ->> 'status', 'read_only', 'nothing is added while the app is read-only');
@@ -140,7 +164,10 @@ SELECT set_config('request.jwt.claims', '', true);
 -- Rejected places are erased within 30 days (decision 0011 point 10).
 CREATE TEMP TABLE db36_place AS SELECT (r -> 'place' ->> 'id')::uuid AS id FROM db36_added;
 UPDATE app.places SET status = 'rejected' WHERE id = (SELECT id FROM db36_place);
-SELECT ok((SELECT rejected_at IS NOT NULL FROM app.places WHERE id = (SELECT id FROM db36_place)), 'a rejection records when');
+SELECT ok(
+  (SELECT bool_and(rejected_at IS NOT NULL) FROM app.places WHERE id IN ((SELECT id FROM db36_place), '00000000-0000-4000-8000-0000000038a5')),
+  'a rejection records when, whether made so or rejected later'
+);
 UPDATE app.places SET rejected_at = now() - interval '300 days' WHERE id = (SELECT id FROM db36_place);
 SELECT ok(
   (SELECT rejected_at > now() - interval '1 minute' FROM app.places WHERE id = (SELECT id FROM db36_place)),
@@ -152,6 +179,7 @@ UPDATE app.places SET rejected_at = now() - interval '29 days' WHERE id = (SELEC
 ALTER TABLE app.places ENABLE TRIGGER places_rejected_at;
 CREATE TEMP TABLE db36_cleanup AS SELECT private.cleanup() AS r;
 SELECT is((SELECT (r ->> 'rejected_places')::integer FROM db36_cleanup), 1, 'the daily clean-up erases rejected places after 29 days');
+SELECT is((private.health_facts() ->> 'rejected_places_overdue')::integer, 0, 'and the health check would flag one it missed');
 SELECT is((SELECT r -> 'failed' FROM db36_cleanup), '[]'::jsonb, 'with every step done');
 SELECT is(
   (SELECT row(name, geom, area_id, added_by, status)::text FROM app.places WHERE id = (SELECT id FROM db36_place)),
@@ -169,10 +197,10 @@ SELECT ok(
   (SELECT rejected_at IS NULL FROM app.places WHERE id = (SELECT id FROM db36_place)),
   'a reopened place loses its rejection date'
 );
-UPDATE app.places SET status = 'live' WHERE id = '00000000-0000-4000-8000-0000000038a3';
+UPDATE app.places SET status = 'closed' WHERE id = '00000000-0000-4000-8000-0000000038a3';
 SELECT is(
   (SELECT added_by FROM app.places WHERE id = '00000000-0000-4000-8000-0000000038a3'), NULL::uuid,
-  'an approved place no longer records who added it'
+  'a place the team approves or closes no longer records who added it'
 );
 UPDATE app.places SET added_by = pg_temp.m(2) WHERE id = '00000000-0000-4000-8000-0000000038a3';
 SELECT is(

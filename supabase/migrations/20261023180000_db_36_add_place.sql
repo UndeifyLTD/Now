@@ -25,7 +25,7 @@ ON CONFLICT (action) DO NOTHING;
 ALTER TABLE app.places ADD COLUMN rejected_at timestamptz;
 UPDATE app.places SET rejected_at = updated_at WHERE status = 'rejected';
 ALTER TABLE app.places ADD CONSTRAINT places_rejected_at CHECK ((status = 'rejected') = (rejected_at IS NOT NULL));
-CREATE INDEX places_rejected_idx ON app.places (rejected_at) WHERE status = 'rejected' AND name IS NOT NULL;
+CREATE INDEX places_rejected_idx ON app.places (rejected_at) WHERE status = 'rejected';
 
 CREATE FUNCTION private.places_rejected_at()
 RETURNS trigger
@@ -54,9 +54,17 @@ FOR EACH ROW EXECUTE FUNCTION private.places_rejected_at();
 
 -- Places with a similar name within p_metres of the point that the member can already see: live
 -- and closed places, and pending ones only if they added them or a friend did (decision 0011 point
--- 7). Never merged or rejected ones. Nearest first, at most 5. Similar means the names share
--- enough three-letter pieces (pg_trgm word similarity 0.4 or more), or one contains the other.
-CREATE FUNCTION private.same_place_candidates(p_member uuid, p_name text, p_point extensions.geometry, p_metres double precision)
+-- 7). Never merged or rejected ones, nor those in p_exclude (left out before the cap, so a sixth
+-- similar place is still shown once the first five are excluded; DB-36 review M2). Nearest first,
+-- at most 5. Similar means the names share enough three-letter pieces (pg_trgm word similarity
+-- 0.4 or more), or one contains the other.
+CREATE FUNCTION private.same_place_candidates(
+  p_member uuid,
+  p_name text,
+  p_point extensions.geometry,
+  p_metres double precision,
+  p_exclude uuid[] DEFAULT '{}'
+)
 RETURNS TABLE (id uuid, public_id text, name text, category_id text, status text, metres double precision)
 LANGUAGE sql
 STABLE
@@ -80,6 +88,7 @@ AS $function$
       OR pg_catalog.strpos(pg_catalog.lower(p_name), pg_catalog.lower(place.name)) > 0
     )
     AND (place.status <> 'pending' OR private.place_visible(place.id, p_member))
+    AND place.id <> ALL (COALESCE(p_exclude, '{}'))
   ORDER BY metres, place.id
   LIMIT 5;
 $function$;
@@ -96,7 +105,11 @@ AS $function$
     WHEN trimmed IS NOT NULL AND pg_catalog.length(trimmed) BETWEEN 1 AND 120 AND private.is_clean_text(trimmed, false)
     THEN trimmed
   END
-  FROM (SELECT pg_catalog.regexp_replace(pg_catalog.btrim(p_name), '\s+', ' ', 'g') AS trimmed) AS cleaned;
+  FROM (
+    SELECT CASE WHEN pg_catalog.length(p_name) <= 500
+      THEN pg_catalog.regexp_replace(pg_catalog.btrim(p_name), '\s+', ' ', 'g')
+    END AS trimmed
+  ) AS cleaned;
 $function$;
 
 -- A pin on Earth, as a point, or null.
@@ -151,9 +164,10 @@ $function$;
 -- back, as from find_same_place, so the member is always asked (FR-PLC-11). The same member adding
 -- the same name within 50 m in the last hour gets that place back (a retry from the phone).
 -- {"status": "added", "place": {id, public_id, name, category, pending: true}}, or check_same with
--- places, name_invalid, too_many_pending (20 waiting, proposed), posting_paused (with
--- posting_paused_until, a date) or read_only. An unknown category or a pin not on Earth is a bad
--- request.
+-- places, name_invalid, too_many_pending (20 waiting, proposed), too_many_rejected (3 of theirs
+-- rejected in 30 days, proposed; DB-36 review M3), posting_paused (with posting_paused_until, a
+-- date) or read_only. An unknown category or a pin not on Earth is a bad request. Each call counts
+-- as a lookup; only a place actually made counts against the 10 a day (review L1).
 CREATE FUNCTION api.add_place(
   p_name text,
   p_category text,
@@ -205,7 +219,7 @@ BEGIN
     ));
   END IF;
 
-  PERFORM private.check_rate(v_member::text, 'add_place');
+  PERFORM private.check_rate(v_member::text, 'find_same_place');
   SELECT details.posting_paused_until INTO v_paused_until
   FROM app.member_private AS details WHERE details.member_id = v_member;
   IF v_paused_until > pg_catalog.now() THEN
@@ -216,6 +230,12 @@ BEGIN
   IF (SELECT pg_catalog.count(*) FROM app.places AS place WHERE place.added_by = v_member AND place.status = 'pending') >= 20 THEN
     RETURN pg_catalog.jsonb_build_object('status', 'too_many_pending');
   END IF;
+  IF (
+    SELECT pg_catalog.count(*) FROM app.places AS place
+    WHERE place.added_by = v_member AND place.status = 'rejected' AND place.rejected_at > pg_catalog.now() - interval '30 days'
+  ) >= 3 THEN
+    RETURN pg_catalog.jsonb_build_object('status', 'too_many_rejected');
+  END IF;
 
   SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
            'id', candidate.id, 'public_id', candidate.public_id, 'name', candidate.name,
@@ -223,11 +243,12 @@ BEGIN
            'metres', (pg_catalog.round(candidate.metres / 10) * 10)::integer
          ) ORDER BY candidate.metres, candidate.id)
   INTO v_candidates
-  FROM private.same_place_candidates(v_member, v_name, v_point, 100) AS candidate
-  WHERE candidate.id <> ALL (p_not_same);
+  FROM private.same_place_candidates(v_member, v_name, v_point, 100, p_not_same) AS candidate;
   IF v_candidates IS NOT NULL THEN
     RETURN pg_catalog.jsonb_build_object('status', 'check_same', 'places', v_candidates);
   END IF;
+
+  PERFORM private.check_rate(v_member::text, 'add_place');
 
   INSERT INTO app.places (name, category_id, geom, area_id, source, status, added_by)
   VALUES (
@@ -264,6 +285,85 @@ BEGIN
   GET DIAGNOSTICS v_count = ROW_COUNT;
   RETURN v_count;
 END;
+$function$;
+
+-- DB-57's health facts (as DB-44 left them), with the place checks added (BE-11).
+CREATE OR REPLACE FUNCTION private.health_facts()
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+  SELECT pg_catalog.jsonb_build_object(
+    'posts_overdue', (
+      SELECT pg_catalog.count(*) FROM app.posts AS post
+      WHERE post.status = 'scheduled' AND post.publish_at < pg_catalog.now() - interval '5 minutes'
+    ),
+    'oldest_overdue_minutes', (
+      SELECT pg_catalog.floor(EXTRACT(epoch FROM pg_catalog.now() - pg_catalog.min(post.publish_at)) / 60)::integer
+      FROM app.posts AS post WHERE post.status = 'scheduled' AND post.publish_at < pg_catalog.now()
+    ),
+    'posts_publish_failed', (SELECT pg_catalog.count(*) FROM app.posts AS post WHERE post.held_reason = 'publish_failed'),
+    'cron_failures_last_hour', (
+      SELECT pg_catalog.count(*) FROM cron.job_run_details AS run
+      WHERE run.status = 'failed' AND run.start_time > pg_catalog.now() - interval '1 hour'
+    ),
+    'minutes_since_publish_job', (
+      SELECT pg_catalog.floor(EXTRACT(epoch FROM pg_catalog.now() - pg_catalog.max(run.end_time)) / 60)::integer
+      FROM cron.job_run_details AS run
+      JOIN cron.job AS job ON job.jobid = run.jobid
+      WHERE job.jobname = 'publish_due_posts' AND run.status = 'succeeded'
+    ),
+    'minutes_since_stats_refresh', (
+      SELECT pg_catalog.floor(EXTRACT(epoch FROM pg_catalog.now() - pg_catalog.max(run.end_time)) / 60)::integer
+      FROM cron.job_run_details AS run
+      JOIN cron.job AS job ON job.jobid = run.jobid
+      WHERE job.jobname = 'refresh_place_stats' AND run.status = 'succeeded'
+    ),
+    -- DB-44: the push and founder-alert queues (§4.8: alert when the oldest message is over 10
+    -- minutes old or one has been read over 5 times).
+    'queue_oldest_minutes', (
+      SELECT pg_catalog.floor(EXTRACT(epoch FROM pg_catalog.now() - pg_catalog.min(message.enqueued_at)) / 60)::integer
+      FROM (
+        SELECT queued.enqueued_at FROM pgmq.q_push AS queued
+        UNION ALL SELECT queued.enqueued_at FROM pgmq.q_founder_alerts AS queued
+      ) AS message
+    ),
+    'queue_messages_read_over_5', (
+      SELECT pg_catalog.count(*)
+      FROM (
+        SELECT queued.read_ct FROM pgmq.q_push AS queued
+        UNION ALL SELECT queued.read_ct FROM pgmq.q_founder_alerts AS queued
+      ) AS message
+      WHERE message.read_ct > 5
+    ),
+    'pushes_given_up_last_day', (
+      SELECT pg_catalog.count(*) FROM pgmq.a_push AS archived WHERE archived.archived_at > pg_catalog.now() - interval '1 day'
+    ),
+    'founder_alerts_unsent', (
+      SELECT pg_catalog.count(*) FROM app.founder_alerts AS alert
+      WHERE alert.queued AND alert.sent_at IS NULL AND alert.created_at < pg_catalog.now() - interval '5 minutes'
+    ),
+    'founder_alerts_held_back_last_day', (
+      SELECT pg_catalog.count(*) FROM app.founder_alerts AS alert
+      WHERE NOT alert.queued AND alert.created_at > pg_catalog.now() - interval '1 day'
+    ),
+    -- DB-36: a rejected place still holding a name, pin, area or adder 30 days on means the
+    -- erasure is failing (decision 0011 point 10; review M1); waiting places show a backlog (M3).
+    'rejected_places_overdue', (
+      SELECT pg_catalog.count(*) FROM app.places AS place
+      WHERE place.status = 'rejected' AND place.rejected_at < pg_catalog.now() - interval '30 days'
+        AND (place.name IS NOT NULL OR place.geom IS NOT NULL OR place.area_id IS NOT NULL OR place.added_by IS NOT NULL)
+    ),
+    'places_pending', (SELECT pg_catalog.count(*) FROM app.places AS place WHERE place.status = 'pending'),
+    'oldest_pending_place_days', (
+      SELECT pg_catalog.floor(EXTRACT(epoch FROM pg_catalog.now() - pg_catalog.min(place.created_at)) / 86400)::integer
+      FROM app.places AS place WHERE place.status = 'pending'
+    ),
+    'accounts_overdue_for_purge', NULL::integer,
+    'database_bytes', pg_catalog.pg_database_size(pg_catalog.current_database())
+  );
 $function$;
 
 -- The daily clean-up (DB-15, DB-44), with the erasure added at the end.
@@ -370,7 +470,7 @@ $function$;
 
 REVOKE ALL ON FUNCTION
   private.places_rejected_at(),
-  private.same_place_candidates(uuid, text, extensions.geometry, double precision),
+  private.same_place_candidates(uuid, text, extensions.geometry, double precision, uuid[]),
   private.clean_place_name(text),
   private.pin_point(double precision, double precision),
   api.find_same_place(text, double precision, double precision),
