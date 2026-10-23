@@ -12,6 +12,10 @@ FROM generate_series(1, 4) AS n;
 INSERT INTO auth.sessions (id, user_id, created_at)
 SELECT ('00000000-0000-4000-8000-0000000047' || lpad(n::text, 2, '0'))::uuid, ('00000000-0000-4000-8000-0000000046' || lpad(n::text, 2, '0'))::uuid, now()
 FROM generate_series(1, 4) AS n;
+-- DB-13: every member call needs the session's install registered.
+INSERT INTO app.devices (session_id, member_id, install_hash)
+SELECT session.id, session.user_id, repeat('d', 64) FROM auth.sessions AS session
+WHERE NOT EXISTS (SELECT 1 FROM app.devices AS device WHERE device.session_id = session.id);
 -- Members 1 and 2 joined 20 days ago, 4 just now; 3 is a team account.
 INSERT INTO app.members (id, username, cohort, is_team, created_at)
 SELECT ('00000000-0000-4000-8000-0000000046' || lpad(n::text, 2, '0'))::uuid, 'db46_' || n,

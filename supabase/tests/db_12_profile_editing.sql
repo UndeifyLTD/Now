@@ -17,6 +17,10 @@ INSERT INTO auth.sessions (id, user_id, created_at)
 VALUES
   ('00000000-0000-4000-8000-0000000012a1', '00000000-0000-4000-8000-000000001201', now()),
   ('00000000-0000-4000-8000-0000000012a2', '00000000-0000-4000-8000-000000001202', now());
+-- DB-13: every member call needs the session's install registered.
+INSERT INTO app.devices (session_id, member_id, install_hash)
+SELECT session.id, session.user_id, repeat('d', 64) FROM auth.sessions AS session
+WHERE NOT EXISTS (SELECT 1 FROM app.devices AS device WHERE device.session_id = session.id);
 INSERT INTO app.members (id, username)
 VALUES ('00000000-0000-4000-8000-000000001201', 'db12_member'), ('00000000-0000-4000-8000-000000001202', 'db12_other');
 INSERT INTO app.member_private (member_id, is_18_plus, rules_version, legal_hold)
@@ -60,7 +64,7 @@ SELECT is(
     'username', 'db12_member', 'display_name', NULL, 'bio', NULL, 'home_city', NULL, 'account_type', 'public',
     'time_zone', 'Africa/Lagos', 'username_next_change_on', NULL, 'strikes', 0,
     'posting_paused_until', NULL, 'rating_restricted_until', NULL,
-    'notifications_off', '[]'::jsonb
+    'notifications_off', '[]'::jsonb, 'has_recovery_email', false
   ),
   'get_settings returns the member''s own profile and settings'
 );

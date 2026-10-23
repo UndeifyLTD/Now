@@ -25,6 +25,10 @@ VALUES
   ('00000000-0000-4000-8000-0000000004c1', '00000000-0000-4000-8000-000000000043', NULL, now()),
   ('00000000-0000-4000-8000-0000000004d1', '00000000-0000-4000-8000-000000000044', NULL, now()),
   ('00000000-0000-4000-8000-0000000004e1', '00000000-0000-4000-8000-000000000045', NULL, now());
+-- DB-13: every member call needs the session's install registered.
+INSERT INTO app.devices (session_id, member_id, install_hash)
+SELECT session.id, session.user_id, repeat('d', 64) FROM auth.sessions AS session
+WHERE NOT EXISTS (SELECT 1 FROM app.devices AS device WHERE device.session_id = session.id);
 
 CREATE FUNCTION pg_temp.db04_claims(p_sub text, p_session text)
 RETURNS void
@@ -275,6 +279,10 @@ SELECT throws_ok(
 -- Viewer binding: a member's cursor is refused for another member and for a guest.
 INSERT INTO auth.sessions (id, user_id, created_at)
 VALUES ('00000000-0000-4000-8000-0000000004a9', '00000000-0000-4000-8000-000000000041', now());
+-- DB-13: every member call needs the session's install registered.
+INSERT INTO app.devices (session_id, member_id, install_hash)
+SELECT session.id, session.user_id, repeat('d', 64) FROM auth.sessions AS session
+WHERE NOT EXISTS (SELECT 1 FROM app.devices AS device WHERE device.session_id = session.id);
 SELECT pg_temp.db04_claims('00000000-0000-4000-8000-000000000041', '00000000-0000-4000-8000-0000000004a9');
 INSERT INTO db04_cursor VALUES ('member_41', private.encode_cursor('db04_list', '{"r":5}'));
 SELECT is(
