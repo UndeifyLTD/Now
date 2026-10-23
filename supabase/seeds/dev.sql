@@ -1,21 +1,25 @@
 -- DB-09: development seed data. Never loaded in production: config.toml keeps seeding off, so
 -- `supabase start`, `db reset` and CI never load it; load it by hand with `pnpm db:seed`, which
--- only reaches the local database. It refuses a database that has any member it didn't make, and
--- does nothing a second time.
+-- only reaches the local database (never run this file with --linked, --db-url or the SQL editor).
+-- It refuses a database that has any login or member it didn't make, or any beta tester (which
+-- staging and production have from the first tester), and does nothing a second time. One DO
+-- block, so it runs as one statement and all or nothing (`supabase db query` takes one statement).
 --
 -- Every kind of member (public, private, team, founding poster, banned, deleting), follows,
 -- friendships, a follow request, a block, a mute, a list, places (live, pending, closed) and
 -- posts in every audience and status. Posts go live through the real publish step (DB-34), so
--- inbox rows and ratings come out as they would in the app. All names are made up; phone numbers
--- are in a range no network issues. Seed IDs all start 00000000-5eed-.
-BEGIN;
-
+-- inbox rows and ratings come out as they would in the app. All names are made up; the phone
+-- numbers have 12 digits, one short of a Nigerian number (234 and 10 digits), so no SMS can reach
+-- them. Seed IDs all start 00000000-5eed-.
 DO $seed$
 DECLARE
   v_id text := '00000000-5eed-4000-8000-0000000000';
 BEGIN
-  IF EXISTS (SELECT 1 FROM app.members WHERE id::text NOT LIKE '00000000-5eed-%') THEN
-    RAISE EXCEPTION 'refusing to seed: this database has members the seed did not make';
+  IF EXISTS (SELECT 1 FROM app.members WHERE id::text NOT LIKE '00000000-5eed-%')
+    OR EXISTS (SELECT 1 FROM auth.users WHERE id::text NOT LIKE '00000000-5eed-%')
+    OR EXISTS (SELECT 1 FROM app.beta_testers)
+  THEN
+    RAISE EXCEPTION 'refusing to seed: this database has logins, members or testers the seed did not make';
   END IF;
   IF EXISTS (SELECT 1 FROM app.members WHERE id::text LIKE '00000000-5eed-%') THEN
     RAISE NOTICE 'already seeded';
@@ -95,7 +99,8 @@ BEGIN
   INSERT INTO app.post_photos (post_id, photo_id, position, location_result)
   VALUES ((v_id || 'b1')::uuid, (v_id || 'f1')::uuid, 1, 'matches'), ((v_id || 'b3')::uuid, (v_id || 'f2')::uuid, 1, 'far_away');
 
-  -- Ratings, as create_post takes them (a second post at a place reuses the first's).
+  -- Ratings, as create_post takes them, in post order so a second post at a place always reuses
+  -- the first's verdict.
   PERFORM private.take_rating(post.author_id, post.place_id, r.verdict, r.price, 'post', post.id)
   FROM (VALUES
     ('b1', 'worth_it', 'under_10k'), ('b2', 'mid', '10k_20k'), ('b3', 'worth_it', '20k_35k'), ('b4', 'no', NULL),
@@ -103,9 +108,12 @@ BEGIN
     ('b9', 'no', NULL), ('ba', 'mid', NULL), ('bb', 'no', 'under_10k'), ('bc', 'mid', NULL),
     ('bd', 'worth_it', 'under_10k'), ('be', 'worth_it', 'under_10k'), ('bf', 'mid', '10k_20k'), ('b0', 'worth_it', 'under_10k')
   ) AS r(n, verdict, price)
-  JOIN app.posts AS post ON post.id = (v_id || r.n)::uuid;
+  JOIN app.posts AS post ON post.id = (v_id || r.n)::uuid
+  ORDER BY post.id;
 
-  -- Held for risky words, and deleted, before ever going out.
+  -- Held for risky words, and deleted, before ever going out. These direct status changes, and the
+  -- staff ones below, are seed shortcuts: the app goes through create_post, delete_post (DB-35)
+  -- and set_post_state (DB-57), which also log the change. Don't copy them into app code.
   UPDATE app.posts SET status = 'held', held_reason = 'risky_words' WHERE id = (v_id || 'b9')::uuid;
   UPDATE app.posts SET status = 'deleted', deleted_on = private.lagos_date() WHERE id = (v_id || 'bc')::uuid;
 
@@ -123,5 +131,3 @@ BEGIN
   PERFORM private.refresh_place_stats(true);
 END;
 $seed$;
-
-COMMIT;

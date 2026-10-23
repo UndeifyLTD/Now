@@ -269,7 +269,7 @@ test('member, follow, place and post factories seed rows in the real tables', as
 
 // DB-09: the development seed loads into a fresh database through `pnpm db:seed`'s command, and a
 // second run does nothing. Last, because it leaves its rows in this throwaway CI database.
-test('the development seed loads, with posts in every status, and a second run changes nothing', () => {
+test('the development seed loads, with posts in every status, and a second run changes nothing', async () => {
   const seedFile = path.join('supabase', 'seeds', 'dev.sql');
   const loadSeed = () =>
     execFileSync(supabaseCommand, [...supabasePrefix, 'db', 'query', '--local', '--file', seedFile], { encoding: 'utf8' });
@@ -282,6 +282,20 @@ test('the development seed loads, with posts in every status, and a second run c
          ) AS by_status) AS posts,
         (SELECT count(*) FROM app.feed_items WHERE post_id = '00000000-5eed-4000-8000-0000000000b1')::int AS b1_inboxes
     `)[0];
+
+  // The earlier tests' signed-in login goes first: the seed refuses any login it didn't make.
+  if (member) {
+    await member.dispose();
+    member = undefined;
+  }
+
+  // A database with a member the seed didn't make (like staging or production) is refused.
+  const stranger = await factories.profileMember();
+  try {
+    assert.throws(loadSeed, /refusing to seed/);
+  } finally {
+    await stranger.dispose();
+  }
 
   loadSeed();
   const first = counts();
