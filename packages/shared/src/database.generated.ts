@@ -2426,6 +2426,14 @@ export type Database = {
         Args: { p_min_confidence?: number; p_release: string };
         Returns: Json;
       };
+      apply_sanction: {
+        Args: { p_kind: string; p_member: string; p_until?: string };
+        Returns: Json;
+      };
+      approve_held_edit: {
+        Args: { p_target: string; p_text_hash: string };
+        Returns: undefined;
+      };
       b64url_decode: { Args: { p_text: string }; Returns: string };
       b64url_encode: { Args: { p_data: string }; Returns: string };
       bad_request: { Args: never; Returns: undefined };
@@ -2434,6 +2442,10 @@ export type Database = {
         Returns: undefined;
       };
       check_risky_text: { Args: { p_text: string }; Returns: boolean };
+      config_shape_ok: {
+        Args: { p_key: string; p_new: Json; p_old: Json };
+        Returns: boolean;
+      };
       cursor_keys: {
         Args: never;
         Returns: {
@@ -2478,6 +2490,11 @@ export type Database = {
         Args: { p_member: string; p_picks: string[] };
         Returns: string[];
       };
+      health_facts: { Args: never; Returns: Json };
+      hide_comments_between: {
+        Args: { p_a: string; p_b: string };
+        Returns: number;
+      };
       hold_post: {
         Args: { p_post: string; p_reason: string };
         Returns: undefined;
@@ -2502,6 +2519,10 @@ export type Database = {
       log_event: { Args: { p_name: string; p_props: Json }; Returns: undefined };
       log_revocation: {
         Args: { p_ids: string[]; p_kind: string; p_new_value?: string };
+        Returns: undefined;
+      };
+      mark_cohort: {
+        Args: { p_cohort: string; p_is_team: boolean; p_member: string };
         Returns: undefined;
       };
       mark_revocations_exported: {
@@ -2575,9 +2596,22 @@ export type Database = {
         Args: { p_author: string; p_follower: string };
         Returns: undefined;
       };
+      set_app_config: { Args: { p_key: string; p_value: Json }; Returns: Json };
+      set_member_status: {
+        Args: { p_member: string; p_status: string };
+        Returns: undefined;
+      };
       set_post_picks: {
         Args: { p_picks: string[]; p_post: string };
         Returns: number;
+      };
+      set_post_state: {
+        Args: { p_action: string; p_post: string };
+        Returns: string;
+      };
+      set_rating_status: {
+        Args: { p_rating: string; p_status: string };
+        Returns: string;
       };
       sign_photo_token: {
         Args: { p_payload: string; p_secret: string };
