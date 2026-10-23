@@ -2,16 +2,20 @@
 -- recent one (FR-AUTH-07, AD-18); unused invites past expiry go, used ones stay (FR-TEAM-04); age
 -- refusals after their 30 days (RV3-18); ended rate windows; never-posted photos to deletion.
 BEGIN;
-SELECT plan(14);
+SELECT plan(17);
 
 -- 1501 abandoned sign-up (8 days, phone, no profile); 1502 a member; 1503 a staff-style login
--- (no phone); 1504 a sign-up from yesterday.
+-- (no phone); 1504 a sign-up from yesterday; 1505 and 1506 below.
 INSERT INTO auth.users (id, aud, role, phone, email, created_at)
 VALUES
   ('00000000-0000-4000-8000-000000001501', 'authenticated', 'authenticated', '2348000001501', NULL, now() - interval '8 days'),
   ('00000000-0000-4000-8000-000000001502', 'authenticated', 'authenticated', '2348000001502', NULL, now() - interval '8 days'),
   ('00000000-0000-4000-8000-000000001503', 'authenticated', 'authenticated', NULL, 'staff-db15@example.invalid', now() - interval '8 days'),
-  ('00000000-0000-4000-8000-000000001504', 'authenticated', 'authenticated', '2348000001504', NULL, now() - interval '1 day');
+  ('00000000-0000-4000-8000-000000001504', 'authenticated', 'authenticated', '2348000001504', NULL, now() - interval '1 day'),
+  ('00000000-0000-4000-8000-000000001505', 'authenticated', 'authenticated', '2348000001505', NULL, now() - interval '30 days'),
+  ('00000000-0000-4000-8000-000000001506', 'authenticated', 'authenticated', '', 'empty-phone-db15@example.invalid', now() - interval '30 days');
+-- 1505 is old but signed in two days ago (back to finish signing up); 1506 has an empty phone.
+UPDATE auth.users SET last_sign_in_at = now() - interval '2 days' WHERE id = '00000000-0000-4000-8000-000000001505';
 INSERT INTO app.members (id, username) VALUES ('00000000-0000-4000-8000-000000001502', 'db15_member');
 
 -- Invites: unused and expired; used and expired; unused and live; revoked, unused and expired.
@@ -44,12 +48,18 @@ SELECT ok(
 
 CREATE TEMP TABLE db15_result AS SELECT private.cleanup() AS r;
 SELECT ok((SELECT (r ->> 'logins_without_profile')::int >= 1 FROM db15_result), 'the clean-up reports what it removed');
+SELECT is((SELECT r -> 'failed' FROM db15_result), '[]'::jsonb, 'and that no step failed');
 
 -- Logins.
 SELECT ok(NOT EXISTS (SELECT 1 FROM auth.users WHERE id = '00000000-0000-4000-8000-000000001501'), 'a sign-up abandoned 8 days ago is removed');
 SELECT ok(EXISTS (SELECT 1 FROM auth.users WHERE id = '00000000-0000-4000-8000-000000001502'), 'a member''s login stays');
 SELECT ok(EXISTS (SELECT 1 FROM auth.users WHERE id = '00000000-0000-4000-8000-000000001503'), 'a staff login, which has no phone, stays');
 SELECT ok(EXISTS (SELECT 1 FROM auth.users WHERE id = '00000000-0000-4000-8000-000000001504'), 'a sign-up from yesterday stays');
+SELECT ok(
+  EXISTS (SELECT 1 FROM auth.users WHERE id = '00000000-0000-4000-8000-000000001505'),
+  'an old login signed in to this week stays (it may be finishing its profile)'
+);
+SELECT ok(EXISTS (SELECT 1 FROM auth.users WHERE id = '00000000-0000-4000-8000-000000001506'), 'a login with an empty phone is not taken for a sign-up');
 
 -- Invites.
 SELECT is(

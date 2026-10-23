@@ -2442,6 +2442,7 @@ export type Database = {
         Returns: undefined;
       };
       check_risky_text: { Args: { p_text: string }; Returns: boolean };
+      cleanup: { Args: never; Returns: Json };
       config_shape_ok: {
         Args: { p_key: string; p_new: Json; p_old: Json };
         Returns: boolean;
