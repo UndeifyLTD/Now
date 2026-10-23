@@ -36,6 +36,8 @@ VALUES
   ('api', 'answer_did_you_go', 'p_place uuid, p_went boolean, p_verdict text, p_price_bucket text', ARRAY['authenticated']),
   ('api', 'get_saved', 'p_cursor text', ARRAY['authenticated']),
   ('api', 'get_notifications', 'p_cursor text', ARRAY['authenticated']),
+  ('api', 'find_same_place', 'p_name text, p_lat double precision, p_lng double precision', ARRAY['authenticated']),
+  ('api', 'add_place', 'p_name text, p_category text, p_lat double precision, p_lng double precision, p_not_same uuid[]', ARRAY['authenticated']),
   ('api', 'set_notification_prefs', 'p_off text[]', ARRAY['authenticated']),
   ('api', 'register_push_token', 'p_token text', ARRAY['authenticated']),
   ('api', 'remove_push_token', 'p_token text', ARRAY['authenticated']),

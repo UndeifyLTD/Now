@@ -51,6 +51,16 @@ export type Database = {
     };
     Functions: {
       accept_rules: { Args: { p_rules_version: number }; Returns: Json };
+      add_place: {
+        Args: {
+          p_category: string;
+          p_lat: number;
+          p_lng: number;
+          p_name: string;
+          p_not_same?: string[];
+        };
+        Returns: Json;
+      };
       answer_did_you_go: {
         Args: {
           p_place: string;
@@ -91,6 +101,10 @@ export type Database = {
           p_rules_version: number;
           p_username: string;
         };
+        Returns: Json;
+      };
+      find_same_place: {
+        Args: { p_lat: number; p_lng: number; p_name: string };
         Returns: Json;
       };
       get_app_config: { Args: never; Returns: Json };
@@ -1063,6 +1077,7 @@ export type Database = {
           name: string | null;
           overture_id: string | null;
           public_id: string;
+          rejected_at: string | null;
           source: string;
           status: string;
           updated_at: string;
@@ -1079,6 +1094,7 @@ export type Database = {
           name?: string | null;
           overture_id?: string | null;
           public_id?: string;
+          rejected_at?: string | null;
           source: string;
           status?: string;
           updated_at?: string;
@@ -1095,6 +1111,7 @@ export type Database = {
           name?: string | null;
           overture_id?: string | null;
           public_id?: string;
+          rejected_at?: string | null;
           source?: string;
           status?: string;
           updated_at?: string;
@@ -2674,6 +2691,7 @@ export type Database = {
         Returns: undefined;
       };
       check_risky_text: { Args: { p_text: string }; Returns: boolean };
+      clean_place_name: { Args: { p_name: string }; Returns: string };
       cleanup: { Args: never; Returns: Json };
       config_shape_ok: {
         Args: { p_key: string; p_new: Json; p_old: Json };
@@ -2717,6 +2735,7 @@ export type Database = {
         Args: { p_kind: string; p_position: Json };
         Returns: string;
       };
+      erase_rejected_places: { Args: never; Returns: number };
       expire_unattached_photos: { Args: never; Returns: number };
       followers_of: { Args: { p_author: string }; Returns: string[] };
       friends_among: {
@@ -2801,6 +2820,7 @@ export type Database = {
           tag: string;
         }[];
       };
+      pin_point: { Args: { p_lat: number; p_lng: number }; Returns: unknown };
       place_visible: {
         Args: { p_place: string; p_viewer: string };
         Returns: boolean;
@@ -2844,6 +2864,23 @@ export type Database = {
         }[];
       };
       rules_required: { Args: never; Returns: undefined };
+      same_place_candidates: {
+        Args: {
+          p_exclude?: string[];
+          p_member: string;
+          p_metres: number;
+          p_name: string;
+          p_point: unknown;
+        };
+        Returns: {
+          category_id: string;
+          id: string;
+          metres: number;
+          name: string;
+          public_id: string;
+          status: string;
+        }[];
+      };
       saves_open: { Args: { p_member: string }; Returns: boolean };
       seed_inbox: {
         Args: { p_author: string; p_follower: string };
