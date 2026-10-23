@@ -2688,7 +2688,7 @@ export type Database = {
         }[];
       };
       rules_required: { Args: never; Returns: undefined };
-      saves_caller: { Args: never; Returns: string };
+      saves_open: { Args: { p_member: string }; Returns: boolean };
       seed_inbox: {
         Args: { p_author: string; p_follower: string };
         Returns: undefined;

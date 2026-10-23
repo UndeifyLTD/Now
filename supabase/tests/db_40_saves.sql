@@ -109,7 +109,10 @@ SELECT throws_ok(
 SELECT is(private.ask_did_you_go(), 3, 'saves 4 days old are asked about, except where they already marked Been here');
 SELECT is(private.ask_did_you_go(), 0, 'and never twice');
 SELECT is(
-  (SELECT item ->> 'did_you_go_pending' FROM jsonb_array_elements(api.get_saved(NULL) -> 'places') AS item
+  (SELECT item ->> 'did_you_go_pending'
+   FROM jsonb_array_elements(
+     (api.get_saved(NULL) -> 'places') || (api.get_saved(api.get_saved(NULL) ->> 'next') -> 'places')
+   ) AS item
    WHERE item ->> 'id' = pg_temp.pl(1)::text),
   'true', 'the saved list shows the question waiting, in case the push never arrived'
 );

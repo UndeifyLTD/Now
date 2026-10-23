@@ -51,23 +51,22 @@ BEGIN
 END;
 $do$;
 
--- The checks every saving call shares: a member, not read-only, within the rate limit.
--- Returns the member, or null when the app is read-only (the caller answers read_only).
-CREATE FUNCTION private.saves_caller()
-RETURNS uuid
+-- The checks every saving call shares once it has its member (each calls require_member itself,
+-- so the DB-03 member-check guard sees it): false while the app is read-only (the caller answers
+-- read_only), otherwise the rate limit is counted and it is true.
+CREATE FUNCTION private.saves_open(p_member uuid)
+RETURNS boolean
 LANGUAGE plpgsql
 VOLATILE
 SECURITY INVOKER
 SET search_path = ''
 AS $function$
-DECLARE
-  v_member uuid := private.require_member();
 BEGIN
   IF (api.get_app_config() ->> 'read_only') IS DISTINCT FROM 'false' THEN
-    RETURN NULL;
+    RETURN false;
   END IF;
-  PERFORM private.check_rate(v_member::text, 'saves');
-  RETURN v_member;
+  PERFORM private.check_rate(p_member::text, 'saves');
+  RETURN true;
 END;
 $function$;
 
@@ -82,9 +81,9 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
-  v_member uuid := private.saves_caller();
+  v_member uuid := private.require_member();
 BEGIN
-  IF v_member IS NULL THEN
+  IF NOT private.saves_open(v_member) THEN
     RETURN pg_catalog.jsonb_build_object('status', 'read_only');
   END IF;
   IF p_place IS NULL THEN
@@ -112,9 +111,9 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
-  v_member uuid := private.saves_caller();
+  v_member uuid := private.require_member();
 BEGIN
-  IF v_member IS NULL THEN
+  IF NOT private.saves_open(v_member) THEN
     RETURN pg_catalog.jsonb_build_object('status', 'read_only');
   END IF;
   IF p_place IS NULL THEN
@@ -135,9 +134,9 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
-  v_member uuid := private.saves_caller();
+  v_member uuid := private.require_member();
 BEGIN
-  IF v_member IS NULL THEN
+  IF NOT private.saves_open(v_member) THEN
     RETURN pg_catalog.jsonb_build_object('status', 'read_only');
   END IF;
   IF p_place IS NULL OR p_been IS NULL THEN
@@ -172,11 +171,11 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
-  v_member uuid := private.saves_caller();
+  v_member uuid := private.require_member();
   v_save app.saves%ROWTYPE;
   v_rating jsonb;
 BEGIN
-  IF v_member IS NULL THEN
+  IF NOT private.saves_open(v_member) THEN
     RETURN pg_catalog.jsonb_build_object('status', 'read_only');
   END IF;
   IF p_place IS NULL OR p_went IS NULL OR (NOT p_went AND (p_verdict IS NOT NULL OR p_price_bucket IS NOT NULL)) THEN
@@ -393,7 +392,7 @@ END;
 $function$;
 
 REVOKE ALL ON FUNCTION
-  private.saves_caller(),
+  private.saves_open(uuid),
   private.ask_did_you_go(integer),
   api.save_place(uuid),
   api.unsave_place(uuid),
