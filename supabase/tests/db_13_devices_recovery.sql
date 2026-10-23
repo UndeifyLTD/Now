@@ -3,7 +3,7 @@
 -- adding a recovery email answers the same whoever holds the address (RV3-07) and keeps it
 -- encrypted; a phone changes only through check-code.
 BEGIN;
-SELECT plan(47);
+SELECT plan(57);
 
 UPDATE app.app_config SET value = 'false'::jsonb WHERE key = 'read_only';
 UPDATE app.rate_limits SET max_count = 1000 WHERE action IN ('register_device', 'recovery_email', 'recovery_email_target', 'recovery_email_confirm', 'change_phone');
@@ -144,8 +144,33 @@ SELECT set_config('request.jwt.claims', '', true);
 CREATE TEMP TABLE db13_second AS SELECT admin_api.claim_emails(10) AS r;
 SELECT pg_temp.as_member(2);
 SELECT is(
-  api.confirm_recovery_email((SELECT item ->> 'token' FROM db13_second, jsonb_array_elements(r) AS item WHERE item ->> 'kind' = 'verify_recovery_email')) ->> 'status',
-  'verified', 'a new address replaces the old one'
+  api.confirm_recovery_email((SELECT item ->> 'token' FROM db13_second, jsonb_array_elements(r) AS item WHERE item ->> 'kind' = 'verify_recovery_email')),
+  jsonb_build_object('status', 'pending', 'takes_effect_on', private.lagos_date(now() + interval '24 hours')),
+  'a replacement waits 24 hours (NOW-SF-141)'
+);
+SELECT ok(
+  (SELECT email_hmac = private.account_hmac('email:ada@example.com') AND pending_hmac IS NOT NULL FROM app.recovery_emails WHERE member_id = pg_temp.m(2))
+    AND pg_temp.jobs('recovery_email_changed') = 0,
+  'meanwhile the old address stays in force'
+);
+SELECT ok((api.get_settings() ->> 'recovery_email_change_on') IS NOT NULL, 'and the member sees when it takes effect');
+SELECT is(api.cancel_recovery_email_change() ->> 'status', 'cancelled', 'the member can stop it');
+SELECT ok((SELECT pending_hmac IS NULL FROM app.recovery_emails WHERE member_id = pg_temp.m(2)), 'which drops the replacement');
+CREATE FUNCTION pg_temp.wait_new() RETURNS void LANGUAGE sql AS $$
+  UPDATE app.recovery_emails AS email
+  SET pending_cipher = request.email_cipher, pending_hmac = request.email_hmac, change_after = now() + interval '24 hours'
+  FROM app.recovery_email_requests AS request
+  WHERE email.member_id = pg_temp.m(2) AND request.member_id = pg_temp.m(2)
+    AND request.email_hmac = private.account_hmac('email:ada.new@example.com');
+$$;
+SELECT pg_temp.wait_new();
+SELECT set_config('request.jwt.claims', '', true);
+SELECT is(private.apply_due_recovery_email_changes(), 0, 'nothing applies before its 24 hours');
+SELECT is(admin_api.confirm_recovery_email_change(pg_temp.m(2)) ->> 'status', 'changed', 'a fresh code to the current phone applies it at once');
+SELECT is(admin_api.confirm_recovery_email_change(pg_temp.m(2)) ->> 'status', 'nothing_waiting', 'once');
+SELECT ok(
+  (SELECT email_hmac = private.account_hmac('email:ada.new@example.com') FROM app.recovery_emails WHERE member_id = pg_temp.m(2)),
+  'the new address is now the recovery email'
 );
 SELECT ok(
   pg_temp.jobs('recovery_email_changed') = 1
@@ -185,6 +210,20 @@ SELECT ok(
   'logged, and the recovery address told'
 );
 SELECT ok(EXISTS (SELECT 1 FROM auth.sessions WHERE user_id = pg_temp.m(2)), 'the member stays signed in');
+
+-- After 24 hours a waiting replacement applies by itself; logging out everywhere cancels one.
+UPDATE app.recovery_emails AS email
+SET pending_cipher = request.email_cipher, pending_hmac = request.email_hmac, change_after = now() - interval '1 minute'
+FROM app.recovery_email_requests AS request
+WHERE email.member_id = pg_temp.m(2) AND request.member_id = pg_temp.m(2)
+  AND request.email_hmac = private.account_hmac('email:ada@example.com');
+SELECT is(private.apply_due_recovery_email_changes(), 1, 'a replacement whose 24 hours are up applies');
+SELECT pg_temp.wait_new();
+SELECT private.end_all_sessions(pg_temp.m(2));
+SELECT ok(
+  (SELECT pending_hmac IS NULL AND email_hmac = private.account_hmac('email:ada@example.com') FROM app.recovery_emails WHERE member_id = pg_temp.m(2)),
+  'logging out of all devices cancels a waiting replacement, so the owner can stop a thief''s swap'
+);
 
 -- No one floods an inbox through many accounts (review M1).
 UPDATE app.rate_limits SET max_count = 1 WHERE action = 'recovery_email_target';
