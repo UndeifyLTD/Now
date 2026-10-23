@@ -3,7 +3,7 @@
 -- rating status (FR-POST-16), founder settings, health facts; each logged when it takes access away
 -- (rule 9), none callable from the API.
 BEGIN;
-SELECT plan(46);
+SELECT plan(54);
 
 -- Posts are fixtures here: bulk mode with no member signed in (DB-34).
 SELECT set_config('now.bulk_mode', 'on', true);
@@ -56,18 +56,31 @@ SELECT ok(
 SELECT pg_temp.post(1, 1, 'live');
 INSERT INTO app.feed_items (member_id, post_id, author_id, published_on, day_rank)
 VALUES (pg_temp.m(2), pg_temp.p(1), pg_temp.m(1), DATE '2026-10-20', 42);
+-- From here the publish-step guard is on: keep must pass it by itself.
+SELECT set_config('now.bulk_mode', '', true);
 SELECT is(private.set_post_state(pg_temp.p(1), 'hide'), 'hidden', 'staff hide a live post');
 SELECT is(pg_temp.logged('post_hidden', pg_temp.p(1)), 1::bigint, 'and the hide is logged');
 SELECT is(
   (SELECT count(*) FROM app.feed_items WHERE post_id = pg_temp.p(1)), 1::bigint, 'its inbox rows stay, so keep can restore it'
 );
-SELECT is(private.set_post_state(pg_temp.p(1), 'keep'), 'live', 'keep returns it to live');
+SELECT throws_ok(
+  format('UPDATE app.posts SET status = %L WHERE id = %L', 'live', pg_temp.p(1)), '23514', NULL,
+  'with the guard on, a hidden post can''t be made live by hand'
+);
+SELECT is(private.set_post_state(pg_temp.p(1), 'keep'), 'live', 'keep returns it to live through the guard');
 SELECT is(
   (SELECT row(published_on, day_rank)::text FROM app.posts WHERE id = pg_temp.p(1)), '(2026-10-20,42)',
   'exactly as it was: same date and rank'
 );
 SELECT throws_ok(format('SELECT private.set_post_state(%L, %L)', pg_temp.p(1), 'keep'), 'PT400', NULL, 'keep only works on a hidden post');
+SELECT set_config('now.bulk_mode', 'on', true);
 SELECT pg_temp.post(2, 1, 'scheduled');
+SELECT pg_temp.post(7, 4, 'hidden');
+SELECT set_config('now.bulk_mode', '', true);
+UPDATE app.members SET status = 'pending_deletion' WHERE id = pg_temp.m(4);
+SELECT throws_ok(
+  format('SELECT private.set_post_state(%L, %L)', pg_temp.p(7), 'keep'), 'PT400', NULL, 'keep refuses a post whose author isn''t active'
+);
 SELECT throws_ok(format('SELECT private.set_post_state(%L, %L)', pg_temp.p(2), 'hide'), 'PT400', NULL, 'a post not yet live can''t be hidden');
 SELECT throws_ok(format('SELECT private.set_post_state(%L, %L)', pg_temp.p(2), 'publish'), 'PT400', NULL, 'an unknown action is a bad request');
 SELECT is(private.set_post_state(pg_temp.p(1), 'remove'), 'removed', 'staff remove a post');
@@ -76,6 +89,7 @@ SELECT ok(
   'the removal is logged and its inbox rows go'
 );
 SELECT throws_ok(format('SELECT private.set_post_state(%L, %L)', pg_temp.p(1), 'keep'), 'PT400', NULL, 'a removed post stays removed');
+SELECT set_config('now.bulk_mode', 'on', true);
 SELECT pg_temp.post(3, 1, 'held');
 SELECT is(private.set_post_state(pg_temp.p(3), 'remove'), 'removed', 'a held post can be removed');
 SELECT is((SELECT held_reason FROM app.posts WHERE id = pg_temp.p(3)), NULL, 'and loses its hold reason');
@@ -188,6 +202,24 @@ SELECT is(private.set_app_config('burst_mode', '"hold"'), '"flag"'::jsonb, 'the 
 SELECT throws_ok($$SELECT private.set_app_config('burst_mode', '"off"')$$, 'PT400', NULL, 'only to flag or hold');
 SELECT throws_ok($$SELECT private.set_app_config('read_only', '"yes"')$$, 'PT400', NULL, 'a switch stays a true or false');
 SELECT throws_ok($$SELECT private.set_app_config('no_such_key', 'true')$$, 'PT404', NULL, 'no new keys');
+SELECT throws_ok($$SELECT private.set_app_config('place_ranking', '{}')$$, 'PT400', NULL, 'the ranking settings can''t be emptied');
+SELECT throws_ok($$SELECT private.set_app_config('place_ranking', 'null')$$, 'PT400', NULL, 'or nulled');
+SELECT throws_ok(
+  $$SELECT private.set_app_config('ai_limits', '{"per_member_per_day": -1, "daily_budget_usd": 5, "monthly_cap_usd": null}')$$,
+  'PT400', NULL, 'a limit can''t go negative'
+);
+SELECT lives_ok(
+  $$SELECT private.set_app_config('ai_limits', '{"per_member_per_day": 30, "daily_budget_usd": 5, "monthly_cap_usd": 20}')$$,
+  'a cap can be set'
+);
+SELECT lives_ok(
+  $$SELECT private.set_app_config('ai_limits', '{"per_member_per_day": 30, "daily_budget_usd": 5, "monthly_cap_usd": null}')$$,
+  'and switched off again (the feature then fails closed)'
+);
+SELECT throws_ok(
+  $$SELECT private.set_app_config('ai_limits', '{"per_member_per_day": 30, "daily_budget_usd": null, "monthly_cap_usd": null}')$$,
+  'PT400', NULL, 'but a daily budget stays a number'
+);
 
 -- Health facts: counts only.
 SELECT ok(

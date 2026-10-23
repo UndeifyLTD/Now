@@ -10,7 +10,9 @@ BEGIN;
 --   hide    a live post is taken down pending a decision; its date, rank, audience and inbox rows
 --           stay, so "keep" can restore it exactly
 --   keep    a hidden post returns to live exactly as it was: no new date, snapshot, inbox rows or
---           notification (the publish-step guard's one exception besides publish_post)
+--           notification (the publish-step guard's one exception besides publish_post); only while
+--           its author is active. Not logged: revocation_log holds only removals, so after a
+--           restore staff re-run keep and unban (accepted, DB-57 review L1; restore procedure)
 --   remove  any post not yet removed or deleted is removed for good; its inbox rows go
 -- Clearing a hold is not here: a never-live held post goes out only through publish_post (DB-61).
 -- Anything else is a bad request.
@@ -34,6 +36,13 @@ BEGIN
     PERFORM private.log_revocation('post_hidden', ARRAY[p_post]);
     RETURN 'hidden';
   ELSIF p_action = 'keep' AND v_status = 'hidden' THEN
+    -- A banned author's, or one deleting their account, stays down (DB-57 review L2).
+    IF NOT EXISTS (
+      SELECT 1 FROM app.posts AS post JOIN app.members AS member ON member.id = post.author_id
+      WHERE post.id = p_post AND member.status = 'active'
+    ) THEN
+      PERFORM private.bad_request();
+    END IF;
     PERFORM pg_catalog.set_config('now.go_live', p_post::text, true);
     UPDATE app.posts SET status = 'live' WHERE id = p_post;
     PERFORM pg_catalog.set_config('now.go_live', '', true);
@@ -226,14 +235,16 @@ AS $function$
 DECLARE
   v_rating app.ratings%ROWTYPE;
 BEGIN
-  SELECT * INTO v_rating FROM app.ratings WHERE id = p_rating FOR UPDATE;
+  SELECT * INTO v_rating FROM app.ratings WHERE id = p_rating;
   IF NOT FOUND THEN
     PERFORM private.not_found();
   END IF;
-  -- The member's ratings of the place take turns, as in take_rating.
+  -- The member's ratings of the place take turns, as in take_rating: the advisory lock first, then
+  -- the row, in the same order, so the two can never deadlock (DB-57 review M2).
   PERFORM pg_catalog.pg_advisory_xact_lock(
     pg_catalog.hashtextextended('rating:' || v_rating.member_id::text || ':' || v_rating.place_id::text, 0)
   );
+  SELECT * INTO v_rating FROM app.ratings WHERE id = p_rating FOR UPDATE;
 
   IF p_status = 'held' AND v_rating.status IN ('active', 'pending') THEN
     UPDATE app.ratings SET status = 'held' WHERE id = p_rating;
@@ -257,10 +268,57 @@ BEGIN
 END;
 $function$;
 
+-- True when p_new has the shape of p_old (DB-57 review M1): the same JSON type, numbers at least
+-- 0, and for an object the same keys, each with a value of the same shape, in turn. A null may
+-- become a string or a number (a version or a cap being set), and only a monthly cap may go back
+-- to null, which switches its feature off (get_app_config fails closed).
+CREATE FUNCTION private.config_shape_ok(p_old jsonb, p_new jsonb, p_key text)
+RETURNS boolean
+LANGUAGE plpgsql
+IMMUTABLE
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_old_type text := pg_catalog.jsonb_typeof(p_old);
+  v_new_type text := pg_catalog.jsonb_typeof(p_new);
+  v_key text;
+BEGIN
+  IF p_new IS NULL THEN
+    RETURN false;
+  END IF;
+  IF v_old_type = 'null' THEN
+    RETURN v_new_type IN ('null', 'string', 'number') AND (v_new_type <> 'number' OR (p_new #>> '{}')::numeric >= 0);
+  END IF;
+  IF v_new_type = 'null' THEN
+    RETURN v_old_type = 'number' AND p_key IN ('monthly_cap_usd', 'foreign_monthly_cap_usd');
+  END IF;
+  IF v_new_type <> v_old_type THEN
+    RETURN false;
+  END IF;
+  IF v_new_type = 'number' THEN
+    RETURN (p_new #>> '{}')::numeric >= 0;
+  END IF;
+  IF v_new_type = 'object' THEN
+    IF (SELECT pg_catalog.array_agg(key ORDER BY key) FROM pg_catalog.jsonb_object_keys(p_old) AS key)
+      IS DISTINCT FROM (SELECT pg_catalog.array_agg(key ORDER BY key) FROM pg_catalog.jsonb_object_keys(p_new) AS key)
+    THEN
+      RETURN false;
+    END IF;
+    FOR v_key IN SELECT key FROM pg_catalog.jsonb_object_keys(p_old) AS key LOOP
+      IF NOT private.config_shape_ok(p_old -> v_key, p_new -> v_key, v_key) THEN
+        RETURN false;
+      END IF;
+    END LOOP;
+  END IF;
+  RETURN true;
+END;
+$function$;
+
 -- Founder settings (FR-POST-17's global mode, the switches, the limits): only keys that exist, and
--- only a value of the same JSON type (a null value may become a string or a number), so a typo
--- can't add a key or turn a switch into text. burst_mode is flag or hold. Returns the old value
--- for the audit log (DB-07).
+-- only a value of the same shape (config_shape_ok), so a typo can't add a key, turn a switch into
+-- text, or empty the ranking settings or a budget and freeze the totals or lift a cap. burst_mode
+-- is flag or hold. Returns the old value for the audit log (DB-07).
 CREATE FUNCTION private.set_app_config(p_key text, p_value jsonb)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -275,11 +333,8 @@ BEGIN
   IF NOT FOUND THEN
     PERFORM private.not_found();
   END IF;
-  IF p_value IS NULL
-    OR (pg_catalog.jsonb_typeof(v_old) <> 'null' AND pg_catalog.jsonb_typeof(p_value) NOT IN (pg_catalog.jsonb_typeof(v_old), 'null'))
-    OR (pg_catalog.jsonb_typeof(v_old) = 'null' AND pg_catalog.jsonb_typeof(p_value) NOT IN ('null', 'string', 'number'))
+  IF NOT private.config_shape_ok(v_old, p_value, p_key)
     OR (p_key = 'burst_mode' AND p_value NOT IN ('"flag"'::jsonb, '"hold"'::jsonb))
-    OR (pg_catalog.jsonb_typeof(v_old) = 'boolean' AND pg_catalog.jsonb_typeof(p_value) <> 'boolean')
   THEN
     PERFORM private.bad_request();
   END IF;
@@ -538,6 +593,7 @@ REVOKE ALL ON FUNCTION
   private.apply_sanction(uuid, text, timestamptz),
   private.set_rating_status(uuid, text),
   private.set_app_config(text, jsonb),
+  private.config_shape_ok(jsonb, jsonb, text),
   private.health_facts()
 FROM PUBLIC, anon, authenticated, service_role;
 
