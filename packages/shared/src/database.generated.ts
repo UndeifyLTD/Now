@@ -26,7 +26,20 @@ export type Database = {
       finish_pushes: { Args: { p_messages: number[] }; Returns: number };
       remove_beta_testers: { Args: { p_phones: string[] }; Returns: number };
       remove_push_tokens: { Args: { p_tokens: string[] }; Returns: number };
+      sign_in_gate: {
+        Args: { p_install_id: string; p_member: string };
+        Returns: Json;
+      };
       sms_allowed: { Args: { p_phone: string }; Returns: boolean };
+      verify_sign_in_email_code: {
+        Args: {
+          p_check: string;
+          p_code: string;
+          p_install_id: string;
+          p_member: string;
+        };
+        Returns: Json;
+      };
     };
     Enums: {
       [_ in never]: never;
@@ -519,6 +532,7 @@ export type Database = {
       };
       email_jobs: {
         Row: {
+          check_id: string | null;
           created_at: string;
           id: string;
           kind: string;
@@ -528,6 +542,7 @@ export type Database = {
           to_cipher: string | null;
         };
         Insert: {
+          check_id?: string | null;
           created_at?: string;
           id?: string;
           kind: string;
@@ -537,6 +552,7 @@ export type Database = {
           to_cipher?: string | null;
         };
         Update: {
+          check_id?: string | null;
           created_at?: string;
           id?: string;
           kind?: string;
@@ -546,6 +562,13 @@ export type Database = {
           to_cipher?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'email_jobs_check_id_fkey';
+            columns: ['check_id'];
+            isOneToOne: false;
+            referencedRelation: 'sign_in_email_checks';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'email_jobs_member_id_fkey';
             columns: ['member_id'];
@@ -1887,6 +1910,47 @@ export type Database = {
         };
         Relationships: [];
       };
+      sign_in_email_checks: {
+        Row: {
+          code_hash: string | null;
+          created_at: string;
+          expires_at: string;
+          id: string;
+          install_hash: string;
+          member_id: string;
+          tries: number;
+          verified_at: string | null;
+        };
+        Insert: {
+          code_hash?: string | null;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          install_hash: string;
+          member_id: string;
+          tries?: number;
+          verified_at?: string | null;
+        };
+        Update: {
+          code_hash?: string | null;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          install_hash?: string;
+          member_id?: string;
+          tries?: number;
+          verified_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'sign_in_email_checks_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -3108,6 +3172,7 @@ export type Database = {
       };
       is_reserved_name: { Args: { p_name: string }; Returns: boolean };
       lagos_date: { Args: { p_at?: string }; Returns: string };
+      last_used_at: { Args: { p_member: string }; Returns: string };
       log_event: {
         Args: { p_member?: string; p_name: string; p_props: Json };
         Returns: undefined;

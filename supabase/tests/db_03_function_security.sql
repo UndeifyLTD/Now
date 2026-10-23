@@ -44,6 +44,8 @@ VALUES
   ('admin_api', 'confirm_recovery_email_change', 'p_member uuid, p_change uuid', ARRAY['service_role']),
   ('admin_api', 'change_phone', 'p_member uuid, p_new_phone text', ARRAY['service_role']),
   ('admin_api', 'claim_emails', 'p_limit integer', ARRAY['service_role']),
+  ('admin_api', 'sign_in_gate', 'p_member uuid, p_install_id uuid', ARRAY['service_role']),
+  ('admin_api', 'verify_sign_in_email_code', 'p_member uuid, p_check uuid, p_install_id uuid, p_code text', ARRAY['service_role']),
   ('admin_api', 'finish_emails', 'p_messages bigint[]', ARRAY['service_role']),
   ('api', 'log_ui_events', 'p_events jsonb', ARRAY['anon', 'authenticated']),
   ('api', 'log_share_page_open', 'p_has_app boolean', ARRAY['anon']),
@@ -244,6 +246,8 @@ VALUES
   ('finish_founder_alerts', 'p_messages bigint[]', 'DB-44: the jobs function confirms safety alerts sent'),
   ('change_phone', 'p_member uuid, p_new_phone text', 'DB-13: check-code applies a phone change after both codes'),
   ('claim_emails', 'p_limit integer', 'DB-13: the jobs function takes emails to send'),
+  ('sign_in_gate', 'p_member uuid, p_install_id uuid', 'DB-59: check-code asks whether a dormant account needs the recovery email'),
+  ('verify_sign_in_email_code', 'p_member uuid, p_check uuid, p_install_id uuid, p_code text', 'DB-59: check-code checks the recovery-email code'),
   ('finish_emails', 'p_messages bigint[]', 'DB-13: the jobs function confirms emails sent'),
   ('confirm_recovery_email_change', 'p_member uuid, p_change uuid', 'DB-13: check-code applies a recovery-email replacement after a fresh code');
 
