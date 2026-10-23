@@ -133,11 +133,14 @@ BEGIN
   IF v_old.email_hmac IS NULL THEN
     -- A first address. From a phone this member first signed in on within the last day it waits
     -- like a replacement (hold review L1); otherwise it applies at once.
-    v_new_phone := EXISTS (
+    -- Fails closed: only a session positively tied to this member's phone, first used before
+    -- yesterday, applies at once; anything else waits.
+    v_new_phone := NOT EXISTS (
       SELECT 1 FROM app.devices AS device
       JOIN app.known_installs AS install ON install.member_id = device.member_id AND install.install_hash = device.install_hash
-      WHERE device.session_id = NULLIF(auth.jwt() ->> 'session_id', '')::uuid
-        AND install.first_seen_on >= private.lagos_date() - 1
+      WHERE device.member_id = v_member
+        AND device.session_id = NULLIF(auth.jwt() ->> 'session_id', '')::uuid
+        AND install.first_seen_on < private.lagos_date() - 1
     );
     BEGIN
       IF v_new_phone THEN
