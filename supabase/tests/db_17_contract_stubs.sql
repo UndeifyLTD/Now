@@ -11,7 +11,7 @@ SELECT is(
       AND pg_catalog.pg_get_function_result(procedure.oid) = 'void'
   ),
   4::bigint,
-  'the four private contracts exist with void return types (notify is real since DB-44)'
+  'the four private contracts exist with void return types (notify and log_event are real since DB-44 and DB-46)'
 );
 
 SELECT throws_ok(
@@ -21,7 +21,7 @@ SELECT throws_ok(
 );
 SELECT lives_ok(
   $$SELECT private.log_event('db17_test', '{}'::jsonb)$$,
-  'log_event stub is callable and has no side effects'
+  'log_event drops an unknown event without an error (DB-46)'
 );
 SELECT lives_ok(
   $$SELECT private.seed_inbox('00000000-0000-4000-8000-000000000001'::uuid, '00000000-0000-4000-8000-000000000002'::uuid)$$,

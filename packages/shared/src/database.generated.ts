@@ -27,7 +27,69 @@ export type Database = {
   };
   analytics: {
     Tables: {
-      [_ in never]: never;
+      events: {
+        Row: {
+          analytics_id: string | null;
+          at: string | null;
+          cohort: string | null;
+          id: number;
+          name: string;
+          on_date: string;
+          props: Json;
+        };
+        Insert: {
+          analytics_id?: string | null;
+          at?: string | null;
+          cohort?: string | null;
+          id?: never;
+          name: string;
+          on_date: string;
+          props?: Json;
+        };
+        Update: {
+          analytics_id?: string | null;
+          at?: string | null;
+          cohort?: string | null;
+          id?: never;
+          name?: string;
+          on_date?: string;
+          props?: Json;
+        };
+        Relationships: [];
+      };
+      settings: {
+        Row: {
+          exact_times: boolean;
+          id: boolean;
+        };
+        Insert: {
+          exact_times?: boolean;
+          id?: boolean;
+        };
+        Update: {
+          exact_times?: boolean;
+          id?: boolean;
+        };
+        Relationships: [];
+      };
+      weekly_reports: {
+        Row: {
+          made_at: string;
+          report: Json;
+          week_end: string;
+        };
+        Insert: {
+          made_at?: string;
+          report: Json;
+          week_end: string;
+        };
+        Update: {
+          made_at?: string;
+          report?: Json;
+          week_end?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -111,6 +173,8 @@ export type Database = {
       get_notifications: { Args: { p_cursor: string }; Returns: Json };
       get_saved: { Args: { p_cursor: string }; Returns: Json };
       get_settings: { Args: never; Returns: Json };
+      log_share_page_open: { Args: { p_has_app?: boolean }; Returns: undefined };
+      log_ui_events: { Args: { p_events: Json }; Returns: Json };
       mark_been_here: {
         Args: { p_been: boolean; p_place: string };
         Returns: Json;
@@ -2670,6 +2734,9 @@ export type Database = {
         Args: { p_kind: string; p_ref: string };
         Returns: string;
       };
+      analytics_event_names: { Args: never; Returns: string[] };
+      analytics_id: { Args: { p_member: string }; Returns: string };
+      analytics_props_ok: { Args: { p_props: Json }; Returns: boolean };
       apply_overture_import: {
         Args: { p_min_confidence?: number; p_release: string };
         Returns: Json;
@@ -2708,6 +2775,7 @@ export type Database = {
         Args: { p_cursor: string; p_kind: string };
         Returns: Json;
       };
+      delete_beta_events: { Args: { p_through: string }; Returns: number };
       drop_from_inbox: {
         Args: { p_author: string; p_member: string };
         Returns: undefined;
@@ -2772,7 +2840,10 @@ export type Database = {
       };
       is_reserved_name: { Args: { p_name: string }; Returns: boolean };
       lagos_date: { Args: { p_at?: string }; Returns: string };
-      log_event: { Args: { p_name: string; p_props: Json }; Returns: undefined };
+      log_event: {
+        Args: { p_member?: string; p_name: string; p_props: Json };
+        Returns: undefined;
+      };
       log_revocation: {
         Args: { p_ids: string[]; p_kind: string; p_new_value?: string };
         Returns: undefined;
@@ -2786,6 +2857,7 @@ export type Database = {
         Returns: undefined;
       };
       may_go_live: { Args: { p_post: string }; Returns: boolean };
+      measure: { Args: { p_count: number; p_members: number }; Returns: Json };
       member_clock: {
         Args: { p_at: string; p_time_zone: string };
         Returns: string;
@@ -2929,11 +3001,13 @@ export type Database = {
         Returns: Json;
       };
       too_many: { Args: never; Returns: undefined };
+      ui_event_props: { Args: { p_name: string; p_props: Json }; Returns: Json };
       username_skeleton: { Args: { p_name: string }; Returns: string };
       verify_receipt: {
         Args: { p_member: string; p_receipt: string };
         Returns: string;
       };
+      weekly_report: { Args: { p_week_end?: string }; Returns: Json };
     };
     Enums: {
       [_ in never]: never;

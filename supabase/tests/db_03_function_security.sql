@@ -36,6 +36,8 @@ VALUES
   ('api', 'answer_did_you_go', 'p_place uuid, p_went boolean, p_verdict text, p_price_bucket text', ARRAY['authenticated']),
   ('api', 'get_saved', 'p_cursor text', ARRAY['authenticated']),
   ('api', 'get_notifications', 'p_cursor text', ARRAY['authenticated']),
+  ('api', 'log_ui_events', 'p_events jsonb', ARRAY['anon', 'authenticated']),
+  ('api', 'log_share_page_open', 'p_has_app boolean', ARRAY['anon']),
   ('api', 'find_same_place', 'p_name text, p_lat double precision, p_lng double precision', ARRAY['authenticated']),
   ('api', 'add_place', 'p_name text, p_category text, p_lat double precision, p_lng double precision, p_not_same uuid[]', ARRAY['authenticated']),
   ('api', 'set_notification_prefs', 'p_off text[]', ARRAY['authenticated']),

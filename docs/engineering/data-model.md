@@ -39,7 +39,7 @@
 | **Notification settings** (`notification_prefs`) | member ID, the types switched off | Yes | The member |
 | **Push token** (`push_tokens`) | member ID, Expo push token, last registered | Yes | Nobody (system) |
 | **Founder alert** (`founder_alerts`) | kind (safety category or stalled job), moderation item, created, sent | No member data | Founders |
-| **Analytics event** | pseudonymous member ID, event name, properties (no free text, no exact location), time | Pseudonymous | Founders (aggregates) |
+| **Analytics event** (`analytics.events`, DB-46) | `analytics_id` (a keyed hash of the member ID, never the ID), cohort, event name, short coded properties (no free text, no location), date, and in the beta the time | Pseudonymous | Founders (aggregates, the weekly report). Events stay pseudonymous after an account is deleted and go with the beta's deletion or after 13 months |
 | **Place totals** | place ID, eligible public-post count, worth-it count, price bucket counts | No (derived from public posts only; no public summary below 3 eligible posts; saves and "Been here" taps excluded) | Public |
 
 Location from the phone is used for three things only (NFR-PRIV-02, D0011): centring the map and fetching nearby places, place suggestions when posting, and one exact reading for a new place's starting pin. It is never stored against a member and never written to logs; only a confirmed place pin is kept, as the place's location.
