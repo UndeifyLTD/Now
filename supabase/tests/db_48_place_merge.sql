@@ -2,7 +2,7 @@
 -- creation time), one save and one "Been here" per member, old IDs resolve to the survivor, the
 -- import's links follow it, and the record undoes it all (EC-37, FR-PLC-19).
 BEGIN;
-SELECT plan(35);
+SELECT plan(42);
 
 INSERT INTO auth.users (id, aud, role, phone)
 SELECT ('00000000-0000-4000-8000-0000000048' || lpad(n::text, 2, '0'))::uuid, 'authenticated', 'authenticated', '2348000048' || lpad(n::text, 2, '0')
@@ -16,7 +16,7 @@ CREATE FUNCTION pg_temp.m(p_n int) RETURNS uuid LANGUAGE sql AS $$
 $$;
 -- A is the duplicate, B the survivor, C was merged into A long ago, P is member 1's new place.
 CREATE FUNCTION pg_temp.pl(p_tag text) RETURNS uuid LANGUAGE sql AS $$
-  SELECT ('00000000-0000-4000-8000-00000000490' || CASE p_tag WHEN 'A' THEN '1' WHEN 'B' THEN '2' WHEN 'C' THEN '3' ELSE '4' END)::uuid;
+  SELECT ('00000000-0000-4000-8000-00000000490' || CASE p_tag WHEN 'A' THEN '1' WHEN 'B' THEN '2' WHEN 'C' THEN '3' WHEN 'D' THEN '5' WHEN 'E' THEN '6' ELSE '4' END)::uuid;
 $$;
 INSERT INTO app.places (id, name, category_id, geom, source, status, overture_id)
 VALUES (pg_temp.pl('A'), 'Cafe One', 'cafe', extensions.ST_SetSRID(extensions.ST_MakePoint(3.41, 6.44), 4326), 'overture', 'live', 'ovt-db48-aaaa');
@@ -163,6 +163,48 @@ SELECT is(
   (SELECT row(status, added_by)::text FROM app.places WHERE id = pg_temp.pl('P')), '(pending,)',
   'undone, it is pending again with nobody linked, so only the team sees it'
 );
+
+-- The rating that counts is kept (review M1); writes racing a merge follow it (H1); an undo
+-- never brings back what the member removed since (M2); old merges lose their member data (M3).
+INSERT INTO app.places (id, name, category_id, geom, source, status) VALUES
+  (pg_temp.pl('D'), 'Grill House', 'restaurant', extensions.ST_SetSRID(extensions.ST_MakePoint(3.42, 6.45), 4326), 'team', 'live'),
+  (pg_temp.pl('E'), 'Grill House VI', 'restaurant', extensions.ST_SetSRID(extensions.ST_MakePoint(3.4201, 6.45), 4326), 'team', 'live');
+INSERT INTO app.ratings (id, member_id, place_id, verdict, source, source_id, status, active_from, created_at) VALUES
+  ('00000000-0000-4000-8000-0000000049f4', pg_temp.m(3), pg_temp.pl('D'), 'worth_it', 'post', '00000000-0000-4000-8000-0000000049e2', 'active', now() - interval '20 days', now() - interval '20 days'),
+  ('00000000-0000-4000-8000-0000000049f5', pg_temp.m(3), pg_temp.pl('E'), 'no', 'did_you_go', '00000000-0000-4000-8000-0000000049e3', 'active', now() - interval '1 day', now() - interval '1 day');
+INSERT INTO app.saves (id, member_id, place_id, created_at) VALUES
+  ('00000000-0000-4000-8000-0000000049d4', pg_temp.m(3), pg_temp.pl('D'), now() - interval '6 days'),
+  ('00000000-0000-4000-8000-0000000049d5', pg_temp.m(3), pg_temp.pl('E'), now() - interval '2 days');
+CREATE TEMP TABLE db48_second AS SELECT private.merge_places(pg_temp.pl('D'), pg_temp.pl('E')) AS id;
+SELECT is(
+  (SELECT array_agg(row(id, status)::text ORDER BY id) FROM app.ratings WHERE member_id = pg_temp.m(3)),
+  ARRAY['(00000000-0000-4000-8000-0000000049f4,active)', '(00000000-0000-4000-8000-0000000049f5,superseded)'],
+  'a post''s rating, which counts, beats a newer "Did you go?" one, which never does'
+);
+INSERT INTO app.saves (member_id, place_id) VALUES (pg_temp.m(2), pg_temp.pl('D'));
+SELECT is(
+  (SELECT place_id FROM app.saves WHERE member_id = pg_temp.m(2) AND place_id IN (pg_temp.pl('D'), pg_temp.pl('E'))), pg_temp.pl('E'),
+  'a save written at a merged place follows it to the survivor'
+);
+SELECT throws_ok(
+  format($$INSERT INTO app.ratings (member_id, place_id, verdict, source, source_id) VALUES (%L, %L, 'mid', 'post', %L)$$,
+    pg_temp.m(2), pg_temp.pl('D'), '00000000-0000-4000-8000-0000000049e4'),
+  'PT404', NULL, 'a rating there is "not found", so the member rates the survivor'
+);
+DELETE FROM app.saves WHERE id = '00000000-0000-4000-8000-0000000049d5';
+SELECT private.unmerge_places((SELECT id FROM db48_second));
+SELECT ok(
+  NOT EXISTS (SELECT 1 FROM app.saves WHERE member_id = pg_temp.m(3)),
+  'undoing never brings back a save the member removed since'
+);
+CREATE TEMP TABLE db48_third AS SELECT private.merge_places(pg_temp.pl('D'), pg_temp.pl('E')) AS id;
+UPDATE app.place_merges SET merged_at = now() - interval '91 days' WHERE id = (SELECT id FROM db48_third);
+SELECT ok((private.cleanup() ->> 'merges_purged')::integer >= 2, 'the daily clean-up empties member data from old and undone merges');
+SELECT is(
+  (SELECT row(cardinality(saves), jsonb_array_length(saves_dropped), purged_at IS NOT NULL)::text FROM app.place_merges WHERE id = (SELECT id FROM db48_third)),
+  '(0,0,t)', 'so the record keeps no member''s save'
+);
+SELECT throws_ok(format('SELECT private.unmerge_places(%L)', (SELECT id FROM db48_third)), 'PT404', NULL, 'and a purged merge can''t be undone');
 
 SELECT * FROM finish();
 ROLLBACK;
