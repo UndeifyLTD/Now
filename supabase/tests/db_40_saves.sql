@@ -13,6 +13,10 @@ FROM generate_series(1, 3) AS n;
 INSERT INTO auth.sessions (id, user_id, created_at)
 SELECT ('00000000-0000-4000-8000-0000000041' || lpad(n::text, 2, '0'))::uuid, ('00000000-0000-4000-8000-0000000040' || lpad(n::text, 2, '0'))::uuid, now()
 FROM generate_series(1, 3) AS n;
+-- DB-13: every member call needs the session's install registered.
+INSERT INTO app.devices (session_id, member_id, install_hash)
+SELECT session.id, session.user_id, repeat('d', 64) FROM auth.sessions AS session
+WHERE NOT EXISTS (SELECT 1 FROM app.devices AS device WHERE device.session_id = session.id);
 INSERT INTO app.members (id, username)
 SELECT ('00000000-0000-4000-8000-0000000040' || lpad(n::text, 2, '0'))::uuid, 'db40_' || n FROM generate_series(1, 3) AS n;
 INSERT INTO app.member_private (member_id, is_18_plus, rules_version)

@@ -36,6 +36,13 @@ VALUES
   ('api', 'answer_did_you_go', 'p_place uuid, p_went boolean, p_verdict text, p_price_bucket text', ARRAY['authenticated']),
   ('api', 'get_saved', 'p_cursor text', ARRAY['authenticated']),
   ('api', 'get_notifications', 'p_cursor text', ARRAY['authenticated']),
+  ('api', 'register_device', 'p_install_id uuid', ARRAY['authenticated']),
+  ('api', 'log_out_all_devices', '', ARRAY['authenticated']),
+  ('api', 'add_recovery_email', 'p_email text', ARRAY['authenticated']),
+  ('api', 'confirm_recovery_email', 'p_token text', ARRAY['authenticated']),
+  ('admin_api', 'change_phone', 'p_member uuid, p_new_phone text', ARRAY['service_role']),
+  ('admin_api', 'claim_emails', 'p_limit integer', ARRAY['service_role']),
+  ('admin_api', 'finish_emails', 'p_messages bigint[]', ARRAY['service_role']),
   ('api', 'log_ui_events', 'p_events jsonb', ARRAY['anon', 'authenticated']),
   ('api', 'log_share_page_open', 'p_has_app boolean', ARRAY['anon']),
   ('api', 'find_same_place', 'p_name text, p_lat double precision, p_lng double precision', ARRAY['authenticated']),
@@ -192,7 +199,8 @@ VALUES
     'p_username text, p_display_name text, p_dob date, p_invite_code text, p_rules_version integer, p_account_type text, p_interests text[]',
     'DB-11: makes the profile, so there is no member yet; checks the session itself'
   ),
-  ('api', 'accept_rules', 'p_rules_version integer', 'DB-11: the way out of "rules"; checks session, profile and status itself');
+  ('api', 'accept_rules', 'p_rules_version integer', 'DB-11: the way out of "rules"; checks session, profile and status itself'),
+  ('api', 'register_device', 'p_install_id uuid', 'DB-13: the way out of "device required"; checks session, profile and status itself');
 
 SELECT ok(
   NOT EXISTS (
@@ -230,7 +238,10 @@ VALUES
   ('finish_pushes', 'p_messages bigint[]', 'DB-44: the jobs function confirms pushes sent'),
   ('remove_push_tokens', 'p_tokens text[]', 'DB-44: push_receipts removes dead tokens'),
   ('claim_founder_alerts', 'p_limit integer', 'DB-44: the jobs function takes safety alerts to send'),
-  ('finish_founder_alerts', 'p_messages bigint[]', 'DB-44: the jobs function confirms safety alerts sent');
+  ('finish_founder_alerts', 'p_messages bigint[]', 'DB-44: the jobs function confirms safety alerts sent'),
+  ('change_phone', 'p_member uuid, p_new_phone text', 'DB-13: check-code applies a phone change after both codes'),
+  ('claim_emails', 'p_limit integer', 'DB-13: the jobs function takes emails to send'),
+  ('finish_emails', 'p_messages bigint[]', 'DB-13: the jobs function confirms emails sent');
 
 SELECT ok(
   NOT EXISTS (

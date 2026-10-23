@@ -61,6 +61,10 @@ INSERT INTO auth.users (id, aud, role)
 VALUES ('00000000-0000-4000-8000-000000000192', 'authenticated', 'authenticated');
 INSERT INTO auth.sessions (id, user_id, created_at)
 VALUES ('00000000-0000-4000-8000-0000000019a2', '00000000-0000-4000-8000-000000000192', now());
+-- DB-13: every member call needs the session's install registered.
+INSERT INTO app.devices (session_id, member_id, install_hash)
+SELECT session.id, session.user_id, repeat('d', 64) FROM auth.sessions AS session
+WHERE NOT EXISTS (SELECT 1 FROM app.devices AS device WHERE device.session_id = session.id);
 INSERT INTO app.members (id, username) VALUES ('00000000-0000-4000-8000-000000000192', 'db19_member');
 INSERT INTO app.member_private (member_id, is_18_plus, rules_version)
 VALUES ('00000000-0000-4000-8000-000000000192', true, 1);
