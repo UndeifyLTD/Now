@@ -261,5 +261,35 @@ test('member, follow, place and post factories seed rows in the real tables', as
   assert.equal(post.author_id, author.id);
   assert.equal(post.status, 'scheduled');
   assert.equal(post.published_on, null, 'no date before the first publish');
+
+  // Clean up now rather than in after(), so the seed test below finds no member it didn't make.
+  for (const profileMember of profileMembers.splice(0)) await profileMember.dispose();
+  for (const placeId of createdPlaces.splice(0)) runQuery(`DELETE FROM app.places WHERE id = '${placeId}'`);
+});
+
+// DB-09: the development seed loads into a fresh database through `pnpm db:seed`'s command, and a
+// second run does nothing. Last, because it leaves its rows in this throwaway CI database.
+test('the development seed loads, with posts in every status, and a second run changes nothing', () => {
+  const seedFile = path.join('supabase', 'seeds', 'dev.sql');
+  const loadSeed = () =>
+    execFileSync(supabaseCommand, [...supabasePrefix, 'db', 'query', '--local', '--file', seedFile], { encoding: 'utf8' });
+  const counts = () =>
+    runQuery(`
+      SELECT
+        (SELECT count(*) FROM app.members WHERE id::text LIKE '00000000-5eed-%')::int AS members,
+        (SELECT jsonb_object_agg(status, n) FROM (
+           SELECT status, count(*)::int AS n FROM app.posts WHERE id::text LIKE '00000000-5eed-%' GROUP BY status
+         ) AS by_status) AS posts,
+        (SELECT count(*) FROM app.feed_items WHERE post_id = '00000000-5eed-4000-8000-0000000000b1')::int AS b1_inboxes
+    `)[0];
+
+  loadSeed();
+  const first = counts();
+  assert.equal(first.members, 7);
+  assert.deepEqual(first.posts, { live: 11, hidden: 1, removed: 1, held: 1, deleted: 1, scheduled: 1 });
+  assert.equal(first.b1_inboxes, 2, "Ada's public post reached her two followers through the publish step");
+
+  loadSeed();
+  assert.deepEqual(counts(), first);
 });
 });
