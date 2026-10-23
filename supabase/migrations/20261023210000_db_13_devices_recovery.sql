@@ -9,10 +9,15 @@
 -- in a queue the `jobs` function drains. Drafted by Claude for Tolu, 2026-10-23.
 BEGIN;
 
--- 30 device registrations an hour; 5 recovery-email requests a day (proposed, Tolu to confirm).
+-- 30 device registrations an hour; 5 recovery-email requests a day per member and 3 per address
+-- (so nobody can flood an inbox through many accounts; DB-13 review M1); 20 link confirmations a
+-- day (M3); 3 phone changes a day (M2) (proposed, Tolu to confirm).
 INSERT INTO app.rate_limits (action, max_count, window_seconds) VALUES
   ('register_device', 30, 3600),
-  ('recovery_email', 5, 86400)
+  ('recovery_email', 5, 86400),
+  ('recovery_email_target', 3, 86400),
+  ('recovery_email_confirm', 20, 86400),
+  ('change_phone', 3, 86400)
 ON CONFLICT (action) DO NOTHING;
 
 -- Two keys, made inside the database so their values never appear in Git or the migration
@@ -122,10 +127,15 @@ CREATE INDEX recovery_email_requests_member_idx ON app.recovery_email_requests (
 --   verify_recovery_email   to the address being added, with the verification link
 --   recovery_email_in_use   to the owner of an address someone else tried to add (RV3-07)
 --   new_sign_in, phone_changed, recovery_email_changed   to the member's recovery email (security)
+--   recovery_email_change_started   to the current address as soon as a new one is asked for, so
+--                           its owner can act before the swap (DB-13 review M4)
 -- ref is the request for the first, otherwise nothing. Kept 30 days.
 CREATE TABLE app.email_jobs (
   id uuid PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
-  kind text NOT NULL CHECK (kind IN ('verify_recovery_email', 'recovery_email_in_use', 'new_sign_in', 'phone_changed', 'recovery_email_changed')),
+  kind text NOT NULL CHECK (kind IN (
+    'verify_recovery_email', 'recovery_email_in_use', 'new_sign_in', 'phone_changed', 'recovery_email_changed',
+    'recovery_email_change_started'
+  )),
   member_id uuid REFERENCES app.members (id) ON DELETE CASCADE,
   request_id uuid REFERENCES app.recovery_email_requests (id) ON DELETE CASCADE,
   -- For recovery_email_changed: the old address, which is told too.
@@ -167,7 +177,7 @@ AS $function$
 DECLARE
   v_id uuid;
 BEGIN
-  IF p_kind IN ('new_sign_in', 'phone_changed')
+  IF p_kind IN ('new_sign_in', 'phone_changed', 'recovery_email_change_started')
     AND NOT EXISTS (SELECT 1 FROM app.recovery_emails AS email WHERE email.member_id = p_member)
   THEN
     RETURN;
@@ -287,7 +297,15 @@ BEGIN
     END IF;
     RETURN pg_catalog.jsonb_build_object('status', 'registered', 'new_device', false);
   END IF;
-  INSERT INTO app.devices (session_id, member_id, install_hash) VALUES (v_session, v_member, v_hash);
+  INSERT INTO app.devices (session_id, member_id, install_hash) VALUES (v_session, v_member, v_hash)
+  ON CONFLICT (session_id) DO NOTHING;
+  IF NOT FOUND THEN
+    -- Registered by a call at the same moment (DB-13 review L6).
+    IF (SELECT device.install_hash FROM app.devices AS device WHERE device.session_id = v_session) <> v_hash THEN
+      PERFORM private.bad_request();
+    END IF;
+    RETURN pg_catalog.jsonb_build_object('status', 'registered', 'new_device', false);
+  END IF;
 
   -- One registration at a time per member, so two sign-ins at once agree on what is new.
   PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('known_installs:' || v_member::text, 0));
@@ -310,8 +328,9 @@ $function$;
 -- "Log out of all devices" (FR-AUTH-08): every session of the member ends at once, this one too,
 -- because each API call checks the session (AD-21); their phones' push tokens go too, so no phone
 -- keeps getting their pushes (DB-44 review L1). Logged all_sessions_revoked, and each token
--- push_token_removed. Works while the app is read-only: it takes access away. {"status":
--- "signed_out"}.
+-- push_token_removed. It takes access away, so it needs only a live session: it works while the
+-- app is read-only, before the install is registered and before new rules are accepted (DB-13
+-- review L1). {"status": "signed_out"}.
 CREATE FUNCTION api.log_out_all_devices()
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -320,7 +339,7 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
-  v_member uuid := private.require_member();
+  v_member uuid := private.require_session();
 BEGIN
   PERFORM private.end_all_sessions(v_member);
   RETURN pg_catalog.jsonb_build_object('status', 'signed_out');
@@ -394,6 +413,8 @@ BEGIN
   END IF;
   PERFORM private.check_rate(v_member::text, 'recovery_email');
   v_hash := private.account_hmac('email:' || v_email);
+  -- Counted for the address whatever happens next, so the answer stays the same (review M1).
+  PERFORM private.check_rate(v_hash, 'recovery_email_target');
   SELECT email.member_id INTO v_owner FROM app.recovery_emails AS email WHERE email.email_hmac = v_hash;
   IF v_owner IS NOT NULL AND v_owner <> v_member THEN
     PERFORM private.queue_email('recovery_email_in_use', v_owner);
@@ -405,6 +426,8 @@ BEGIN
     VALUES (v_member, extensions.pgp_sym_encrypt(v_email, private.recovery_email_key()), v_hash)
     RETURNING id INTO v_request;
     PERFORM private.queue_email('verify_recovery_email', v_member, v_request);
+    -- The current address hears of it now, before any swap (review M4).
+    PERFORM private.queue_email('recovery_email_change_started', v_member);
   END IF;
   RETURN pg_catalog.jsonb_build_object('status', 'check_your_email');
 END;
@@ -430,7 +453,7 @@ BEGIN
   IF p_token IS NULL OR p_token !~ '^[0-9a-f]{64}$' THEN
     RETURN pg_catalog.jsonb_build_object('status', 'invalid');
   END IF;
-  PERFORM private.check_rate(v_member::text, 'recovery_email');
+  PERFORM private.check_rate(v_member::text, 'recovery_email_confirm');
   SELECT * INTO v_request FROM app.recovery_email_requests AS request
   WHERE request.token_hash = pg_catalog.encode(extensions.digest(p_token, 'sha256'), 'hex')
   FOR UPDATE;
@@ -442,10 +465,16 @@ BEGIN
   END IF;
   UPDATE app.recovery_email_requests SET used_at = pg_catalog.now() WHERE id = v_request.id;
   SELECT * INTO v_old FROM app.recovery_emails AS email WHERE email.member_id = v_member FOR UPDATE;
-  INSERT INTO app.recovery_emails (member_id, email_cipher, email_hmac, verified_on)
-  VALUES (v_member, v_request.email_cipher, v_request.email_hmac, private.lagos_date())
-  ON CONFLICT (member_id) DO UPDATE
-  SET email_cipher = EXCLUDED.email_cipher, email_hmac = EXCLUDED.email_hmac, verified_on = EXCLUDED.verified_on;
+  BEGIN
+    INSERT INTO app.recovery_emails (member_id, email_cipher, email_hmac, verified_on)
+    VALUES (v_member, v_request.email_cipher, v_request.email_hmac, private.lagos_date())
+    ON CONFLICT (member_id) DO UPDATE
+    SET email_cipher = EXCLUDED.email_cipher, email_hmac = EXCLUDED.email_hmac, verified_on = EXCLUDED.verified_on;
+  EXCEPTION
+    WHEN unique_violation THEN
+      -- Another account verified the same address at the same moment (review L5).
+      RETURN pg_catalog.jsonb_build_object('status', 'invalid');
+  END;
   IF v_old.member_id IS NOT NULL AND v_old.email_hmac <> v_request.email_hmac THEN
     PERFORM private.log_revocation('recovery_email_changed', ARRAY[v_member]);
     PERFORM private.notify(v_member, 'recovery_email_changed', NULL);
@@ -457,6 +486,8 @@ $function$;
 
 -- For the sign-in-code functions (decision 0012), with the service key, only after they have
 -- checked a fresh code to the member's current number and then one to the new number (FR-AUTH-18).
+-- The database can't see the codes, so the caller must take p_member from the checked code's own
+-- attempt, never from the request (BE-03 tests this; DB-13 review M2). 3 a day.
 -- The new number must be a canonical E.164 number no other login holds; otherwise
 -- {"status": "unavailable"}, and the caller tells the person the same as for any other failure
 -- (NFR-SEC-12). Changed: logged phone_changed, a security message to the member's phones and
@@ -474,6 +505,7 @@ BEGIN
   IF p_member IS NULL OR v_phone !~ '^[1-9][0-9]{7,14}$' THEN
     PERFORM private.bad_request();
   END IF;
+  PERFORM private.check_rate(p_member::text, 'change_phone');
   PERFORM 1 FROM auth.users AS login WHERE login.id = p_member FOR UPDATE;
   IF NOT FOUND OR NOT EXISTS (SELECT 1 FROM app.members AS member WHERE member.id = p_member AND member.status = 'active') THEN
     RETURN pg_catalog.jsonb_build_object('status', 'unavailable');
@@ -483,6 +515,10 @@ BEGIN
   END IF;
   UPDATE auth.users SET phone = v_phone, phone_confirmed_at = pg_catalog.now(), updated_at = pg_catalog.now()
   WHERE id = p_member;
+  -- Supabase Auth's phone identity carries the number too (DB-13 review M2).
+  UPDATE auth.identities
+  SET identity_data = identity_data || pg_catalog.jsonb_build_object('phone', v_phone), updated_at = pg_catalog.now()
+  WHERE user_id = p_member AND provider = 'phone';
   PERFORM private.log_revocation('phone_changed', ARRAY[p_member]);
   PERFORM private.notify(p_member, 'phone_changed', NULL);
   PERFORM private.queue_email('phone_changed', p_member);
@@ -508,6 +544,7 @@ DECLARE
   v_job app.email_jobs%ROWTYPE;
   v_to bytea;
   v_token text;
+  v_address text;
   v_result jsonb := '[]'::jsonb;
 BEGIN
   IF p_limit IS NULL OR p_limit NOT BETWEEN 1 AND 100 THEN
@@ -535,7 +572,7 @@ BEGIN
           UPDATE app.recovery_email_requests SET token_hash = pg_catalog.encode(extensions.digest(v_token, 'sha256'), 'hex')
           WHERE id = v_job.request_id;
         END IF;
-      ELSIF v_job.kind = 'recovery_email_changed' THEN
+      ELSIF v_job.kind = 'recovery_email_changed' AND v_job.to_cipher IS NOT NULL THEN
         v_to := v_job.to_cipher;
       ELSE
         SELECT email.email_cipher INTO v_to FROM app.recovery_emails AS email WHERE email.member_id = v_job.member_id;
@@ -545,9 +582,18 @@ BEGIN
       PERFORM pgmq.delete('email', v_message.msg_id);
       CONTINUE;
     END IF;
+    BEGIN
+      v_address := extensions.pgp_sym_decrypt(v_to, private.recovery_email_key());
+    EXCEPTION
+      WHEN OTHERS THEN
+        -- An address that won't decrypt (a damaged row or a wrong key) is set aside for the health
+        -- check, never left to block the queue (DB-13 review L3).
+        RAISE LOG 'claim_emails: an address would not decrypt (%)', SQLSTATE;
+        PERFORM pgmq.archive('email', v_message.msg_id);
+        CONTINUE;
+    END;
     v_result := v_result || pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object(
-      'message', v_message.msg_id, 'kind', v_job.kind,
-      'to', extensions.pgp_sym_decrypt(v_to, private.recovery_email_key()), 'token', v_token
+      'message', v_message.msg_id, 'kind', v_job.kind, 'to', v_address, 'token', v_token
     ));
   END LOOP;
   RETURN v_result;

@@ -200,7 +200,8 @@ VALUES
     'DB-11: makes the profile, so there is no member yet; checks the session itself'
   ),
   ('api', 'accept_rules', 'p_rules_version integer', 'DB-11: the way out of "rules"; checks session, profile and status itself'),
-  ('api', 'register_device', 'p_install_id uuid', 'DB-13: the way out of "device required"; checks session, profile and status itself');
+  ('api', 'register_device', 'p_install_id uuid', 'DB-13: the way out of "device required"; checks session, profile and status itself'),
+  ('api', 'log_out_all_devices', '', 'DB-13: takes access away, so a live session is enough');
 
 SELECT ok(
   NOT EXISTS (

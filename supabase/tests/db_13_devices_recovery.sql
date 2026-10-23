@@ -3,10 +3,10 @@
 -- adding a recovery email answers the same whoever holds the address (RV3-07) and keeps it
 -- encrypted; a phone changes only through check-code.
 BEGIN;
-SELECT plan(44);
+SELECT plan(47);
 
 UPDATE app.app_config SET value = 'false'::jsonb WHERE key = 'read_only';
-UPDATE app.rate_limits SET max_count = 1000 WHERE action IN ('register_device', 'recovery_email');
+UPDATE app.rate_limits SET max_count = 1000 WHERE action IN ('register_device', 'recovery_email', 'recovery_email_target', 'recovery_email_confirm', 'change_phone');
 
 INSERT INTO auth.users (id, aud, role, phone)
 SELECT ('00000000-0000-4000-8000-0000000013' || lpad(n::text, 2, '0'))::uuid, 'authenticated', 'authenticated', '2348000013' || lpad(n::text, 2, '0')
@@ -68,7 +68,10 @@ SELECT is(
 );
 SELECT is(pg_temp.jobs('new_sign_in'), 0::bigint, 'with no recovery email, no email');
 
--- Log out of all devices (FR-AUTH-08).
+-- Log out of all devices (FR-AUTH-08), even from a session that hasn't registered (review L1).
+INSERT INTO auth.sessions (id, user_id, created_at) VALUES ('00000000-0000-4000-8000-000000001413', pg_temp.m(1), now());
+SELECT set_config('request.jwt.claims', json_build_object(
+  'sub', pg_temp.m(1), 'session_id', '00000000-0000-4000-8000-000000001413', 'role', 'authenticated')::text, true);
 INSERT INTO app.push_tokens (member_id, token) VALUES (pg_temp.m(1), 'ExponentPushToken[db13dddddddddddddddd01]');
 SELECT is(api.log_out_all_devices() ->> 'status', 'signed_out', 'a member logs out everywhere');
 SELECT ok(
@@ -134,8 +137,9 @@ SELECT pg_temp.as_member(2);
 SELECT api.add_recovery_email('ada@example.com');
 SELECT is(pg_temp.jobs('verify_recovery_email'), 1::bigint, 'adding the address they already have sends nothing new');
 
--- Changing it tells the old address.
+-- Changing it tells the old address, first when it starts (review M4), then when it's done.
 SELECT api.add_recovery_email('ada.new@example.com');
+SELECT is(pg_temp.jobs('recovery_email_change_started'), 1::bigint, 'the current address hears of a replacement as soon as it is asked for');
 SELECT set_config('request.jwt.claims', '', true);
 CREATE TEMP TABLE db13_second AS SELECT admin_api.claim_emails(10) AS r;
 SELECT pg_temp.as_member(2);
@@ -167,7 +171,13 @@ SELECT is(pg_temp.jobs('new_sign_in'), 1::bigint, 'a new device is emailed to th
 SELECT set_config('request.jwt.claims', '', true);
 SELECT throws_ok(format('SELECT admin_api.change_phone(%L, %L)', pg_temp.m(2), 'not a number'), 'PT400', NULL, 'a number is needed');
 SELECT is(admin_api.change_phone(pg_temp.m(2), '2348000013' || '03') ->> 'status', 'unavailable', 'never a number another login holds');
+INSERT INTO auth.identities (provider_id, user_id, identity_data, provider)
+VALUES (pg_temp.m(2)::text, pg_temp.m(2), jsonb_build_object('sub', pg_temp.m(2)::text, 'phone', '234800001302'), 'phone');
 SELECT is(admin_api.change_phone(pg_temp.m(2), '+2348000013999') ->> 'status', 'changed', 'otherwise the number changes');
+SELECT is(
+  (SELECT identity_data ->> 'phone' FROM auth.identities WHERE user_id = pg_temp.m(2) AND provider = 'phone'), '2348000013999',
+  'and so does the phone sign-in identity'
+);
 SELECT is((SELECT phone FROM auth.users WHERE id = pg_temp.m(2)), '2348000013999', 'on the login');
 SELECT ok(
   EXISTS (SELECT 1 FROM app.revocation_log WHERE kind = 'phone_changed' AND ids = ARRAY[pg_temp.m(2)])
@@ -175,6 +185,12 @@ SELECT ok(
   'logged, and the recovery address told'
 );
 SELECT ok(EXISTS (SELECT 1 FROM auth.sessions WHERE user_id = pg_temp.m(2)), 'the member stays signed in');
+
+-- No one floods an inbox through many accounts (review M1).
+UPDATE app.rate_limits SET max_count = 1 WHERE action = 'recovery_email_target';
+SELECT pg_temp.as_member(3);
+SELECT throws_ok($$SELECT api.add_recovery_email('ada@example.com')$$, 'PT429', NULL, 'an address gets only so many requests a day, whoever sends them');
+UPDATE app.rate_limits SET max_count = 1000 WHERE action = 'recovery_email_target';
 
 -- An old link no longer works.
 SELECT pg_temp.as_member(3);
