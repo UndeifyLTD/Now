@@ -47,11 +47,14 @@ BEGIN
     CONTINUE WHEN pg_catalog.jsonb_typeof(v_pair) <> 'array' OR pg_catalog.jsonb_array_length(v_pair) <> 2;
     v_a := v_pair ->> 0;
     v_b := v_pair ->> 1;
+    -- Only a real pair of two different NOW tags.
+    CONTINUE WHEN v_a IS NULL OR v_b IS NULL OR v_a = v_b OR NOT (v_a = ANY (v_vibe || v_practical) AND v_b = ANY (v_vibe || v_practical));
     v_ca := (v_counts ->> v_a)::numeric;
     v_cb := (v_counts ->> v_b)::numeric;
-    CONTINUE WHEN v_ca IS NULL OR v_cb IS NULL;
+    CONTINUE WHEN v_ca IS NULL OR v_cb IS NULL OR v_ca + v_cb <= 0;
     v_counts := v_counts - v_a - v_b;
-    IF pg_catalog.abs(v_ca - v_cb) / (v_ca + v_cb) >= p_margin THEN
+    -- A tie is never a clear lead, whatever the margin.
+    IF v_ca <> v_cb AND pg_catalog.abs(v_ca - v_cb) / (v_ca + v_cb) >= COALESCE(p_margin, 1) THEN
       v_counts := v_counts || pg_catalog.jsonb_build_object(CASE WHEN v_ca > v_cb THEN v_a ELSE v_b END, GREATEST(v_ca, v_cb));
     ELSE
       v_entries := v_entries || pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object(
@@ -166,7 +169,7 @@ BEGIN
   v_min_posts := GREATEST((v_settings ->> 'min_summary_posts')::numeric, 3)::integer;
   v_min_givers := GREATEST((v_settings ->> 'min_price_givers')::numeric, 3)::integer;
   v_opposites := v_settings -> 'tag_opposites';
-  v_margin := LEAST((v_settings ->> 'mixed_margin')::numeric, 1);
+  v_margin := LEAST(GREATEST((v_settings ->> 'mixed_margin')::numeric, 0.01), 1);
   v_spread := GREATEST((v_settings ->> 'price_varies_spread')::numeric, 1)::integer;
 
   CREATE TEMP TABLE IF NOT EXISTS pg_temp.refresh_people (
@@ -182,19 +185,15 @@ BEGIN
   INSERT INTO pg_temp.refresh_people
   SELECT rating.place_id, rating.member_id, rating.verdict, rating.price_bucket, rating.created_at,
          LEAST(GREATEST(COALESCE(private.signal_weight(rating.member_id, rating.place_id), 0), 0), 1),
-         linked.last_visit, linked.posts,
-         ARRAY(
-           SELECT DISTINCT tag
-           FROM private.eligible_public_posts() AS eligible
-           CROSS JOIN pg_catalog.unnest(eligible.tags) AS tag
-           WHERE eligible.author_id = rating.member_id
-             AND eligible.place_id = rating.place_id
-             AND (eligible.post_id = rating.source_id OR eligible.created_at >= rating.created_at)
-         )
+         linked.last_visit, linked.posts, linked.tags
   FROM app.ratings AS rating
   CROSS JOIN LATERAL (
-    SELECT pg_catalog.max(eligible.visited_on) AS last_visit, pg_catalog.count(*)::integer AS posts
+    -- One scan of the person's linked posts: their last visit, how many, and every tag on them.
+    SELECT pg_catalog.max(eligible.visited_on) AS last_visit,
+           pg_catalog.count(DISTINCT eligible.post_id)::integer AS posts,
+           COALESCE(pg_catalog.array_agg(DISTINCT post_tag.tag) FILTER (WHERE post_tag.tag IS NOT NULL), '{}') AS tags
     FROM private.eligible_public_posts() AS eligible
+    LEFT JOIN LATERAL pg_catalog.unnest(eligible.tags) AS post_tag(tag) ON true
     WHERE eligible.author_id = rating.member_id
       AND eligible.place_id = rating.place_id
       AND (eligible.post_id = rating.source_id OR eligible.created_at >= rating.created_at)
