@@ -2442,6 +2442,10 @@ export type Database = {
         Returns: undefined;
       };
       check_risky_text: { Args: { p_text: string }; Returns: boolean };
+      config_shape_ok: {
+        Args: { p_key: string; p_new: Json; p_old: Json };
+        Returns: boolean;
+      };
       cursor_keys: {
         Args: never;
         Returns: {
