@@ -1087,6 +1087,7 @@ export type Database = {
           merged_at: string;
           overture_links: Json;
           posts: string[];
+          purged_at: string | null;
           rating_times: Json;
           ratings: string[];
           ratings_superseded: string[];
@@ -1105,6 +1106,7 @@ export type Database = {
           merged_at?: string;
           overture_links?: Json;
           posts?: string[];
+          purged_at?: string | null;
           rating_times?: Json;
           ratings?: string[];
           ratings_superseded?: string[];
@@ -1123,6 +1125,7 @@ export type Database = {
           merged_at?: string;
           overture_links?: Json;
           posts?: string[];
+          purged_at?: string | null;
           rating_times?: Json;
           ratings?: string[];
           ratings_superseded?: string[];
