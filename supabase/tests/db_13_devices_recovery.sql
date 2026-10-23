@@ -3,7 +3,7 @@
 -- adding a recovery email answers the same whoever holds the address (RV3-07) and keeps it
 -- encrypted; a phone changes only through check-code.
 BEGIN;
-SELECT plan(47);
+SELECT plan(64);
 
 UPDATE app.app_config SET value = 'false'::jsonb WHERE key = 'read_only';
 UPDATE app.rate_limits SET max_count = 1000 WHERE action IN ('register_device', 'recovery_email', 'recovery_email_target', 'recovery_email_confirm', 'change_phone');
@@ -90,10 +90,12 @@ SELECT ok(EXISTS (SELECT 1 FROM app.known_installs WHERE member_id = pg_temp.m(1
 -- Adding a recovery email (FR-AUTH-19, RV3-07).
 SELECT pg_temp.as_member(2);
 SELECT api.register_device('00000000-0000-4000-8000-0000000015c1');
+-- Member 2 has used this phone for a while, so a first address applies at once (see the end).
+UPDATE app.known_installs SET first_seen_on = private.lagos_date() - 10 WHERE member_id = pg_temp.m(2);
 SELECT throws_ok($$SELECT api.add_recovery_email('not an email')$$, 'PT400', NULL, 'only an email address');
 SELECT is(api.add_recovery_email('  Ada@Example.com ') ->> 'status', 'check_your_email', 'a member adds an address');
 SELECT ok(
-  (SELECT bool_and(convert_from(email_cipher, 'LATIN1') NOT LIKE '%ada@example%') FROM app.recovery_email_requests),
+  (SELECT bool_and(position(convert_to('ada@example', 'UTF8') IN email_cipher) = 0) FROM app.recovery_email_requests),
   'kept encrypted'
 );
 SELECT is(
@@ -144,8 +146,58 @@ SELECT set_config('request.jwt.claims', '', true);
 CREATE TEMP TABLE db13_second AS SELECT admin_api.claim_emails(10) AS r;
 SELECT pg_temp.as_member(2);
 SELECT is(
-  api.confirm_recovery_email((SELECT item ->> 'token' FROM db13_second, jsonb_array_elements(r) AS item WHERE item ->> 'kind' = 'verify_recovery_email')) ->> 'status',
-  'verified', 'a new address replaces the old one'
+  api.confirm_recovery_email((SELECT item ->> 'token' FROM db13_second, jsonb_array_elements(r) AS item WHERE item ->> 'kind' = 'verify_recovery_email')),
+  jsonb_build_object('status', 'pending', 'takes_effect_on', private.lagos_date(now() + interval '24 hours')),
+  'a replacement waits 24 hours (NOW-SF-141)'
+);
+SELECT ok(
+  (SELECT email_hmac = private.account_hmac('email:ada@example.com') AND pending_hmac IS NOT NULL FROM app.recovery_emails WHERE member_id = pg_temp.m(2))
+    AND pg_temp.jobs('recovery_email_changed') = 0,
+  'meanwhile the old address stays in force'
+);
+SELECT ok(
+  (api.get_settings() ->> 'recovery_email_change_on') IS NOT NULL AND (api.get_settings() ->> 'recovery_email_change_id') IS NOT NULL,
+  'and the member sees when it takes effect'
+);
+SELECT ok(
+  EXISTS (SELECT 1 FROM app.notifications WHERE member_id = pg_temp.m(2) AND type = 'recovery_email_change_pending')
+    AND pg_temp.jobs('recovery_email_change_started') = 2,
+  'the wait starting is a "pending" message and an email to the current address'
+);
+SELECT api.add_recovery_email('ada.third@example.com');
+SELECT set_config('request.jwt.claims', '', true);
+CREATE TEMP TABLE db13_third_address AS SELECT admin_api.claim_emails(10) AS r;
+SELECT pg_temp.as_member(2);
+SELECT is(
+  api.confirm_recovery_email((SELECT item ->> 'token' FROM db13_third_address, jsonb_array_elements(r) AS item WHERE item ->> 'kind' = 'verify_recovery_email')) ->> 'status',
+  'change_waiting', 'another change can''t replace a waiting one'
+);
+SELECT is(api.cancel_recovery_email_change() ->> 'status', 'cancelled', 'the member can stop it');
+SELECT ok((SELECT pending_hmac IS NULL FROM app.recovery_emails WHERE member_id = pg_temp.m(2)), 'which drops the replacement');
+CREATE FUNCTION pg_temp.wait_new() RETURNS void LANGUAGE sql AS $$
+  UPDATE app.recovery_emails AS email
+  SET pending_cipher = request.email_cipher, pending_hmac = request.email_hmac, change_after = now() + interval '24 hours',
+      change_id = gen_random_uuid()
+  FROM app.recovery_email_requests AS request
+  WHERE email.member_id = pg_temp.m(2) AND request.member_id = pg_temp.m(2)
+    AND request.email_hmac = private.account_hmac('email:ada.new@example.com');
+$$;
+SELECT pg_temp.wait_new();
+SELECT set_config('request.jwt.claims', '', true);
+SELECT is(private.apply_due_recovery_email_changes(), 0, 'nothing applies before its 24 hours');
+SELECT is(
+  admin_api.confirm_recovery_email_change(pg_temp.m(2), gen_random_uuid()) ->> 'status', 'nothing_waiting',
+  'a fresh code confirms only the change the owner saw'
+);
+CREATE TEMP TABLE db13_change AS SELECT change_id AS id FROM app.recovery_emails WHERE member_id = pg_temp.m(2);
+SELECT is(
+  admin_api.confirm_recovery_email_change(pg_temp.m(2), (SELECT id FROM db13_change)) ->> 'status', 'changed',
+  'that one applies at once'
+);
+SELECT is(admin_api.confirm_recovery_email_change(pg_temp.m(2), (SELECT id FROM db13_change)) ->> 'status', 'nothing_waiting', 'once');
+SELECT ok(
+  (SELECT email_hmac = private.account_hmac('email:ada.new@example.com') FROM app.recovery_emails WHERE member_id = pg_temp.m(2)),
+  'the new address is now the recovery email'
 );
 SELECT ok(
   pg_temp.jobs('recovery_email_changed') = 1
@@ -186,6 +238,21 @@ SELECT ok(
 );
 SELECT ok(EXISTS (SELECT 1 FROM auth.sessions WHERE user_id = pg_temp.m(2)), 'the member stays signed in');
 
+-- After 24 hours a waiting replacement applies by itself; logging out everywhere cancels one.
+UPDATE app.recovery_emails AS email
+SET pending_cipher = request.email_cipher, pending_hmac = request.email_hmac, change_after = now() - interval '1 minute',
+    change_id = gen_random_uuid()
+FROM app.recovery_email_requests AS request
+WHERE email.member_id = pg_temp.m(2) AND request.member_id = pg_temp.m(2)
+  AND request.email_hmac = private.account_hmac('email:ada@example.com');
+SELECT is(private.apply_due_recovery_email_changes(), 1, 'a replacement whose 24 hours are up applies');
+SELECT pg_temp.wait_new();
+SELECT private.end_all_sessions(pg_temp.m(2));
+SELECT ok(
+  (SELECT pending_hmac IS NULL AND email_hmac = private.account_hmac('email:ada@example.com') FROM app.recovery_emails WHERE member_id = pg_temp.m(2)),
+  'logging out of all devices cancels a waiting replacement, so the owner can stop a thief''s swap'
+);
+
 -- No one floods an inbox through many accounts (review M1).
 UPDATE app.rate_limits SET max_count = 1 WHERE action = 'recovery_email_target';
 SELECT pg_temp.as_member(3);
@@ -202,6 +269,29 @@ SELECT pg_temp.as_member(3);
 SELECT is(
   api.confirm_recovery_email((SELECT item ->> 'token' FROM db13_third, jsonb_array_elements(r) AS item WHERE item ->> 'kind' = 'verify_recovery_email')) ->> 'status',
   'invalid', 'a link older than a day does nothing'
+);
+
+-- A first address from a phone first used within the last day waits 24 hours (hold review L1).
+UPDATE app.recovery_email_requests SET used_at = now() WHERE member_id = pg_temp.m(3) AND used_at IS NULL;
+SELECT api.add_recovery_email('fourth@example.com');
+SELECT set_config('request.jwt.claims', '', true);
+CREATE TEMP TABLE db13_fourth AS SELECT admin_api.claim_emails(10) AS r;
+SELECT pg_temp.as_member(3);
+SELECT is(
+  api.confirm_recovery_email((SELECT item ->> 'token' FROM db13_fourth, jsonb_array_elements(r) AS item WHERE item ->> 'kind' = 'verify_recovery_email')) ->> 'status',
+  'pending', 'a first address from a phone first used today waits'
+);
+SELECT ok(
+  (api.get_settings() ->> 'has_recovery_email')::boolean IS FALSE AND (api.get_settings() ->> 'recovery_email_change_on') IS NOT NULL,
+  'until then the account has no recovery email, and the member sees when it will'
+);
+SELECT set_config('request.jwt.claims', '', true);
+UPDATE app.recovery_emails SET change_after = now() - interval '1 minute' WHERE member_id = pg_temp.m(3);
+SELECT is(private.apply_due_recovery_email_changes(), 1, 'after 24 hours it applies');
+SELECT ok(
+  (SELECT email_hmac = private.account_hmac('email:fourth@example.com') FROM app.recovery_emails WHERE member_id = pg_temp.m(3))
+    AND NOT EXISTS (SELECT 1 FROM app.revocation_log WHERE kind = 'recovery_email_changed' AND ids = ARRAY[pg_temp.m(3)]),
+  'as the first address, with nothing replaced to log'
 );
 
 SELECT * FROM finish();

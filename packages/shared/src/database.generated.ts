@@ -17,6 +17,10 @@ export type Database = {
       claim_emails: { Args: { p_limit: number }; Returns: Json };
       claim_founder_alerts: { Args: { p_limit: number }; Returns: Json };
       claim_pushes: { Args: { p_limit: number }; Returns: Json };
+      confirm_recovery_email_change: {
+        Args: { p_change: string; p_member: string };
+        Returns: Json;
+      };
       finish_emails: { Args: { p_messages: number[] }; Returns: number };
       finish_founder_alerts: { Args: { p_messages: number[] }; Returns: number };
       finish_pushes: { Args: { p_messages: number[] }; Returns: number };
@@ -139,6 +143,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      cancel_recovery_email_change: { Args: never; Returns: Json };
       confirm_recovery_email: { Args: { p_token: string }; Returns: Json };
       create_invite: { Args: never; Returns: Json };
       create_post: {
@@ -1723,22 +1728,34 @@ export type Database = {
       };
       recovery_emails: {
         Row: {
-          email_cipher: string;
-          email_hmac: string;
+          change_after: string | null;
+          change_id: string | null;
+          email_cipher: string | null;
+          email_hmac: string | null;
           member_id: string;
-          verified_on: string;
+          pending_cipher: string | null;
+          pending_hmac: string | null;
+          verified_on: string | null;
         };
         Insert: {
-          email_cipher: string;
-          email_hmac: string;
+          change_after?: string | null;
+          change_id?: string | null;
+          email_cipher?: string | null;
+          email_hmac?: string | null;
           member_id: string;
-          verified_on: string;
+          pending_cipher?: string | null;
+          pending_hmac?: string | null;
+          verified_on?: string | null;
         };
         Update: {
-          email_cipher?: string;
-          email_hmac?: string;
+          change_after?: string | null;
+          change_id?: string | null;
+          email_cipher?: string | null;
+          email_hmac?: string | null;
           member_id?: string;
-          verified_on?: string;
+          pending_cipher?: string | null;
+          pending_hmac?: string | null;
+          verified_on?: string | null;
         };
         Relationships: [
           {
@@ -2980,9 +2997,14 @@ export type Database = {
       analytics_event_names: { Args: never; Returns: string[] };
       analytics_id: { Args: { p_member: string }; Returns: string };
       analytics_props_ok: { Args: { p_props: Json }; Returns: boolean };
+      apply_due_recovery_email_changes: { Args: never; Returns: number };
       apply_overture_import: {
         Args: { p_min_confidence?: number; p_release: string };
         Returns: Json;
+      };
+      apply_recovery_email_change: {
+        Args: { p_change?: string; p_member: string };
+        Returns: boolean;
       };
       apply_sanction: {
         Args: { p_kind: string; p_member: string; p_until?: string };
