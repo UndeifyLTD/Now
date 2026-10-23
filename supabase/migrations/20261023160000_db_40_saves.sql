@@ -72,7 +72,8 @@ END;
 $function$;
 
 -- Saves a place the member can see (a pending place only for its adder and their friends,
--- FR-PLC-07). Saving twice is the same as once. {"status": "saved" | "read_only"}.
+-- FR-PLC-07). Saving twice is the same as once; at most 2,000 saves a member (proposed).
+-- {"status": "saved" | "too_many_saves" | "read_only"}.
 CREATE FUNCTION api.save_place(p_place uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -91,6 +92,11 @@ BEGIN
   END IF;
   IF NOT private.place_visible(p_place, v_member) THEN
     PERFORM private.not_found();
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM app.saves WHERE member_id = v_member AND place_id = p_place)
+    AND (SELECT pg_catalog.count(*) FROM app.saves WHERE member_id = v_member) >= 2000
+  THEN
+    RETURN pg_catalog.jsonb_build_object('status', 'too_many_saves');
   END IF;
   INSERT INTO app.saves (member_id, place_id) VALUES (v_member, p_place) ON CONFLICT (member_id, place_id) DO NOTHING;
   RETURN pg_catalog.jsonb_build_object('status', 'saved');
@@ -152,7 +158,9 @@ $function$;
 
 -- The answer to "Did you go?" (FR-SAVE-03), once, for a save that was asked about. Yes records
 -- "Been here" and, if a verdict is given, the member's rating (the 30-day rule applies, so a
--- recent rating is reused with its verdict locked; DB-33); no records only the answer. A verdict
+-- recent rating is reused with its verdict locked; DB-33), unless they already have a current
+-- rating from a post there: that one is answered back and never replaced, so a private answer
+-- can't cancel a public vote (DB-40 review M2); no records only the answer. A verdict
 -- with "no" is a bad request. A save not asked about, already answered, or a place the member can
 -- no longer see is "not found". Returns {"status": "answered" | "read_only", "rating"}, the rating
 -- as in create_post (dates only).
@@ -186,7 +194,15 @@ BEGIN
   IF p_went THEN
     INSERT INTO app.been_here (member_id, place_id, source) VALUES (v_member, p_place, 'did_you_go')
     ON CONFLICT (member_id, place_id) DO NOTHING;
-    IF p_verdict IS NOT NULL THEN
+    SELECT pg_catalog.jsonb_build_object(
+             'reused', true, 'verdict', rating.verdict, 'price_bucket', rating.price_bucket,
+             'rated_on', private.lagos_date(rating.created_at)
+           )
+    INTO v_rating
+    FROM app.ratings AS rating
+    WHERE rating.member_id = v_member AND rating.place_id = p_place AND rating.source = 'post'
+      AND rating.status IN ('pending', 'active', 'held');
+    IF p_verdict IS NOT NULL AND v_rating IS NULL THEN
       v_rating := private.take_rating(v_member, p_place, p_verdict, p_price_bucket, 'did_you_go', v_save.id);
       -- No post goes live for a "Did you go?" rating, so it is current at once; it still counts
       -- for nothing in public (rating_counts, DB-37).
@@ -200,8 +216,10 @@ END;
 $function$;
 
 -- The member's saved places, newest first, 50 at a time behind an encrypted cursor bound to them
--- (DB-04). Each: the place's public ID, name and category, whether they've been, and the day they
--- saved it. Places they can no longer see (rejected or merged) are left out.
+-- (DB-04). Each: the place's ID (as every other place call takes it) and public ID (for sharing),
+-- name and category, whether they've been, whether a "Did you go?" waits for an answer (so a push
+-- that never arrived doesn't lose the question, DB-40 review M1), and the day they saved it.
+-- Places they can no longer see (rejected or merged) are left out.
 -- {"places": [...], "next": cursor or null}.
 CREATE FUNCTION api.get_saved(p_cursor text)
 RETURNS jsonb
@@ -232,8 +250,9 @@ BEGIN
   INSERT INTO pg_temp.saved_page
   SELECT save.id, save.created_at,
          pg_catalog.jsonb_build_object(
-           'place', place.public_id, 'name', place.name, 'category', place.category_id,
+           'id', place.id, 'public_id', place.public_id, 'name', place.name, 'category', place.category_id,
            'been_here', EXISTS (SELECT 1 FROM app.been_here AS been WHERE been.member_id = v_member AND been.place_id = place.id),
+           'did_you_go_pending', save.asked_on IS NOT NULL AND save.answered_on IS NULL,
            'saved_on', private.lagos_date(save.created_at)
          ),
          pg_catalog.row_number() OVER (ORDER BY save.created_at DESC, save.id DESC)::integer
@@ -294,6 +313,82 @@ BEGIN
     v_count := v_count + 1;
   END LOOP;
   RETURN v_count;
+END;
+$function$;
+
+-- DB-33's take_rating, with one change for DB-40 (below).
+-- The rating for a new post or "Did you go?" answer (F-03 step 4; FR-POST-11). For the caller's
+-- transaction, one at a time per member and place:
+-- * a rating made in the last 30 days is reused and its verdict is locked: the caller's verdict
+--   and price are ignored. Pending, held and staff-removed ones count too, so deleting a post or a
+--   removal never opens a second rating within the 30 days (EC-09);
+-- * otherwise a new pending rating is made, and an older pending, active or held one is
+--   superseded, so a held rating released later (DB-63) can never become a second current one.
+-- * a post never reuses a "Did you go?" rating: it supersedes it with its own (DB-40).
+-- Returns {rating, reused, verdict, price_bucket, rated_on (a Lagos date, never a time)}.
+-- A verdict or price outside the lists is a bad request.
+CREATE OR REPLACE FUNCTION private.take_rating(
+  p_member uuid,
+  p_place uuid,
+  p_verdict text,
+  p_price_bucket text,
+  p_source text,
+  p_source_id uuid
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+VOLATILE
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_rating app.ratings%ROWTYPE;
+  v_reused boolean := false;
+BEGIN
+  IF p_member IS NULL OR p_place IS NULL OR p_source_id IS NULL
+    OR p_verdict IS NULL OR p_verdict NOT IN ('worth_it', 'mid', 'no')
+    OR (p_price_bucket IS NOT NULL AND p_price_bucket NOT IN ('under_10k', '10k_20k', '20k_35k', '35k_plus'))
+    OR p_source IS NULL OR p_source NOT IN ('post', 'did_you_go')
+  THEN
+    PERFORM private.bad_request();
+  END IF;
+
+  -- Two posts by one member at one place in the same moment take turns here.
+  PERFORM pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('rating:' || p_member::text || ':' || p_place::text, 0)
+  );
+
+  SELECT * INTO v_rating
+  FROM app.ratings AS rating
+  WHERE rating.member_id = p_member
+    AND rating.place_id = p_place
+    AND rating.status IN ('pending', 'active', 'held', 'removed')
+    AND rating.created_at > pg_catalog.now() - interval '30 days'
+    -- A post's verdict is public; a "Did you go?" one is private and counts for nothing, so a post
+    -- replaces it rather than inheriting it (DB-40 review M2).
+    AND NOT (p_source = 'post' AND rating.source = 'did_you_go')
+  ORDER BY rating.created_at DESC
+  LIMIT 1
+  FOR UPDATE;
+
+  IF FOUND THEN
+    v_reused := true;
+  ELSE
+    UPDATE app.ratings
+    SET status = 'superseded'
+    WHERE member_id = p_member AND place_id = p_place AND status IN ('pending', 'active', 'held');
+    INSERT INTO app.ratings (member_id, place_id, verdict, price_bucket, source, source_id)
+    VALUES (p_member, p_place, p_verdict, p_price_bucket, p_source, p_source_id)
+    RETURNING * INTO v_rating;
+  END IF;
+
+  RETURN pg_catalog.jsonb_build_object(
+    'rating', v_rating.id,
+    'reused', v_reused,
+    'verdict', v_rating.verdict,
+    'price_bucket', v_rating.price_bucket,
+    'rated_on', private.lagos_date(v_rating.created_at)
+  );
 END;
 $function$;
 

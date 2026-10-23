@@ -2,7 +2,7 @@
 -- see (FR-PLC-07), asked once 3-5 days after a save (FR-SAVE-03), a "Did you go?" rating that
 -- counts for nothing in public (P16), and nothing for guests.
 BEGIN;
-SELECT plan(31);
+SELECT plan(37);
 
 UPDATE app.app_config SET value = 'false'::jsonb WHERE key = 'read_only';
 UPDATE app.rate_limits SET max_count = 1000 WHERE action = 'saves';
@@ -65,19 +65,23 @@ SELECT throws_ok(format('SELECT api.mark_been_here(%L, true)', pg_temp.pl(61)), 
 INSERT INTO app.saves (member_id, place_id, created_at)
 SELECT pg_temp.m(1), pg_temp.pl(n), now() - (n || ' minutes')::interval FROM generate_series(2, 55) AS n;
 SELECT api.mark_been_here(pg_temp.pl(2), true);
+-- Places 1 and 62 were saved in the same transaction; place 1 a moment earlier, so the order is fixed.
+UPDATE app.saves SET created_at = now() - interval '30 seconds' WHERE member_id = pg_temp.m(1) AND place_id = pg_temp.pl(1);
 CREATE TEMP TABLE db40_page1 AS SELECT api.get_saved(NULL) AS r;
 SELECT is((SELECT jsonb_array_length(r -> 'places') FROM db40_page1), 50, 'the first page has 50 places');
 SELECT ok((SELECT r ->> 'next' IS NOT NULL FROM db40_page1), 'with a cursor for the next');
 SELECT is(
-  (SELECT r -> 'places' -> 0 ->> 'place' FROM db40_page1), (SELECT public_id FROM app.places WHERE id = pg_temp.pl(62)),
-  'newest first, by public ID'
+  (SELECT row(r -> 'places' -> 0 ->> 'id', r -> 'places' -> 0 ->> 'public_id')::text FROM db40_page1),
+  (SELECT row(id, public_id)::text FROM app.places WHERE id = pg_temp.pl(62)),
+  'newest first, each with the place''s ID and public ID'
 );
 SELECT ok(
-  (SELECT r::text NOT LIKE '%00000000-0000-4000-8000-0000000042%' FROM db40_page1), 'no internal place ID is given out'
+  (SELECT bool_and(item ? 'saved_on' AND NOT item ? 'created_at') FROM db40_page1, jsonb_array_elements(r -> 'places') AS item),
+  'with the day saved, never a time'
 );
 SELECT is(
   (SELECT item ->> 'been_here' FROM db40_page1, jsonb_array_elements(r -> 'places') AS item
-   WHERE item ->> 'place' = (SELECT public_id FROM app.places WHERE id = pg_temp.pl(2))),
+   WHERE item ->> 'id' = pg_temp.pl(2)::text),
   'true', 'each place says whether they''ve been'
 );
 CREATE TEMP TABLE db40_page2 AS SELECT api.get_saved((SELECT r ->> 'next' FROM db40_page1)) AS r;
@@ -90,6 +94,11 @@ SELECT throws_ok(
   format('SELECT api.get_saved(%L)', (SELECT r ->> 'next' FROM db40_page1)), 'PT400', NULL, 'another member can''t use the cursor'
 );
 SELECT is(api.get_saved(NULL) -> 'places', '[]'::jsonb, 'and sees none of member 1''s saves');
+SELECT api.unsave_place(pg_temp.pl(1));
+SELECT ok(
+  EXISTS (SELECT 1 FROM app.saves WHERE member_id = pg_temp.m(1) AND place_id = pg_temp.pl(1)),
+  'nor can they unsave them'
+);
 
 -- "Did you go?": asked once, 3-5 days after saving.
 SELECT pg_temp.as_member(1);
@@ -99,6 +108,11 @@ SELECT throws_ok(
 );
 SELECT is(private.ask_did_you_go(), 3, 'saves 4 days old are asked about, except where they already marked Been here');
 SELECT is(private.ask_did_you_go(), 0, 'and never twice');
+SELECT is(
+  (SELECT item ->> 'did_you_go_pending' FROM jsonb_array_elements(api.get_saved(NULL) -> 'places') AS item
+   WHERE item ->> 'id' = pg_temp.pl(1)::text),
+  'true', 'the saved list shows the question waiting, in case the push never arrived'
+);
 CREATE TEMP TABLE db40_answer AS SELECT api.answer_did_you_go(pg_temp.pl(1), true, 'worth_it', '10k_20k') AS r;
 SELECT is((SELECT r -> 'rating' ->> 'verdict' FROM db40_answer), 'worth_it', 'yes with a verdict records the member''s rating');
 SELECT ok(
@@ -114,6 +128,28 @@ SELECT throws_ok(
   format('SELECT api.answer_did_you_go(%L, false, %L, NULL)', pg_temp.pl(3), 'no'), 'PT400', NULL, 'no verdict with a no'
 );
 SELECT is(api.answer_did_you_go(pg_temp.pl(3), false, NULL, NULL) ->> 'status', 'answered', 'a plain no is recorded');
+
+-- A private answer never cancels a public vote, and a public post replaces a private answer.
+INSERT INTO app.posts (id, client_id, author_id, place_id, audience, publish_at)
+VALUES ('00000000-0000-4000-8000-0000000043b1', '00000000-0000-4000-8000-0000000043c1', pg_temp.m(1), pg_temp.pl(4), 'public', now());
+INSERT INTO app.ratings (member_id, place_id, verdict, source, source_id, status, active_from, created_at)
+VALUES (pg_temp.m(1), pg_temp.pl(4), 'worth_it', 'post', '00000000-0000-4000-8000-0000000043b1', 'active', now() - interval '40 days', now() - interval '40 days');
+SELECT is(
+  api.answer_did_you_go(pg_temp.pl(4), true, 'no', NULL) -> 'rating' ->> 'verdict', 'worth_it',
+  'yes with a verdict leaves a rating from a post alone, even past 30 days'
+);
+SELECT is(
+  (SELECT array_agg(row(source, status)::text) FROM app.ratings WHERE member_id = pg_temp.m(1) AND place_id = pg_temp.pl(4)),
+  ARRAY['(post,active)'], 'so the public vote still counts'
+);
+SELECT is(
+  private.take_rating(pg_temp.m(1), pg_temp.pl(1), 'mid', NULL, 'post', '00000000-0000-4000-8000-0000000043b1') ->> 'reused',
+  'false', 'a post at a place with a "Did you go?" rating makes its own'
+);
+SELECT is(
+  (SELECT status FROM app.ratings WHERE member_id = pg_temp.m(1) AND place_id = pg_temp.pl(1) AND source = 'did_you_go'),
+  'superseded', 'and the private one is superseded'
+);
 SELECT ok(
   NOT EXISTS (SELECT 1 FROM app.been_here WHERE member_id = pg_temp.m(1) AND place_id = pg_temp.pl(3)), 'without Been here'
 );
