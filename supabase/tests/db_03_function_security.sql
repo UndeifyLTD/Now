@@ -35,6 +35,15 @@ VALUES
   ('api', 'mark_been_here', 'p_place uuid, p_been boolean', ARRAY['authenticated']),
   ('api', 'answer_did_you_go', 'p_place uuid, p_went boolean, p_verdict text, p_price_bucket text', ARRAY['authenticated']),
   ('api', 'get_saved', 'p_cursor text', ARRAY['authenticated']),
+  ('api', 'get_notifications', 'p_cursor text', ARRAY['authenticated']),
+  ('api', 'set_notification_prefs', 'p_off text[]', ARRAY['authenticated']),
+  ('api', 'register_push_token', 'p_token text', ARRAY['authenticated']),
+  ('api', 'remove_push_token', 'p_token text', ARRAY['authenticated']),
+  ('admin_api', 'claim_pushes', 'p_limit integer', ARRAY['service_role']),
+  ('admin_api', 'finish_pushes', 'p_messages bigint[]', ARRAY['service_role']),
+  ('admin_api', 'remove_push_tokens', 'p_tokens text[]', ARRAY['service_role']),
+  ('admin_api', 'claim_founder_alerts', 'p_limit integer', ARRAY['service_role']),
+  ('admin_api', 'finish_founder_alerts', 'p_messages bigint[]', ARRAY['service_role']),
   ('admin_api', 'add_beta_testers', 'p_phones text[]', ARRAY['service_role']),
   ('admin_api', 'remove_beta_testers', 'p_phones text[]', ARRAY['service_role']),
   ('admin_api', 'sms_allowed', 'p_phone text', ARRAY['service_role']);
@@ -212,7 +221,12 @@ INSERT INTO db03_service_key_functions (function_name, identity_arguments, reaso
 VALUES
   ('add_beta_testers', 'p_phones text[]', 'DB-16: the founder tester-list script'),
   ('remove_beta_testers', 'p_phones text[]', 'DB-16: the founder tester-list script'),
-  ('sms_allowed', 'p_phone text', 'DB-16: request-code and send-sms ask whether a code may go to a number');
+  ('sms_allowed', 'p_phone text', 'DB-16: request-code and send-sms ask whether a code may go to a number'),
+  ('claim_pushes', 'p_limit integer', 'DB-44: the jobs function takes pushes to send'),
+  ('finish_pushes', 'p_messages bigint[]', 'DB-44: the jobs function confirms pushes sent'),
+  ('remove_push_tokens', 'p_tokens text[]', 'DB-44: push_receipts removes dead tokens'),
+  ('claim_founder_alerts', 'p_limit integer', 'DB-44: the jobs function takes safety alerts to send'),
+  ('finish_founder_alerts', 'p_messages bigint[]', 'DB-44: the jobs function confirms safety alerts sent');
 
 SELECT ok(
   NOT EXISTS (

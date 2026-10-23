@@ -10,7 +10,12 @@ export type Database = {
     };
     Functions: {
       add_beta_testers: { Args: { p_phones: string[] }; Returns: number };
+      claim_founder_alerts: { Args: { p_limit: number }; Returns: Json };
+      claim_pushes: { Args: { p_limit: number }; Returns: Json };
+      finish_founder_alerts: { Args: { p_messages: number[] }; Returns: number };
+      finish_pushes: { Args: { p_messages: number[] }; Returns: number };
       remove_beta_testers: { Args: { p_phones: string[] }; Returns: number };
+      remove_push_tokens: { Args: { p_tokens: string[] }; Returns: number };
       sms_allowed: { Args: { p_phone: string }; Returns: boolean };
     };
     Enums: {
@@ -89,14 +94,18 @@ export type Database = {
         Returns: Json;
       };
       get_app_config: { Args: never; Returns: Json };
+      get_notifications: { Args: { p_cursor: string }; Returns: Json };
       get_saved: { Args: { p_cursor: string }; Returns: Json };
       get_settings: { Args: never; Returns: Json };
       mark_been_here: {
         Args: { p_been: boolean; p_place: string };
         Returns: Json;
       };
+      register_push_token: { Args: { p_token: string }; Returns: Json };
+      remove_push_token: { Args: { p_token: string }; Returns: Json };
       request_photo_uploads: { Args: { p_count: number }; Returns: Json };
       save_place: { Args: { p_place: string }; Returns: Json };
+      set_notification_prefs: { Args: { p_off: string[] }; Returns: Json };
       unsave_place: { Args: { p_place: string }; Returns: Json };
       update_profile: {
         Args: {
@@ -499,6 +508,33 @@ export type Database = {
           },
         ];
       };
+      founder_alerts: {
+        Row: {
+          created_at: string;
+          id: string;
+          kind: string;
+          queued: boolean;
+          ref: string | null;
+          sent_at: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          kind: string;
+          queued?: boolean;
+          ref?: string | null;
+          sent_at?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          queued?: boolean;
+          ref?: string | null;
+          sent_at?: string | null;
+        };
+        Relationships: [];
+      };
       invites: {
         Row: {
           code: string;
@@ -696,6 +732,74 @@ export type Database = {
           {
             foreignKeyName: 'mutes_muted_id_fkey';
             columns: ['muted_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      notification_prefs: {
+        Row: {
+          member_id: string;
+          off_types: string[];
+        };
+        Insert: {
+          member_id: string;
+          off_types?: string[];
+        };
+        Update: {
+          member_id?: string;
+          off_types?: string[];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notification_prefs_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: true;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          actor_id: string | null;
+          created_at: string;
+          id: string;
+          member_id: string;
+          ref: string | null;
+          seen: boolean;
+          type: string;
+        };
+        Insert: {
+          actor_id?: string | null;
+          created_at?: string;
+          id?: string;
+          member_id: string;
+          ref?: string | null;
+          seen?: boolean;
+          type: string;
+        };
+        Update: {
+          actor_id?: string | null;
+          created_at?: string;
+          id?: string;
+          member_id?: string;
+          ref?: string | null;
+          seen?: boolean;
+          type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notifications_actor_id_fkey';
+            columns: ['actor_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_member_id_fkey';
+            columns: ['member_id'];
             isOneToOne: false;
             referencedRelation: 'members';
             referencedColumns: ['id'];
@@ -1189,6 +1293,35 @@ export type Database = {
             columns: ['place_id'];
             isOneToOne: false;
             referencedRelation: 'places';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      push_tokens: {
+        Row: {
+          id: string;
+          last_seen_at: string;
+          member_id: string;
+          token: string;
+        };
+        Insert: {
+          id?: string;
+          last_seen_at?: string;
+          member_id: string;
+          token: string;
+        };
+        Update: {
+          id?: string;
+          last_seen_at?: string;
+          member_id?: string;
+          token?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'push_tokens_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
             referencedColumns: ['id'];
           },
         ];
@@ -2516,6 +2649,10 @@ export type Database = {
     };
     Functions: {
       activate_post_rating: { Args: { p_post: string }; Returns: boolean };
+      alert_founders: {
+        Args: { p_kind: string; p_ref: string };
+        Returns: string;
+      };
       apply_overture_import: {
         Args: { p_min_confidence?: number; p_release: string };
         Returns: Json;
@@ -2596,6 +2733,10 @@ export type Database = {
         Returns: undefined;
       };
       identity_hmac: { Args: { p_phone: string }; Returns: string };
+      in_quiet_hours: {
+        Args: { p_at: string; p_time_zone: string };
+        Returns: boolean;
+      };
       is_blocked: { Args: { p_a: string; p_b: string }; Returns: boolean };
       is_clean_text: {
         Args: { p_allow_newlines: boolean; p_text: string };
@@ -2626,11 +2767,26 @@ export type Database = {
         Returns: undefined;
       };
       may_go_live: { Args: { p_post: string }; Returns: boolean };
+      member_clock: {
+        Args: { p_at: string; p_time_zone: string };
+        Returns: string;
+      };
       new_invite_code: { Args: never; Returns: string };
       new_public_id: { Args: never; Returns: string };
       not_found: { Args: never; Returns: undefined };
+      notification_showable: {
+        Args: {
+          p_notification: Database['app']['Tables']['notifications']['Row'];
+        };
+        Returns: boolean;
+      };
       notify: {
-        Args: { p_member: string; p_ref: string; p_type: string };
+        Args: {
+          p_actor?: string;
+          p_member: string;
+          p_ref: string;
+          p_type: string;
+        };
         Returns: undefined;
       };
       overture_category: {

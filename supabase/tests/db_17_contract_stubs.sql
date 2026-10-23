@@ -11,12 +11,13 @@ SELECT is(
       AND pg_catalog.pg_get_function_result(procedure.oid) = 'void'
   ),
   4::bigint,
-  'all four private contract stubs exist with void return types'
+  'the four private contracts exist with void return types (notify is real since DB-44)'
 );
 
-SELECT lives_ok(
+SELECT throws_ok(
   $$SELECT private.notify('00000000-0000-4000-8000-000000000001'::uuid, 'followed', '00000000-0000-4000-8000-000000000002'::uuid)$$,
-  'notify stub is callable and has no side effects'
+  'P0001', 'notify: unknown notification type',
+  'DB-44 replaced the notify stub: an unknown type is refused'
 );
 SELECT lives_ok(
   $$SELECT private.log_event('db17_test', '{}'::jsonb)$$,
@@ -32,9 +33,9 @@ SELECT lives_ok(
 );
 
 SELECT ok(
-  NOT has_function_privilege('anon', 'private.notify(uuid,text,uuid)', 'EXECUTE')
-    AND NOT has_function_privilege('authenticated', 'private.notify(uuid,text,uuid)', 'EXECUTE')
-    AND NOT has_function_privilege('service_role', 'private.notify(uuid,text,uuid)', 'EXECUTE'),
+  NOT has_function_privilege('anon', 'private.notify(uuid,text,uuid,uuid)', 'EXECUTE')
+    AND NOT has_function_privilege('authenticated', 'private.notify(uuid,text,uuid,uuid)', 'EXECUTE')
+    AND NOT has_function_privilege('service_role', 'private.notify(uuid,text,uuid,uuid)', 'EXECUTE'),
   'private stubs are not executable by API roles'
 );
 
