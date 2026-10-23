@@ -847,6 +847,7 @@ export type Database = {
           place_id: string;
           price_givers: number;
           price_median: string | null;
+          price_varies: boolean;
           public_pin: boolean;
           rater_weight: number;
           raters: number;
@@ -860,6 +861,7 @@ export type Database = {
           place_id: string;
           price_givers?: number;
           price_median?: string | null;
+          price_varies?: boolean;
           public_pin?: boolean;
           rater_weight?: number;
           raters?: number;
@@ -873,6 +875,7 @@ export type Database = {
           place_id?: string;
           price_givers?: number;
           price_median?: string | null;
+          price_varies?: boolean;
           public_pin?: boolean;
           rater_weight?: number;
           raters?: number;
@@ -2461,6 +2464,7 @@ export type Database = {
           has_photo: boolean;
           place_id: string;
           post_id: string;
+          tags: string[];
           visited_on: string;
         }[];
       };
@@ -2584,6 +2588,10 @@ export type Database = {
         Returns: number;
       };
       signed_out: { Args: never; Returns: undefined };
+      summarise_tags: {
+        Args: { p_counts: Json; p_margin: number; p_opposites: Json };
+        Returns: Json;
+      };
       take_audience_snapshot: { Args: { p_post: string }; Returns: undefined };
       take_rating: {
         Args: {
