@@ -234,8 +234,19 @@ SECURITY INVOKER
 SET search_path = ''
 AS $function$
 BEGIN
-  -- A delete made by a cascade (an account or place going) is nobody's act (DB-46 review M4).
-  IF TG_OP = 'DELETE' AND pg_catalog.pg_trigger_depth() > 1 THEN
+  -- A delete made by a cascade (an account or place going) is nobody's act (DB-46 review M4): by
+  -- then the account or place is gone, so the row's other end no longer exists. (Foreign-key
+  -- cascades don't raise pg_trigger_depth, so that can't tell.)
+  IF TG_OP = 'DELETE' AND (
+    (TG_TABLE_NAME = 'saves' AND NOT (
+      EXISTS (SELECT 1 FROM app.members AS member WHERE member.id = OLD.member_id)
+      AND EXISTS (SELECT 1 FROM app.places AS place WHERE place.id = OLD.place_id)
+    ))
+    OR (TG_TABLE_NAME = 'follows' AND NOT (
+      EXISTS (SELECT 1 FROM app.members AS member WHERE member.id = OLD.follower_id)
+      AND EXISTS (SELECT 1 FROM app.members AS member WHERE member.id = OLD.followed_id)
+    ))
+  ) THEN
     RETURN NULL;
   END IF;
   CASE TG_TABLE_NAME
