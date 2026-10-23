@@ -16,7 +16,8 @@
     "typecheck": "pnpm -r --workspace-concurrency=1 run typecheck",
     "test": "pnpm -r --workspace-concurrency=1 --if-present run test",
     "supabase:check": "node scripts/check-supabase-security.mjs",
-    "supabase:api-test": "node --test supabase/tests/api.test.mjs"
+    "supabase:api-test": "node --test supabase/tests/api.test.mjs",
+    "db:seed": "supabase db query --local --file supabase/seeds/dev.sql"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
