@@ -3,12 +3,21 @@
 -- session could otherwise swap the address that account recovery trusts (FR-AUTH-19) in one step.
 -- The current address is told as soon as a replacement is asked for (DB-13), and during the wait
 -- the member can cancel it, as does "log out of all devices", so the real owner can shut a thief
--- out and stop the swap at once. A first recovery email, which replaces nothing, applies at once.
--- Drafted by Claude for Tolu, 2026-10-23.
+-- out and stop the swap at once. A first recovery email applies at once from a phone the member
+-- has used for more than a day; from a phone first signed in within the last day it waits 24 hours
+-- too, so a stolen session on an account with no recovery email can't plant one and later use it to
+-- take the account back (decided by Tolu, 2026-10-23; hold review L1). Drafted by Claude for Tolu,
+-- 2026-10-23.
 BEGIN;
 
 -- The replacement waiting, if any: verified (the new address's owner opened the link) and due at
--- change_after.
+-- change_after. While a first address waits, there is no address in force (email_* null).
+ALTER TABLE app.recovery_emails ALTER COLUMN email_cipher DROP NOT NULL;
+ALTER TABLE app.recovery_emails ALTER COLUMN email_hmac DROP NOT NULL;
+ALTER TABLE app.recovery_emails ALTER COLUMN verified_on DROP NOT NULL;
+ALTER TABLE app.recovery_emails ADD CONSTRAINT recovery_emails_address_whole CHECK (
+  (email_cipher IS NULL) = (email_hmac IS NULL) AND (email_hmac IS NULL) = (verified_on IS NULL)
+);
 ALTER TABLE app.recovery_emails
   ADD COLUMN pending_cipher bytea,
   ADD COLUMN pending_hmac text CHECK (pending_hmac ~ '^[0-9a-f]{64}$'),
@@ -69,16 +78,19 @@ BEGIN
       UPDATE app.recovery_emails SET pending_cipher = NULL, pending_hmac = NULL, change_after = NULL, change_id = NULL WHERE member_id = p_member;
       RETURN false;
   END;
-  PERFORM private.log_revocation('recovery_email_changed', ARRAY[p_member]);
   PERFORM private.notify(p_member, 'recovery_email_changed', NULL);
-  PERFORM private.queue_email('recovery_email_changed', p_member, NULL, v_row.email_cipher);
+  IF v_row.email_cipher IS NOT NULL THEN
+    PERFORM private.log_revocation('recovery_email_changed', ARRAY[p_member]);
+    PERFORM private.queue_email('recovery_email_changed', p_member, NULL, v_row.email_cipher);
+  END IF;
   RETURN true;
 END;
 $function$;
 
 -- The member opened the link in the verification email (the app passes its token). A first
 -- recovery email is theirs at once; a replacement waits 24 hours (change_after), unless check-code
--- confirms it with a fresh code (admin_api.confirm_recovery_email_change). The current address is
+-- confirms it with a fresh code (admin_api.confirm_recovery_email_change); so does a first address
+-- added from a phone first signed in within the last day (hold review L1). The current address is
 -- emailed and the member's phones told when the wait starts. While one change waits, another is
 -- refused ({"status": "change_waiting"}: cancel it first), so the change a fresh code confirms is
 -- always the one the owner saw. Re-confirming the current address keeps it and cancels a waiting
@@ -97,6 +109,7 @@ DECLARE
   v_request app.recovery_email_requests%ROWTYPE;
   v_old app.recovery_emails%ROWTYPE;
   v_after timestamptz := pg_catalog.now() + interval '24 hours';
+  v_new_phone boolean;
 BEGIN
   IF p_token IS NULL OR p_token !~ '^[0-9a-f]{64}$' THEN
     RETURN pg_catalog.jsonb_build_object('status', 'invalid');
@@ -112,20 +125,42 @@ BEGIN
     RETURN pg_catalog.jsonb_build_object('status', 'invalid');
   END IF;
   SELECT * INTO v_old FROM app.recovery_emails AS email WHERE email.member_id = v_member FOR UPDATE;
-  IF v_old.pending_hmac IS NOT NULL AND v_old.email_hmac <> v_request.email_hmac THEN
+  IF v_old.pending_hmac IS NOT NULL AND v_old.email_hmac IS DISTINCT FROM v_request.email_hmac THEN
     RETURN pg_catalog.jsonb_build_object('status', 'change_waiting');
   END IF;
   UPDATE app.recovery_email_requests SET used_at = pg_catalog.now() WHERE id = v_request.id;
 
-  IF v_old.member_id IS NULL THEN
+  IF v_old.email_hmac IS NULL THEN
+    -- A first address. From a phone this member first signed in on within the last day it waits
+    -- like a replacement (hold review L1); otherwise it applies at once.
+    v_new_phone := EXISTS (
+      SELECT 1 FROM app.devices AS device
+      JOIN app.known_installs AS install ON install.member_id = device.member_id AND install.install_hash = device.install_hash
+      WHERE device.session_id = NULLIF(auth.jwt() ->> 'session_id', '')::uuid
+        AND install.first_seen_on >= private.lagos_date() - 1
+    );
     BEGIN
-      INSERT INTO app.recovery_emails (member_id, email_cipher, email_hmac, verified_on)
-      VALUES (v_member, v_request.email_cipher, v_request.email_hmac, private.lagos_date());
+      IF v_new_phone THEN
+        INSERT INTO app.recovery_emails (member_id, pending_cipher, pending_hmac, change_after, change_id)
+        VALUES (v_member, v_request.email_cipher, v_request.email_hmac, v_after, extensions.gen_random_uuid())
+        ON CONFLICT (member_id) DO UPDATE
+        SET pending_cipher = EXCLUDED.pending_cipher, pending_hmac = EXCLUDED.pending_hmac,
+            change_after = EXCLUDED.change_after, change_id = EXCLUDED.change_id;
+      ELSE
+        INSERT INTO app.recovery_emails (member_id, email_cipher, email_hmac, verified_on)
+        VALUES (v_member, v_request.email_cipher, v_request.email_hmac, private.lagos_date())
+        ON CONFLICT (member_id) DO UPDATE
+        SET email_cipher = EXCLUDED.email_cipher, email_hmac = EXCLUDED.email_hmac, verified_on = EXCLUDED.verified_on;
+      END IF;
     EXCEPTION
       WHEN unique_violation THEN
         -- Another account verified the same address at the same moment (DB-13 review L5).
         RETURN pg_catalog.jsonb_build_object('status', 'invalid');
     END;
+    IF v_new_phone THEN
+      PERFORM private.notify(v_member, 'recovery_email_change_pending', NULL);
+      RETURN pg_catalog.jsonb_build_object('status', 'pending', 'takes_effect_on', private.lagos_date(v_after));
+    END IF;
     RETURN pg_catalog.jsonb_build_object('status', 'verified');
   END IF;
   IF v_old.email_hmac = v_request.email_hmac THEN
@@ -304,6 +339,28 @@ BEGIN
 END;
 $function$;
 
+-- DB-13's queue_email: a security notice only to an address in force (none while a first one waits).
+CREATE OR REPLACE FUNCTION private.queue_email(p_kind text, p_member uuid, p_request uuid DEFAULT NULL, p_to_cipher bytea DEFAULT NULL)
+RETURNS void
+LANGUAGE plpgsql
+VOLATILE
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_id uuid;
+BEGIN
+  IF p_kind IN ('new_sign_in', 'phone_changed', 'recovery_email_change_started')
+    AND NOT EXISTS (SELECT 1 FROM app.recovery_emails AS email WHERE email.member_id = p_member AND email.email_hmac IS NOT NULL)
+  THEN
+    RETURN;
+  END IF;
+  INSERT INTO app.email_jobs (kind, member_id, request_id, to_cipher) VALUES (p_kind, p_member, p_request, p_to_cipher)
+  RETURNING id INTO v_id;
+  PERFORM pgmq.send('email', pg_catalog.jsonb_build_object('email', v_id), 0);
+END;
+$function$;
+
 -- DB-13's end_all_sessions, now also cancelling a waiting replacement.
 CREATE OR REPLACE FUNCTION private.end_all_sessions(p_member uuid)
 RETURNS integer
@@ -360,7 +417,7 @@ AS $function$
     'notifications_off', pg_catalog.to_jsonb(COALESCE(
       (SELECT prefs.off_types FROM app.notification_prefs AS prefs WHERE prefs.member_id = member.id), '{}'::text[]
     )),
-    'has_recovery_email', EXISTS (SELECT 1 FROM app.recovery_emails AS email WHERE email.member_id = member.id),
+    'has_recovery_email', EXISTS (SELECT 1 FROM app.recovery_emails AS email WHERE email.member_id = member.id AND email.email_hmac IS NOT NULL),
     'recovery_email_change_on', (
       SELECT private.lagos_date(email.change_after) FROM app.recovery_emails AS email WHERE email.member_id = member.id
     ),
