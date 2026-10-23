@@ -84,7 +84,7 @@ Each table has one owner, who writes its migration and its rules. The other foun
 | Posts | `change_audience(post, audience, list, picks, post_now)` | Member (author) | → current and waiting audience | Isaac (DB-27) | M2 |
 | Feed | `get_following_feed(cursor)`, `get_near_feed(lat, lng, cursor)` | Member (Near you also guest) | → posts, date only | Tolu (DB-41) | M1 |
 | Reactions | `like`, `unlike`, `comment`, `update_comment`, `delete_comment`, `set_comments_off` | Member | → state | Tolu (DB-39) | M2 |
-| Saves | `save_place`, `unsave_place`, `mark_been_here`, `answer_did_you_go`, `get_saved` | Member | → owner-only state | Tolu (DB-40) | M2 |
+| Saves | `save_place(place)`, `unsave_place(place)`, `mark_been_here(place, been)`, `answer_did_you_go(place, went, verdict, price_bucket)`, `get_saved(cursor)` | Member | → owner-only state: `{status}` (`saved`, `unsaved`, `been_here`, `not_been_here`, `answered` with the rating, or `read_only`); `get_saved` → `{places: [{place (public ID), name, category, been_here, saved_on}], next}`, 50 a page. Only places the member can see; a "Did you go?" answer only once, after the question. **Built (DB-40).** | Tolu (DB-40) | M2 |
 | Search | `search(text, lat, lng)` | Guest, member | → places, areas, usernames | Tolu (DB-42) | M2 |
 | Search | `search_with_filters(filters)` | The `ai-search` function as the member | → places | Tolu (DB-42) | M2 |
 | Notifications | `get_notifications(cursor)`, `set_notification_prefs(...)`, `register_push_token(token)` | Member | → inbox, prefs | Tolu (DB-44) | M2 |

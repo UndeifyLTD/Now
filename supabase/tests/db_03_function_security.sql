@@ -30,6 +30,11 @@ VALUES
     ARRAY['authenticated']
   ),
   ('api', 'request_photo_uploads', 'p_count integer', ARRAY['authenticated']),
+  ('api', 'save_place', 'p_place uuid', ARRAY['authenticated']),
+  ('api', 'unsave_place', 'p_place uuid', ARRAY['authenticated']),
+  ('api', 'mark_been_here', 'p_place uuid, p_been boolean', ARRAY['authenticated']),
+  ('api', 'answer_did_you_go', 'p_place uuid, p_went boolean, p_verdict text, p_price_bucket text', ARRAY['authenticated']),
+  ('api', 'get_saved', 'p_cursor text', ARRAY['authenticated']),
   ('admin_api', 'add_beta_testers', 'p_phones text[]', ARRAY['service_role']),
   ('admin_api', 'remove_beta_testers', 'p_phones text[]', ARRAY['service_role']),
   ('admin_api', 'sms_allowed', 'p_phone text', ARRAY['service_role']);
