@@ -35,8 +35,10 @@
 | **Report** | report ID, reporter ID, target (post, comment, photo, profile, place), reason, note, date, outcome | Yes | Moderators |
 | **Moderation action** | action ID, moderator ID, target, action, reason, date | Yes | Founders |
 | **Legal or government request** | request ID, from, date, what was asked, lawyer's view, action, member told (yes or no, and why) | Yes | Founders and the lawyer |
-| **Notification** | member ID, type, related item, created, read | Yes | The member |
-| **Push token** | member ID, device token | Yes | Nobody (system) |
+| **Notification** (`notifications`, DB-44) | member ID, type, related item, who did it, seen, created (orders the list; never returned) | Yes | The member, only while they may still see what it is about |
+| **Notification settings** (`notification_prefs`) | member ID, the types switched off | Yes | The member |
+| **Push token** (`push_tokens`) | member ID, Expo push token, last registered | Yes | Nobody (system) |
+| **Founder alert** (`founder_alerts`) | kind (safety category or stalled job), moderation item, created, sent | No member data | Founders |
 | **Analytics event** | pseudonymous member ID, event name, properties (no free text, no exact location), time | Pseudonymous | Founders (aggregates) |
 | **Place totals** | place ID, eligible public-post count, worth-it count, price bucket counts | No (derived from public posts only; no public summary below 3 eligible posts; saves and "Been here" taps excluded) | Public |
 
@@ -53,6 +55,8 @@ Location from the phone is used for three things only (NFR-PRIV-02, D0011): cent
 | Photo-location check result (D0011, accepted 2026-10-15): "matches", "far away" or "unknown" per photo, worked out on the phone; no coordinates or time | Moderator context and a beta measure | Contract | With the post |
 | Follows, lists, blocks, mutes | Social features and safety | Contract | Until removed or account deletion |
 | Saves, "Been here", ranking comparisons | The member's own record | Contract | Until removed or account deletion |
+| Notifications and their settings (DB-44) | Telling members about activity they asked to hear about (FR-NOT-01, FR-NOT-02) | Contract | 90 days (proposed, Tolu to confirm), or until account deletion; settings until changed or deletion |
+| Push tokens (DB-44) | Delivering pushes to the member's phones | Contract | Until sign-out on that phone, another member registers it, Expo reports it dead, or account deletion |
 | Phone contacts (opt-in) | Finding friends | Consent | Matched in protected (hashed) form and not kept after matching |
 | Location from the phone | Centring the map, Near you and This weekend (rounded to about 100 m); place suggestions when posting; one exact reading for a new place's starting pin (NFR-PRIV-02, D0011) | Consent (phone permission) | Not stored; only a confirmed place pin is kept, as the place's location |
 | Confirmed pin of a member-added place (D0011 point 6, accepted 2026-10-15) | The place's location on the map; the adder is linked only while the place is pending, for moderators | Contract | Rejected places: pin, name and adder link erased within 30 days, ID kept (D0011 point 10). Otherwise as long as the place exists; no time of the reading is kept |

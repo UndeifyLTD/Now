@@ -63,14 +63,18 @@ CREATE TABLE app.push_tokens (
 CREATE INDEX push_tokens_member_idx ON app.push_tokens (member_id, last_seen_at);
 
 -- Safety alerts to both founders (pass 1, RV1-26): a report in a safety category (DB-60) or a
--- stalled job. ref is the moderation item or nothing; no member data. sent_at is when the `jobs`
--- function confirmed it had pushed and emailed. Kept 30 days once sent.
+-- stalled job. ref is the moderation item or nothing; no member data. queued is false for an
+-- alert held back by the hourly ceiling (it is still in the moderation queue, and the health check
+-- counts it). sent_at is when the `jobs` function confirmed it had pushed and emailed. Kept 30
+-- days once sent or held back.
 CREATE TABLE app.founder_alerts (
   id uuid PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   kind text NOT NULL CHECK (kind IN ('threat', 'home_address', 'child_safety', 'illegal_image', 'stalking', 'job_stalled')),
   ref uuid,
+  queued boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT pg_catalog.now(),
-  sent_at timestamptz
+  sent_at timestamptz,
+  CONSTRAINT founder_alerts_sent_only_if_queued CHECK (sent_at IS NULL OR queued)
 );
 CREATE INDEX founder_alerts_recent_idx ON app.founder_alerts (kind, created_at);
 
@@ -139,6 +143,8 @@ $function$;
 -- Whether the member may still see this notification, checked on every read and again before its
 -- push goes (T-23). Whoever did it must still be an active member and not blocked either way; what
 -- it is about must still be there and still theirs to see:
+--   new_follower,
+--   follow_back      only while they still follow the member (DB-44 review L3);
 --   follow_request   only while the request is still waiting;
 --   like             the like is still there, on the member's own post that is still up;
 --   comment          the comment is still shown (live), on the member's own post that is still up;
@@ -162,6 +168,14 @@ AS $function$
       )
     )
     AND CASE p_notification.type
+      WHEN 'new_follower' THEN EXISTS (
+        SELECT 1 FROM app.follows AS follow
+        WHERE follow.follower_id = p_notification.actor_id AND follow.followed_id = p_notification.member_id
+      )
+      WHEN 'follow_back' THEN EXISTS (
+        SELECT 1 FROM app.follows AS follow
+        WHERE follow.follower_id = p_notification.actor_id AND follow.followed_id = p_notification.member_id
+      )
       WHEN 'follow_request' THEN EXISTS (
         SELECT 1 FROM app.follow_requests AS request
         WHERE request.requester_id = p_notification.actor_id AND request.target_id = p_notification.member_id
@@ -281,7 +295,10 @@ $function$;
 -- A safety alert to both founders (contracts §2): never held by quiet hours or switches, and
 -- pushed and emailed by the `jobs` function, whose own secrets name the founders' addresses and
 -- phones (nothing about them is in the database). The same kind and ref within an hour is one
--- alert. Returns the alert's ID. An unknown kind raises.
+-- alert. At most 10 of a kind an hour are sent, so a wave of reports can't flood both founders'
+-- phones and inboxes (DB-44 review M1): the rest are kept, not sent, and counted by the health
+-- check, and the reports themselves are all in the moderation queue. Returns the alert's ID. An
+-- unknown kind raises.
 CREATE FUNCTION private.alert_founders(p_kind text, p_ref uuid)
 RETURNS uuid
 LANGUAGE plpgsql
@@ -302,6 +319,13 @@ BEGIN
   WHERE alert.kind = p_kind AND alert.ref IS NOT DISTINCT FROM p_ref
     AND alert.created_at > pg_catalog.now() - interval '1 hour';
   IF v_id IS NOT NULL THEN
+    RETURN v_id;
+  END IF;
+  IF (
+    SELECT pg_catalog.count(*) FROM app.founder_alerts AS alert
+    WHERE alert.kind = p_kind AND alert.queued AND alert.created_at > pg_catalog.now() - interval '1 hour'
+  ) >= 10 THEN
+    INSERT INTO app.founder_alerts (kind, ref, queued) VALUES (p_kind, p_ref, false) RETURNING id INTO v_id;
     RETURN v_id;
   END IF;
   INSERT INTO app.founder_alerts (kind, ref) VALUES (p_kind, p_ref) RETURNING id INTO v_id;
@@ -432,6 +456,7 @@ AS $function$
 DECLARE
   v_member uuid := private.require_member();
   v_device record;
+  v_stored integer := 0;
 BEGIN
   IF p_token IS NULL OR p_token !~ '^Expo(nent)?PushToken\[[A-Za-z0-9_-]{8,200}\]$' THEN
     PERFORM private.bad_request();
@@ -441,17 +466,26 @@ BEGIN
   END IF;
   PERFORM private.check_rate(v_member::text, 'notification_settings');
 
-  FOR v_device IN
-    SELECT device.id, device.member_id FROM app.push_tokens AS device
-    WHERE device.token = p_token AND device.member_id <> v_member
-    FOR UPDATE
-  LOOP
-    DELETE FROM app.push_tokens WHERE id = v_device.id;
-    PERFORM private.log_revocation('push_token_removed', ARRAY[v_device.member_id, v_device.id]);
+  -- Twice at most: if another member registers the same phone at the same moment, the second
+  -- pass moves it here (DB-44 review M2); if even that loses, the app is told to try again.
+  FOR v_pass IN 1..2 LOOP
+    FOR v_device IN
+      SELECT device.id, device.member_id FROM app.push_tokens AS device
+      WHERE device.token = p_token AND device.member_id <> v_member
+      FOR UPDATE
+    LOOP
+      DELETE FROM app.push_tokens WHERE id = v_device.id;
+      PERFORM private.log_revocation('push_token_removed', ARRAY[v_device.member_id, v_device.id]);
+    END LOOP;
+    INSERT INTO app.push_tokens AS device (member_id, token, last_seen_at) VALUES (v_member, p_token, pg_catalog.clock_timestamp())
+    ON CONFLICT (token) DO UPDATE SET last_seen_at = pg_catalog.clock_timestamp()
+    WHERE device.member_id = EXCLUDED.member_id;
+    GET DIAGNOSTICS v_stored = ROW_COUNT;
+    EXIT WHEN v_stored = 1;
   END LOOP;
-  INSERT INTO app.push_tokens AS device (member_id, token, last_seen_at) VALUES (v_member, p_token, pg_catalog.clock_timestamp())
-  ON CONFLICT (token) DO UPDATE SET last_seen_at = pg_catalog.clock_timestamp()
-  WHERE device.member_id = EXCLUDED.member_id;
+  IF v_stored <> 1 THEN
+    RAISE EXCEPTION 'register_push_token: token taken at the same moment' USING ERRCODE = '40001';
+  END IF;
 
   FOR v_device IN
     SELECT device.id FROM app.push_tokens AS device
@@ -467,8 +501,9 @@ END;
 $function$;
 
 -- Removes this phone's token from the member at sign-out, so the phone gets no more of their
--- pushes. Works while the app is read-only too: signing out takes access away. Removing a token
--- that isn't theirs, or isn't there, is the same as removing it. {"status": "removed"}.
+-- pushes. Works while the app is read-only too, and is never rate-limited: signing out takes
+-- access away (DB-44 review L1). Removing a token that isn't theirs, or isn't there, is the same
+-- as removing it. {"status": "removed"}.
 CREATE FUNCTION api.remove_push_token(p_token text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -483,7 +518,6 @@ BEGIN
   IF p_token IS NULL OR pg_catalog.length(p_token) > 300 THEN
     PERFORM private.bad_request();
   END IF;
-  PERFORM private.check_rate(v_member::text, 'notification_settings');
   DELETE FROM app.push_tokens WHERE token = p_token AND member_id = v_member RETURNING id INTO v_id;
   IF v_id IS NOT NULL THEN
     PERFORM private.log_revocation('push_token_removed', ARRAY[v_member, v_id]);
@@ -495,8 +529,9 @@ $function$;
 -- For the `jobs` function (BE-07), with the service key: up to p_limit pushes to send, each hidden
 -- from other runs for 60 seconds. Each: the queue message, the notification's ID and type (for
 -- the generic text, FR-NOT-03) and the member's phones. A push whose notification the member may
--- no longer see (T-23), whose member left or has no phone, is dropped here; one tried over 10 times
--- is archived for the health check. [{message, notification, type, tokens}, ...].
+-- no longer see (T-23), whose type they switched off while it waited (DB-44 review L2), or whose
+-- member left or has no phone, is dropped here; one tried over 10 times is archived for the health
+-- check. [{message, notification, type, tokens}, ...].
 CREATE FUNCTION admin_api.claim_pushes(p_limit integer)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -527,6 +562,10 @@ BEGIN
     END IF;
     IF v_note.id IS NOT NULL
       AND EXISTS (SELECT 1 FROM app.members AS member WHERE member.id = v_note.member_id AND member.status = 'active')
+      AND NOT EXISTS (
+        SELECT 1 FROM app.notification_prefs AS prefs
+        WHERE prefs.member_id = v_note.member_id AND v_note.type = ANY (prefs.off_types)
+      )
       AND private.notification_showable(v_note)
     THEN
       SELECT pg_catalog.array_agg(device.token ORDER BY device.last_seen_at DESC) INTO v_tokens
@@ -730,8 +769,10 @@ BEGIN
   END;
 
   BEGIN
-    -- DB-44: founder alerts 30 days after they were sent.
-    DELETE FROM app.founder_alerts AS alert WHERE alert.sent_at < pg_catalog.now() - interval '30 days';
+    -- DB-44: founder alerts 30 days after they were sent or held back.
+    DELETE FROM app.founder_alerts AS alert
+    WHERE alert.sent_at < pg_catalog.now() - interval '30 days'
+       OR (NOT alert.queued AND alert.created_at < pg_catalog.now() - interval '30 days');
     GET DIAGNOSTICS v_count = ROW_COUNT;
     v_result := v_result || pg_catalog.jsonb_build_object('old_founder_alerts', v_count);
   EXCEPTION WHEN OTHERS THEN
@@ -799,7 +840,11 @@ AS $function$
     ),
     'founder_alerts_unsent', (
       SELECT pg_catalog.count(*) FROM app.founder_alerts AS alert
-      WHERE alert.sent_at IS NULL AND alert.created_at < pg_catalog.now() - interval '5 minutes'
+      WHERE alert.queued AND alert.sent_at IS NULL AND alert.created_at < pg_catalog.now() - interval '5 minutes'
+    ),
+    'founder_alerts_held_back_last_day', (
+      SELECT pg_catalog.count(*) FROM app.founder_alerts AS alert
+      WHERE NOT alert.queued AND alert.created_at > pg_catalog.now() - interval '1 day'
     ),
     'accounts_overdue_for_purge', NULL::integer,
     'database_bytes', pg_catalog.pg_database_size(pg_catalog.current_database())

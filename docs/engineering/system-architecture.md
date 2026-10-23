@@ -347,7 +347,7 @@ Bulk operations (imports, restores) run in a **bulk mode** that per-row triggers
 ### 4.9 Notifications (C-09)
 - A notification is a row first (the in-app inbox is the source of truth), then a push through Expo with **enhanced push security on**, so a leaked push token can't be used to send fake NOW notifications (RV1-35).
 - Push text is generic: no place names, post text or list names (FR-NOT-03). The push carries only the notification ID; the app fetches details through a permission check (NFR-SEC-18).
-- Each type can be switched off (FR-NOT-02). Quiet hours 22:00–08:00 in the member's own time zone (default Lagos) except security messages. At most one "posted near you" a day.
+- Each type can be switched off (FR-NOT-02). Quiet hours 22:00–08:00 in the member's own time zone (default Lagos) except security messages. At most one "posted near you" a day. **As built (DB-44, proposed, Tolu to confirm):** a switched-off type makes no notification at all; quiet hours hold back only the push, so the notification waits in the app and no push follows at 08:00; notifications are kept 90 days. Every read, and every push when it is sent, checks again that the member may still see what it is about (T-23).
 - "Near you" uses the member's optional home area, never live location (EC-14).
 - **Safety alerts to the founders** (pass 1, RV1-26): a report in a safety category (threat, home address, child safety, illegal image, stalking) pushes and emails both founders at once.
 - Tecno and Infinix battery savers can delay pushes; high priority is used for visible notifications (EC-17).

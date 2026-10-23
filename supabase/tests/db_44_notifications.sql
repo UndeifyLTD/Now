@@ -3,7 +3,7 @@
 -- every push checks again that the member may still see it (T-23); safety alerts to the founders;
 -- nothing reachable by guests or straight from the API.
 BEGIN;
-SELECT plan(65);
+SELECT plan(70);
 
 UPDATE app.app_config SET value = 'false'::jsonb WHERE key = 'read_only';
 UPDATE app.rate_limits SET max_count = 1000 WHERE action = 'notification_settings';
@@ -83,6 +83,7 @@ SELECT ok(
 );
 
 -- A row first; a push only for a member with a phone.
+INSERT INTO app.follows (follower_id, followed_id) VALUES (pg_temp.m(2), pg_temp.m(1));
 SELECT private.notify(pg_temp.m(1), 'new_follower', pg_temp.m(2));
 SELECT is(
   (SELECT row(type, ref, actor_id, seen)::text FROM app.notifications WHERE member_id = pg_temp.m(1)),
@@ -215,9 +216,30 @@ INSERT INTO app.block_pairs (a_id, b_id, blocker_id) VALUES (pg_temp.m(1), pg_te
 DELETE FROM app.likes WHERE post_id = pg_temp.post(1) AND member_id = pg_temp.m(2);
 SELECT pg_temp.as_member(1);
 SELECT is(
+  (SELECT count(*) FROM app.notifications WHERE member_id = pg_temp.m(1) AND type IN ('comment', 'like')), 2::bigint,
+  'the rows are still there'
+);
+SELECT is(
   (SELECT array_agg(item ->> 'type' ORDER BY ord) FROM jsonb_array_elements(api.get_notifications(NULL) -> 'notifications') WITH ORDINALITY AS list(item, ord)),
   ARRAY['did_you_go', 'new_sign_in', 'post_held'],
   'a comment from someone who then blocked them, and a like taken back, are gone'
+);
+SELECT pg_temp.as_server();
+DELETE FROM app.block_pairs WHERE blocker_id = pg_temp.m(3);
+UPDATE app.comments SET status = 'hidden' WHERE id = '00000000-0000-4000-8000-000000004801';
+INSERT INTO app.follows (follower_id, followed_id) VALUES (pg_temp.m(5), pg_temp.m(1));
+SELECT private.notify(pg_temp.m(1), 'follow_back', pg_temp.m(5));
+UPDATE app.notifications SET created_at = now() - interval '30 seconds' WHERE member_id = pg_temp.m(1) AND type = 'follow_back';
+SELECT pg_temp.as_member(1);
+SELECT is(
+  (SELECT array_agg(item ->> 'type' ORDER BY ord) FROM jsonb_array_elements(api.get_notifications(NULL) -> 'notifications') WITH ORDINALITY AS list(item, ord)),
+  ARRAY['follow_back', 'did_you_go', 'new_sign_in', 'post_held'],
+  'a hidden comment stays gone after the block is lifted; a follow-back shows'
+);
+DELETE FROM app.follows WHERE follower_id = pg_temp.m(5) AND followed_id = pg_temp.m(1);
+SELECT is(
+  (SELECT count(*) FROM jsonb_array_elements(api.get_notifications(NULL) -> 'notifications') AS item WHERE item ->> 'type' = 'follow_back'),
+  0::bigint, 'and goes when they stop following'
 );
 SELECT pg_temp.as_member(2);
 SELECT is(api.get_notifications(NULL) -> 'notifications', '[]'::jsonb, 'another member sees none of them');
@@ -259,8 +281,10 @@ SELECT ok(
     AND EXISTS (SELECT 1 FROM app.push_tokens WHERE token = pg_temp.tok('bbbbbbbbbbbbbbb011')),
   'the phone seen longest ago goes first'
 );
+UPDATE app.rate_limits SET max_count = 0 WHERE action = 'notification_settings';
 SELECT api.remove_push_token(pg_temp.tok('bbbbbbbbbbbbbbb011'));
-SELECT is((SELECT count(*) FROM app.push_tokens WHERE member_id = pg_temp.m(2)), 9::bigint, 'signing out removes this phone');
+UPDATE app.rate_limits SET max_count = 1000 WHERE action = 'notification_settings';
+SELECT is((SELECT count(*) FROM app.push_tokens WHERE member_id = pg_temp.m(2)), 9::bigint, 'signing out removes this phone, even past the rate limit');
 SELECT pg_temp.as_server();
 
 -- The jobs function's side: pushes re-checked when sent.
@@ -270,15 +294,21 @@ INSERT INTO app.push_tokens (member_id, token) VALUES (pg_temp.m(1), pg_temp.tok
 INSERT INTO app.likes (post_id, member_id) VALUES (pg_temp.post(2), pg_temp.m(5));
 SELECT private.notify(pg_temp.m(1), 'like', pg_temp.post(2), pg_temp.m(5));
 SELECT private.notify(pg_temp.m(1), 'follow_back', pg_temp.m(2));
+SELECT private.notify(pg_temp.m(1), 'follow_request', pg_temp.m(4));
+INSERT INTO app.follow_requests (requester_id, target_id) VALUES (pg_temp.m(3), pg_temp.m(1));
+SELECT private.notify(pg_temp.m(1), 'follow_request', pg_temp.m(3));
 DELETE FROM app.likes WHERE post_id = pg_temp.post(2) AND member_id = pg_temp.m(5);
-SELECT is(pg_temp.queued(), 2::bigint, 'two pushes queued');
+SELECT pg_temp.as_member(1);
+SELECT api.set_notification_prefs(ARRAY['follow_request']);
+SELECT pg_temp.as_server();
+SELECT is(pg_temp.queued(), 3::bigint, 'three pushes queued');
 CREATE TEMP TABLE db44_claim AS SELECT admin_api.claim_pushes(10) AS r;
 SELECT is(
   (SELECT jsonb_agg(item - 'message' - 'notification') FROM db44_claim, jsonb_array_elements(r) AS item),
   jsonb_build_array(jsonb_build_object('type', 'follow_back', 'tokens', jsonb_build_array(pg_temp.tok('cccccccccccccccc01')))),
-  'the server gets the type and the phones; a like taken back before its push went is dropped'
+  'the server gets the type and the phones; a like taken back, or a type switched off, before its push went is dropped'
 );
-SELECT is(pg_temp.queued(), 1::bigint, 'and the dropped one leaves the queue');
+SELECT is(pg_temp.queued(), 1::bigint, 'and the dropped ones leave the queue');
 SELECT is(admin_api.finish_pushes(ARRAY[(SELECT (r -> 0 ->> 'message')::bigint FROM db44_claim)]), 1, 'a sent push is confirmed');
 SELECT is(pg_temp.queued(), 0::bigint, 'and leaves the queue');
 SELECT throws_ok($$SELECT admin_api.claim_pushes(0)$$, 'PT400', NULL, 'a claim needs a size');
@@ -296,6 +326,13 @@ SELECT is(
 );
 SELECT is((SELECT count(*) FROM pgmq.q_founder_alerts), 1::bigint, 'queued once');
 SELECT throws_ok($$SELECT private.alert_founders('gossip', NULL)$$, 'P0001', 'alert_founders: unknown kind', 'an unknown kind is refused');
+SELECT private.alert_founders('threat', ('00000000-0000-4000-8000-0000000043' || lpad(n::text, 2, '0'))::uuid) FROM generate_series(1, 12) AS n;
+SELECT is(
+  (SELECT array_agg(row(queued, n)::text ORDER BY queued) FROM (SELECT queued, count(*) AS n FROM app.founder_alerts WHERE kind = 'threat' GROUP BY queued) AS counted),
+  ARRAY['(f,2)', '(t,10)'], 'at most 10 of a kind an hour are sent; the rest are kept'
+);
+SELECT is((private.health_facts() ->> 'founder_alerts_held_back_last_day')::integer, 2, 'and the health check counts them');
+DELETE FROM pgmq.q_founder_alerts WHERE message ->> 'alert' IN (SELECT id::text FROM app.founder_alerts WHERE kind = 'threat');
 CREATE TEMP TABLE db44_alerts AS SELECT admin_api.claim_founder_alerts(10) AS r;
 SELECT is(
   (SELECT r -> 0 - 'message' - 'alert' FROM db44_alerts),
