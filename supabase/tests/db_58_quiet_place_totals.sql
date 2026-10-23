@@ -2,7 +2,7 @@
 -- its verdict, price and score through the hourly runs until the daily run; busy places, post
 -- counts and the beta's default (off) stay hourly.
 BEGIN;
-SELECT plan(12);
+SELECT plan(15);
 
 -- Live posts are fixtures here: bulk mode with no member signed in (DB-34).
 SELECT set_config('now.bulk_mode', 'on', true);
@@ -69,14 +69,31 @@ SELECT is(
 );
 SELECT is(private.refresh_place_stats(), 0, 'and a later hourly run with nothing new changes nothing');
 
--- A busy place stays hourly.
-SELECT pg_temp.ranking('{"quiet_contributors": 5}');
-SELECT pg_temp.post(7, 7, 'worth_it');
+-- A removal releases the hold at once (review M2).
+SELECT pg_temp.post(8, 8, 'no');
+SELECT private.refresh_place_stats();
+SELECT is((pg_temp.stats()).raters, 6, 'a new rating at a quiet place waits for the night');
+UPDATE app.posts SET status = 'removed' WHERE id = '00000000-0000-4000-8000-000000005901';
 SELECT private.refresh_place_stats();
 SELECT is(
   (SELECT row(round(s.worth_rate, 3), s.raters)::text FROM pg_temp.stats() AS s),
-  '(0.714,7)', 'a place with as many people as the quiet threshold or more refreshes hourly'
+  '(0.500,6)', 'but a removed post takes its rating out at the next hourly run'
 );
+SELECT private.refresh_place_stats(true);
+
+-- The threshold can't go below 10; signal_weight is still DB-18's stub,
+-- so every person counts the same.)
+SELECT pg_temp.ranking('{"quiet_contributors": 5}');
+SELECT pg_temp.post(7, 7, 'worth_it');
+SELECT private.refresh_place_stats();
+SELECT is((pg_temp.stats()).raters, 6, 'a threshold set below 10 still counts as 10, so 7 people is quiet');
+SELECT pg_temp.ranking('{"quiet_daily": false}');
+SELECT private.refresh_place_stats();
+SELECT is(
+  (SELECT row(round(s.worth_rate, 3), s.raters)::text FROM pg_temp.stats() AS s),
+  '(0.571,7)', 'with the setting off again, every place refreshes hourly'
+);
+SELECT pg_temp.ranking('{"quiet_daily": true}');
 
 -- Founders switch it through set_app_config, which keeps its shape.
 SELECT is(

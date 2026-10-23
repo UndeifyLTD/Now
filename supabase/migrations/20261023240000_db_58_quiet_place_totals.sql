@@ -60,7 +60,8 @@ BEGIN
   -- malformed setting means hourly, as in the beta.
   v_hold := NOT p_all AND (v_settings -> 'quiet_daily') = 'true'::jsonb;
   v_quiet := CASE WHEN pg_catalog.jsonb_typeof(v_settings -> 'quiet_contributors') = 'number'
-    THEN GREATEST((v_settings ->> 'quiet_contributors')::numeric, 0)::integer ELSE 10 END;
+    THEN LEAST(GREATEST((v_settings ->> 'quiet_contributors')::numeric, 10), 1000)::integer ELSE 10 END;
+  -- Never below EC-99's 10, nor so high it breaks the refresh (DB-58 review L3).
 
   CREATE TEMP TABLE IF NOT EXISTS pg_temp.refresh_people (
     place_id uuid, member_id uuid, verdict text, price_bucket text, rated_at timestamptz, weight numeric,
@@ -198,16 +199,28 @@ BEGIN
   LEFT JOIN tags_per_place AS tags ON tags.place_id = scope.place_id
   ON CONFLICT (place_id) DO UPDATE
   -- A quiet place's verdict, price and score wait for the daily run when held (DB-58); its post
-  -- count, tags and pin stay hourly, since the posts themselves are public at once.
+  -- count, tags and pin stay hourly, since the posts themselves are public at once. Held only while
+  -- nothing went down: a removed or deleted post, a ban or a rating restriction releases it at once,
+  -- so a verdict never keeps counting removed content (FR-MOD-08), nor shows without the posts that
+  -- justify it (DB-58 review M2). A place is quiet while either count is under the threshold, so
+  -- one crossing it waits for the night (review M1).
   SET eligible_public_post_count = EXCLUDED.eligible_public_post_count,
-      raters = CASE WHEN v_hold AND GREATEST(stats.raters, EXCLUDED.raters) < v_quiet THEN stats.raters ELSE EXCLUDED.raters END,
-      rater_weight = CASE WHEN v_hold AND GREATEST(stats.raters, EXCLUDED.raters) < v_quiet THEN stats.rater_weight ELSE EXCLUDED.rater_weight END,
-      worth_weighted = CASE WHEN v_hold AND GREATEST(stats.raters, EXCLUDED.raters) < v_quiet THEN stats.worth_weighted ELSE EXCLUDED.worth_weighted END,
-      worth_rate = CASE WHEN v_hold AND GREATEST(stats.raters, EXCLUDED.raters) < v_quiet THEN stats.worth_rate ELSE EXCLUDED.worth_rate END,
-      price_givers = CASE WHEN v_hold AND GREATEST(stats.raters, EXCLUDED.raters) < v_quiet THEN stats.price_givers ELSE EXCLUDED.price_givers END,
-      price_median = CASE WHEN v_hold AND GREATEST(stats.raters, EXCLUDED.raters) < v_quiet THEN stats.price_median ELSE EXCLUDED.price_median END,
-      price_varies = CASE WHEN v_hold AND GREATEST(stats.raters, EXCLUDED.raters) < v_quiet THEN stats.price_varies ELSE EXCLUDED.price_varies END,
-      score = CASE WHEN v_hold AND GREATEST(stats.raters, EXCLUDED.raters) < v_quiet THEN stats.score ELSE EXCLUDED.score END,
+      raters = CASE WHEN v_hold AND LEAST(stats.raters, EXCLUDED.raters) < v_quiet AND EXCLUDED.raters >= stats.raters
+        AND EXCLUDED.eligible_public_post_count >= stats.eligible_public_post_count AND EXCLUDED.worth_rate IS NOT NULL THEN stats.raters ELSE EXCLUDED.raters END,
+      rater_weight = CASE WHEN v_hold AND LEAST(stats.raters, EXCLUDED.raters) < v_quiet AND EXCLUDED.raters >= stats.raters
+        AND EXCLUDED.eligible_public_post_count >= stats.eligible_public_post_count AND EXCLUDED.worth_rate IS NOT NULL THEN stats.rater_weight ELSE EXCLUDED.rater_weight END,
+      worth_weighted = CASE WHEN v_hold AND LEAST(stats.raters, EXCLUDED.raters) < v_quiet AND EXCLUDED.raters >= stats.raters
+        AND EXCLUDED.eligible_public_post_count >= stats.eligible_public_post_count AND EXCLUDED.worth_rate IS NOT NULL THEN stats.worth_weighted ELSE EXCLUDED.worth_weighted END,
+      worth_rate = CASE WHEN v_hold AND LEAST(stats.raters, EXCLUDED.raters) < v_quiet AND EXCLUDED.raters >= stats.raters
+        AND EXCLUDED.eligible_public_post_count >= stats.eligible_public_post_count AND EXCLUDED.worth_rate IS NOT NULL THEN stats.worth_rate ELSE EXCLUDED.worth_rate END,
+      price_givers = CASE WHEN v_hold AND LEAST(stats.raters, EXCLUDED.raters) < v_quiet AND EXCLUDED.raters >= stats.raters
+        AND EXCLUDED.eligible_public_post_count >= stats.eligible_public_post_count AND EXCLUDED.worth_rate IS NOT NULL THEN stats.price_givers ELSE EXCLUDED.price_givers END,
+      price_median = CASE WHEN v_hold AND LEAST(stats.raters, EXCLUDED.raters) < v_quiet AND EXCLUDED.raters >= stats.raters
+        AND EXCLUDED.eligible_public_post_count >= stats.eligible_public_post_count AND EXCLUDED.worth_rate IS NOT NULL THEN stats.price_median ELSE EXCLUDED.price_median END,
+      price_varies = CASE WHEN v_hold AND LEAST(stats.raters, EXCLUDED.raters) < v_quiet AND EXCLUDED.raters >= stats.raters
+        AND EXCLUDED.eligible_public_post_count >= stats.eligible_public_post_count AND EXCLUDED.worth_rate IS NOT NULL THEN stats.price_varies ELSE EXCLUDED.price_varies END,
+      score = CASE WHEN v_hold AND LEAST(stats.raters, EXCLUDED.raters) < v_quiet AND EXCLUDED.raters >= stats.raters
+        AND EXCLUDED.eligible_public_post_count >= stats.eligible_public_post_count AND EXCLUDED.worth_rate IS NOT NULL THEN stats.score ELSE EXCLUDED.score END,
       top_tags = EXCLUDED.top_tags,
       public_pin = EXCLUDED.public_pin
   WHERE (stats.eligible_public_post_count, stats.raters, stats.rater_weight, stats.worth_weighted, stats.worth_rate,
