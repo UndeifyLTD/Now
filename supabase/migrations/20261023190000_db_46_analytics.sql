@@ -9,12 +9,14 @@
 -- date the event rows go and the reports stay. Drafted by Claude for Tolu, 2026-10-23.
 BEGIN;
 
--- Phone events: 120 calls an hour a member; guests' app opens through the edge function, 20,000
--- an hour in all; share-page opens 50,000 an hour in all (proposed, Tolu to confirm).
+-- Phone events: 120 calls an hour a member; guests' app opens through the edge function, 5,000
+-- an hour in all; share-page opens 20,000 an hour in all (proposed, Tolu to confirm). The guest
+-- and share-page limits are a backstop for the whole service: the edge function never passes a
+-- visitor's address on (DB-19), so per-visitor limits are AWS WAF's (DB-46 review H2).
 INSERT INTO app.rate_limits (action, max_count, window_seconds) VALUES
   ('ui_events', 120, 3600),
-  ('ui_events_guest', 20000, 3600),
-  ('share_page_open', 50000, 3600)
+  ('ui_events_guest', 5000, 3600),
+  ('share_page_open', 20000, 3600)
 ON CONFLICT (action) DO NOTHING;
 
 -- One row per event. analytics_id is null for a guest or a share-page open. at, the exact time, is
@@ -39,6 +41,25 @@ CREATE TABLE analytics.settings (
   exact_times boolean NOT NULL DEFAULT true
 );
 INSERT INTO analytics.settings DEFAULT VALUES;
+
+-- Turning exact times off (at public launch) also clears the times already kept, so no event
+-- that stays can be joined back to a sign-up, follow or publish time (AD-15, RV3-11; DB-46 review
+-- M3).
+CREATE FUNCTION private.analytics_times_off()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF NOT NEW.exact_times THEN
+    UPDATE analytics.events SET at = NULL WHERE at IS NOT NULL;
+  END IF;
+  RETURN NULL;
+END;
+$function$;
+CREATE TRIGGER analytics_times_off AFTER UPDATE OF exact_times ON analytics.settings
+FOR EACH ROW EXECUTE FUNCTION private.analytics_times_off();
 
 -- The weekly report for both founders (analytics plan §4): the measures as counts and shares.
 -- These are the weekly totals kept after the beta's events are deleted.
@@ -113,13 +134,16 @@ $function$;
 -- or a code of lower-case letters, digits and underscores up to 40 characters.
 CREATE FUNCTION private.analytics_props_ok(p_props jsonb)
 RETURNS boolean
-LANGUAGE sql
+LANGUAGE plpgsql
 IMMUTABLE
 SECURITY INVOKER
 SET search_path = ''
 AS $function$
-  SELECT pg_catalog.jsonb_typeof(p_props) = 'object'
-    AND (SELECT pg_catalog.count(*) FROM pg_catalog.jsonb_object_keys(p_props)) <= 12
+BEGIN
+  IF p_props IS NULL OR pg_catalog.jsonb_typeof(p_props) <> 'object' THEN
+    RETURN false;
+  END IF;
+  RETURN (SELECT pg_catalog.count(*) FROM pg_catalog.jsonb_object_keys(p_props)) <= 12
     AND NOT EXISTS (
       SELECT 1 FROM pg_catalog.jsonb_each(p_props) AS prop
       WHERE prop.key !~ '^[a-z_]{1,40}$'
@@ -128,6 +152,32 @@ AS $function$
           OR (pg_catalog.jsonb_typeof(prop.value) = 'string' AND (prop.value #>> '{}') ~ '^[a-z0-9_]{1,40}$')
         )
     );
+END;
+$function$;
+
+-- What the phone may say about its own events (analytics plan §2; DB-46 review M2): exactly these
+-- properties and values, or nothing. The platform is never the phone's to set here; log_event adds
+-- it from the request.
+CREATE FUNCTION private.ui_event_props(p_name text, p_props jsonb)
+RETURNS jsonb
+LANGUAGE sql
+IMMUTABLE
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+  SELECT CASE p_name
+    WHEN 'share_in_received' THEN CASE
+      WHEN p_props ->> 'source' IN ('tiktok', 'instagram') THEN pg_catalog.jsonb_build_object('source', p_props ->> 'source')
+      ELSE '{}'::jsonb
+    END
+    WHEN 'share_in_resolved' THEN CASE
+      WHEN p_props ->> 'outcome' IN ('suggestion_picked', 'searched', 'place_added', 'abandoned')
+      THEN pg_catalog.jsonb_build_object('outcome', p_props ->> 'outcome')
+      ELSE '{}'::jsonb
+    END
+    ELSE '{}'::jsonb
+  END
+  WHERE pg_catalog.jsonb_typeof(p_props) = 'object';
 $function$;
 
 -- The real log_event, replacing DB-17's stub. p_member is who it is about; left out, the signed-in
@@ -184,6 +234,10 @@ SECURITY INVOKER
 SET search_path = ''
 AS $function$
 BEGIN
+  -- A delete made by a cascade (an account or place going) is nobody's act (DB-46 review M4).
+  IF TG_OP = 'DELETE' AND pg_catalog.pg_trigger_depth() > 1 THEN
+    RETURN NULL;
+  END IF;
   CASE TG_TABLE_NAME
     WHEN 'saves' THEN
       IF TG_OP = 'INSERT' THEN
@@ -243,10 +297,12 @@ CREATE TRIGGER analytics_facts AFTER INSERT OR UPDATE OF status ON app.posts
 FOR EACH ROW EXECUTE FUNCTION private.analytics_facts();
 
 -- Interface events from the phone (AD-15): up to 20 a call, [{name, props}]. Members may send
--- app_opened, share_link_created, share_in_received and share_in_resolved; a guest, through the
--- edge function, app_opened only (with is_member false). The day's first app_opened per member is
--- kept, the rest dropped (repeat use counts days). Anything else in the batch is dropped, never
--- an error, so an old app can't fail on a renamed event. Times come from the server.
+-- app_opened, share_link_created, share_in_received and share_in_resolved, with only the
+-- properties private.ui_event_props allows; a guest, through the edge function, one app_opened a
+-- call (with is_member false). The day's first app_opened per member is kept, the rest dropped
+-- (repeat use counts days), and at most 50 share events a member a day. Anything else in the
+-- batch is dropped, never an error, so an old app can't fail on a renamed event. Times come from
+-- the server.
 -- {"accepted": n}. A batch that isn't 1 to 20 objects is a bad request.
 CREATE FUNCTION api.log_ui_events(p_events jsonb)
 RETURNS jsonb
@@ -266,7 +322,8 @@ BEGIN
     PERFORM private.bad_request();
   END IF;
   IF v_member IS NULL THEN
-    PERFORM private.check_rate('guest', 'ui_events_guest');
+    -- One bucket for all guests (DB-46 review H1: check_rate takes only IDs or keyed hashes).
+    PERFORM private.check_rate('00000000-0000-0000-0000-000000000000', 'ui_events_guest');
   ELSE
     PERFORM private.check_rate(v_member::text, 'ui_events');
     v_analytics_id := private.analytics_id(v_member);
@@ -277,9 +334,9 @@ BEGIN
     END IF;
     v_name := v_event ->> 'name';
     IF v_member IS NULL THEN
-      IF v_name = 'app_opened' THEN
+      IF v_name = 'app_opened' AND v_accepted = 0 THEN
         PERFORM private.log_event('app_opened', '{"is_member": false}');
-        v_accepted := v_accepted + 1;
+        v_accepted := 1;
       END IF;
       CONTINUE;
     END IF;
@@ -292,9 +349,13 @@ BEGIN
         v_accepted := v_accepted + 1;
       END IF;
     ELSIF v_name IN ('share_link_created', 'share_in_received', 'share_in_resolved')
-      AND private.analytics_props_ok(COALESCE(v_event -> 'props', '{}'::jsonb))
+      AND (
+        SELECT pg_catalog.count(*) FROM analytics.events AS event
+        WHERE event.analytics_id = v_analytics_id AND event.on_date = private.lagos_date()
+          AND event.name IN ('share_link_created', 'share_in_received', 'share_in_resolved')
+      ) < 50
     THEN
-      PERFORM private.log_event(v_name, COALESCE(v_event -> 'props', '{}'::jsonb), v_member);
+      PERFORM private.log_event(v_name, COALESCE(private.ui_event_props(v_name, v_event -> 'props'), '{}'::jsonb), v_member);
       v_accepted := v_accepted + 1;
     END IF;
   END LOOP;
@@ -313,7 +374,7 @@ SET search_path = ''
 AS $function$
 BEGIN
   PERFORM private.require_edge();
-  PERFORM private.check_rate('edge', 'share_page_open');
+  PERFORM private.check_rate('00000000-0000-0000-0000-000000000000', 'share_page_open');
   PERFORM private.log_event('share_page_opened', pg_catalog.jsonb_build_object('has_app', p_has_app),
     '00000000-0000-0000-0000-000000000000'::uuid);
 END;
@@ -694,6 +755,8 @@ REVOKE ALL ON FUNCTION
   private.analytics_id(uuid),
   private.analytics_event_names(),
   private.analytics_props_ok(jsonb),
+  private.ui_event_props(text, jsonb),
+  private.analytics_times_off(),
   private.log_event(text, jsonb, uuid),
   private.analytics_facts(),
   api.log_ui_events(jsonb),

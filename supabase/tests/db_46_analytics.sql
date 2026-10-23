@@ -2,7 +2,7 @@
 -- feature; server facts from triggers; phone and share-page events capped; the weekly report's
 -- measures leave out team accounts (FR-TEAM-03); beta rows deleted, reports kept (NFR-PRIV-07).
 BEGIN;
-SELECT plan(40);
+SELECT plan(43);
 
 UPDATE app.app_config SET value = 'false'::jsonb WHERE key = 'read_only';
 
@@ -82,10 +82,11 @@ SELECT private.log_event('profile_updated', '{}', pg_temp.m(1));
 SELECT set_config('now.bulk_mode', 'off', true);
 SELECT is(pg_temp.events('profile_updated'), 1::bigint, 'a bulk job with nobody signed in logs nothing');
 UPDATE analytics.settings SET exact_times = false;
+SELECT ok(NOT EXISTS (SELECT 1 FROM analytics.events WHERE at IS NOT NULL), 'turning exact times off clears those kept');
 SELECT private.log_event('profile_updated', '{}', pg_temp.m(4));
 SELECT ok(
   (SELECT at IS NULL AND on_date IS NOT NULL FROM analytics.events WHERE name = 'profile_updated' AND analytics_id = pg_temp.aid(4)),
-  'with exact times off (after launch), the date only'
+  'and new events have the date only'
 );
 UPDATE analytics.settings SET exact_times = true;
 
@@ -110,6 +111,11 @@ SELECT is(
 DELETE FROM app.saves WHERE member_id = pg_temp.m(1) AND place_id = '00000000-0000-4000-8000-0000000048a3';
 INSERT INTO app.saves (member_id, place_id) VALUES (pg_temp.m(1), '00000000-0000-4000-8000-0000000048a3');
 SELECT is(pg_temp.events('save_removed'), 1::bigint, 'and unsaves');
+INSERT INTO app.places (id, name, category_id, geom, source, status)
+VALUES ('00000000-0000-4000-8000-0000000048a4', 'Analytics Gone', 'bar', extensions.ST_SetSRID(extensions.ST_MakePoint(3.44, 6.44), 4326), 'team', 'live');
+INSERT INTO app.saves (member_id, place_id) VALUES (pg_temp.m(1), '00000000-0000-4000-8000-0000000048a4');
+DELETE FROM app.places WHERE id = '00000000-0000-4000-8000-0000000048a4';
+SELECT is(pg_temp.events('save_removed'), 1::bigint, 'a save removed with its place is nobody''s act');
 INSERT INTO app.been_here (member_id, place_id, source) VALUES (pg_temp.m(1), '00000000-0000-4000-8000-0000000048a1', 'did_you_go');
 SELECT is(
   (SELECT props FROM analytics.events WHERE name = 'been_here_tapped'), '{"from_did_you_go": true}'::jsonb, '"Been here", and where it came from'
@@ -132,9 +138,13 @@ SELECT is((SELECT props FROM analytics.events WHERE name = 'post_held'), '{"reas
 -- Phone events.
 SELECT pg_temp.as_member(1);
 SELECT is(
-  api.log_ui_events('[{"name": "app_opened"}, {"name": "app_opened"}, {"name": "share_in_received", "props": {"source": "tiktok"}},
-    {"name": "post_published"}, {"name": "share_link_created", "props": {"note": "Free text here"}}, "junk"]') ->> 'accepted',
-  '2', 'the day''s first app open and a share-in are kept; server-only events, free text and junk are dropped'
+  api.log_ui_events('[{"name": "app_opened"}, {"name": "app_opened"}, {"name": "share_in_received", "props": {"source": "tiktok", "platform": "ios", "lat": 6.44}},
+    {"name": "post_published"}, {"name": "share_link_created", "props": "not an object"}, "junk"]') ->> 'accepted',
+  '3', 'the day''s first app open and the share events are kept; server-only events and junk are dropped'
+);
+SELECT is(
+  (SELECT jsonb_agg(props ORDER BY name) FROM analytics.events WHERE name IN ('share_in_received', 'share_link_created')),
+  '[{"source": "tiktok"}, {}]'::jsonb, 'with only the properties allowed for each, never a platform or number the phone made up'
 );
 SELECT is(api.log_ui_events('[{"name": "app_opened"}]') ->> 'accepted', '0', 'one app open a day');
 SELECT throws_ok($$SELECT api.log_ui_events('{}')$$, 'PT400', NULL, 'a batch is a list');
@@ -156,8 +166,8 @@ SELECT is(
   row(true, true, '{"has_app": true}'::jsonb)::text, 'through the edge function it is counted with no identity'
 );
 SELECT is(
-  api.log_ui_events('[{"name": "app_opened"}, {"name": "share_in_received"}]') ->> 'accepted', '1',
-  'a guest''s app open is counted, nothing else'
+  api.log_ui_events('[{"name": "app_opened"}, {"name": "app_opened"}, {"name": "share_in_received"}]') ->> 'accepted', '1',
+  'a guest''s app open is counted once a call, nothing else'
 );
 SELECT is(
   (SELECT props FROM analytics.events WHERE name = 'app_opened' AND analytics_id IS NULL), '{"is_member": false}'::jsonb,
