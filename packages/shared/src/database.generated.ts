@@ -1075,6 +1075,78 @@ export type Database = {
           },
         ];
       };
+      place_merges: {
+        Row: {
+          been_here: string[];
+          been_here_dropped: Json;
+          earlier_merges: string[];
+          from_place: string;
+          from_status: string;
+          id: string;
+          into_place: string;
+          merged_at: string;
+          overture_links: Json;
+          posts: string[];
+          rating_times: Json;
+          ratings: string[];
+          ratings_superseded: string[];
+          saves: string[];
+          saves_dropped: Json;
+          undone_at: string | null;
+        };
+        Insert: {
+          been_here?: string[];
+          been_here_dropped?: Json;
+          earlier_merges?: string[];
+          from_place: string;
+          from_status: string;
+          id?: string;
+          into_place: string;
+          merged_at?: string;
+          overture_links?: Json;
+          posts?: string[];
+          rating_times?: Json;
+          ratings?: string[];
+          ratings_superseded?: string[];
+          saves?: string[];
+          saves_dropped?: Json;
+          undone_at?: string | null;
+        };
+        Update: {
+          been_here?: string[];
+          been_here_dropped?: Json;
+          earlier_merges?: string[];
+          from_place?: string;
+          from_status?: string;
+          id?: string;
+          into_place?: string;
+          merged_at?: string;
+          overture_links?: Json;
+          posts?: string[];
+          rating_times?: Json;
+          ratings?: string[];
+          ratings_superseded?: string[];
+          saves?: string[];
+          saves_dropped?: Json;
+          undone_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'place_merges_from_place_fkey';
+            columns: ['from_place'];
+            isOneToOne: false;
+            referencedRelation: 'places';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'place_merges_into_place_fkey';
+            columns: ['into_place'];
+            isOneToOne: false;
+            referencedRelation: 'places';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       place_stats: {
         Row: {
           eligible_public_post_count: number;
@@ -2862,6 +2934,10 @@ export type Database = {
         Args: { p_at: string; p_time_zone: string };
         Returns: string;
       };
+      merge_places: {
+        Args: { p_from: string; p_into: string };
+        Returns: string;
+      };
       new_invite_code: { Args: never; Returns: string };
       new_public_id: { Args: never; Returns: string };
       not_found: { Args: never; Returns: undefined };
@@ -2920,10 +2996,12 @@ export type Database = {
       require_edge_or_member: { Args: never; Returns: string };
       require_member: { Args: never; Returns: string };
       require_session: { Args: never; Returns: string };
+      resolve_place: { Args: { p_place: string }; Returns: string };
       resolve_place_import_review: {
         Args: { p_place?: string; p_resolution: string; p_review: number };
         Returns: string;
       };
+      resolve_public_id: { Args: { p_public_id: string }; Returns: string };
       revocations_to_export: {
         Args: never;
         Returns: {
@@ -3002,6 +3080,7 @@ export type Database = {
       };
       too_many: { Args: never; Returns: undefined };
       ui_event_props: { Args: { p_name: string; p_props: Json }; Returns: Json };
+      unmerge_places: { Args: { p_merge: string }; Returns: undefined };
       username_skeleton: { Args: { p_name: string }; Returns: string };
       verify_receipt: {
         Args: { p_member: string; p_receipt: string };
