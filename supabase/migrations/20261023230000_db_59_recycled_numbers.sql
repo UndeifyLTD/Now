@@ -8,20 +8,26 @@
 -- 2026-10-23.
 BEGIN;
 
--- 3 recovery-email sign-in codes a day per account (proposed, Tolu to confirm).
-INSERT INTO app.rate_limits (action, max_count, window_seconds) VALUES ('sign_in_email_code', 3, 86400)
+-- Recovery-email sign-in codes: 3 a day per account and phone, 10 a day per account, so a number's
+-- new holder can't use up the real owner's tries from their own phone (DB-59 review M3; proposed,
+-- Tolu to confirm).
+INSERT INTO app.rate_limits (action, max_count, window_seconds) VALUES
+  ('sign_in_email_code', 3, 86400),
+  ('sign_in_email_code_account', 10, 86400)
 ON CONFLICT (action) DO NOTHING;
 
 -- A sign-in waiting for its recovery-email code: the code is made when the email is sent, and
 -- only a keyed hash of it is kept (account_key, so a copy of the table can't be tried offline);
--- 15 minutes and 5 tries.
+-- 10 minutes and 5 tries. Bound to the phone that asked (install_hash), so only that phone can
+-- complete it (DB-59 review M2).
 CREATE TABLE app.sign_in_email_checks (
   id uuid PRIMARY KEY DEFAULT extensions.gen_random_uuid(),
   member_id uuid NOT NULL REFERENCES app.members (id) ON DELETE CASCADE,
+  install_hash text NOT NULL CHECK (install_hash ~ '^[0-9a-f]{64}$'),
   code_hash text CHECK (code_hash ~ '^[0-9a-f]{64}$'),
   tries integer NOT NULL DEFAULT 0 CHECK (tries BETWEEN 0 AND 5),
   created_at timestamptz NOT NULL DEFAULT pg_catalog.now(),
-  expires_at timestamptz NOT NULL DEFAULT pg_catalog.now() + interval '15 minutes',
+  expires_at timestamptz NOT NULL DEFAULT pg_catalog.now() + interval '10 minutes',
   verified_at timestamptz
 );
 CREATE INDEX sign_in_email_checks_member_idx ON app.sign_in_email_checks (member_id, created_at);
@@ -49,7 +55,12 @@ SET search_path = ''
 AS $function$
   SELECT GREATEST(
     login.created_at, login.last_sign_in_at,
-    (SELECT pg_catalog.max(GREATEST(session.created_at, session.updated_at)) FROM auth.sessions AS session WHERE session.user_id = login.id)
+    (SELECT pg_catalog.max(GREATEST(
+       session.created_at, session.updated_at,
+       -- Newer Supabase Auth records refreshes in refreshed_at (UTC, no time zone); read through
+       -- the row so this works whether the column exists or not (DB-59 review L1).
+       ((pg_catalog.to_jsonb(session) ->> 'refreshed_at')::timestamp AT TIME ZONE 'UTC')
+     )) FROM auth.sessions AS session WHERE session.user_id = login.id)
   )
   FROM auth.users AS login WHERE login.id = p_member;
 $function$;
@@ -60,7 +71,10 @@ $function$;
 -- knows; otherwise, with a recovery email, {"status": "email_code_sent", "check": id} (verify with
 -- verify_sign_in_email_code, then sign in); without one, {"status": "support_check"}: the person is
 -- told to contact support or start a new account, and nothing about the account is shown. The
--- caller takes p_member from the checked code's own attempt, never from the request (BE-03).
+-- caller takes p_member and p_install_id from the checked code's own attempt, never from the
+-- request; calls this before making or exchanging any sign-in token (which would make the account
+-- look used); treats any error, a limit included, as a refusal, never as allowed; and shows the
+-- same neutral screen for email_code_sent and support_check (DB-59 review M1, M4; BE-03 tests).
 CREATE FUNCTION admin_api.sign_in_gate(p_member uuid, p_install_id uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -70,6 +84,7 @@ SET search_path = ''
 AS $function$
 DECLARE
   v_check uuid;
+  v_install text;
 BEGIN
   IF p_member IS NULL OR p_install_id IS NULL THEN
     PERFORM private.bad_request();
@@ -78,10 +93,13 @@ BEGIN
     -- No profile yet: a new account, nothing to protect.
     RETURN pg_catalog.jsonb_build_object('status', 'allowed');
   END IF;
+  v_install := private.account_hmac('install:' || p_install_id::text);
+  -- A phone seen within the last year counts as known (DB-59 review L2).
   IF private.last_used_at(p_member) > pg_catalog.now() - interval '90 days'
     OR EXISTS (
       SELECT 1 FROM app.known_installs AS install
-      WHERE install.member_id = p_member AND install.install_hash = private.account_hmac('install:' || p_install_id::text)
+      WHERE install.member_id = p_member AND install.install_hash = v_install
+        AND install.last_seen_on >= private.lagos_date() - 365
     )
   THEN
     RETURN pg_catalog.jsonb_build_object('status', 'allowed');
@@ -89,8 +107,9 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM app.recovery_emails AS email WHERE email.member_id = p_member AND email.email_hmac IS NOT NULL) THEN
     RETURN pg_catalog.jsonb_build_object('status', 'support_check');
   END IF;
-  PERFORM private.check_rate(p_member::text, 'sign_in_email_code');
-  INSERT INTO app.sign_in_email_checks (member_id) VALUES (p_member) RETURNING id INTO v_check;
+  PERFORM private.check_rate(private.account_hmac('sign_in:' || p_member::text || ':' || v_install), 'sign_in_email_code');
+  PERFORM private.check_rate(p_member::text, 'sign_in_email_code_account');
+  INSERT INTO app.sign_in_email_checks (member_id, install_hash) VALUES (p_member, v_install) RETURNING id INTO v_check;
   INSERT INTO app.email_jobs (kind, member_id, check_id) VALUES ('sign_in_code', p_member, v_check);
   PERFORM pgmq.send('email', pg_catalog.jsonb_build_object('email', (
     SELECT job.id FROM app.email_jobs AS job WHERE job.check_id = v_check
@@ -99,10 +118,11 @@ BEGIN
 END;
 $function$;
 
--- check-code passes the code the person typed from the recovery email. {"status": "verified"}
--- once, then the sign-in may go ahead; "wrong" (tries left), "expired" or "locked" (5 wrong tries)
--- otherwise. A check that isn't this member's is "expired", like one that doesn't exist.
-CREATE FUNCTION admin_api.verify_sign_in_email_code(p_member uuid, p_check uuid, p_code text)
+-- check-code passes the code the person typed from the recovery email, with the attempt's member
+-- and install. {"status": "verified"} once, then the sign-in may go ahead in that same request;
+-- "wrong" (tries left), "expired" or "locked" (5 wrong tries) otherwise. A check that isn't this
+-- member's, or was asked for from another phone, is "expired", like one that doesn't exist.
+CREATE FUNCTION admin_api.verify_sign_in_email_code(p_member uuid, p_check uuid, p_install_id uuid, p_code text)
 RETURNS jsonb
 LANGUAGE plpgsql
 VOLATILE
@@ -112,11 +132,12 @@ AS $function$
 DECLARE
   v_row app.sign_in_email_checks%ROWTYPE;
 BEGIN
-  IF p_member IS NULL OR p_check IS NULL THEN
+  IF p_member IS NULL OR p_check IS NULL OR p_install_id IS NULL THEN
     PERFORM private.bad_request();
   END IF;
   SELECT * INTO v_row FROM app.sign_in_email_checks AS check_row WHERE check_row.id = p_check FOR UPDATE;
   IF v_row.id IS NULL OR v_row.member_id <> p_member OR v_row.verified_at IS NOT NULL
+    OR v_row.install_hash <> private.account_hmac('install:' || p_install_id::text)
     OR v_row.expires_at < pg_catalog.now() OR v_row.code_hash IS NULL
   THEN
     RETURN pg_catalog.jsonb_build_object('status', 'expired');
@@ -371,11 +392,11 @@ $function$;
 REVOKE ALL ON FUNCTION
   private.last_used_at(uuid),
   admin_api.sign_in_gate(uuid, uuid),
-  admin_api.verify_sign_in_email_code(uuid, uuid, text)
+  admin_api.verify_sign_in_email_code(uuid, uuid, uuid, text)
 FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION
   admin_api.sign_in_gate(uuid, uuid),
-  admin_api.verify_sign_in_email_code(uuid, uuid, text)
+  admin_api.verify_sign_in_email_code(uuid, uuid, uuid, text)
 TO service_role;
 
 COMMIT;

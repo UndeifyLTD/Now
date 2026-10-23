@@ -1,9 +1,9 @@
 -- DB-59 recycled numbers: a code sign-in to an account unused 90 days or more, on a phone it has
 -- never used, needs a code from the recovery email, or the support check (E14, EC-126).
 BEGIN;
-SELECT plan(19);
+SELECT plan(23);
 
-UPDATE app.rate_limits SET max_count = 1000 WHERE action = 'sign_in_email_code';
+UPDATE app.rate_limits SET max_count = 1000 WHERE action IN ('sign_in_email_code', 'sign_in_email_code_account');
 
 -- Members 1 and 2 haven't been used for 120 days (1 has a recovery email, 2 hasn't); 3 is active.
 INSERT INTO auth.users (id, aud, role, phone, created_at, last_sign_in_at)
@@ -58,13 +58,18 @@ SELECT ok(
   'only a keyed hash of it is kept'
 );
 CREATE FUNCTION pg_temp.verify(p_n int, p_code text) RETURNS text LANGUAGE sql AS $$
-  SELECT admin_api.verify_sign_in_email_code(pg_temp.m(p_n), (SELECT (r ->> 'check')::uuid FROM db59_gate), p_code) ->> 'status';
+  SELECT admin_api.verify_sign_in_email_code(pg_temp.m(p_n), (SELECT (r ->> 'check')::uuid FROM db59_gate), '00000000-0000-4000-8000-0000000059b2', p_code) ->> 'status';
 $$;
 SELECT is(
   pg_temp.verify(1, CASE WHEN (SELECT r -> 0 ->> 'token' FROM db59_sent) = '000000' THEN '000001' ELSE '000000' END),
   'wrong', 'a wrong code is refused'
 );
 SELECT is(pg_temp.verify(3, (SELECT r -> 0 ->> 'token' FROM db59_sent)), 'expired', 'another account''s check does nothing');
+SELECT is(
+  admin_api.verify_sign_in_email_code(pg_temp.m(1), (SELECT (r ->> 'check')::uuid FROM db59_gate), '00000000-0000-4000-8000-0000000059b9',
+    (SELECT r -> 0 ->> 'token' FROM db59_sent)) ->> 'status',
+  'expired', 'nor does the right code from another phone'
+);
 SELECT is(pg_temp.verify(1, (SELECT r -> 0 ->> 'token' FROM db59_sent)), 'verified', 'the right code lets the sign-in go ahead');
 SELECT is(pg_temp.verify(1, (SELECT r -> 0 ->> 'token' FROM db59_sent)), 'expired', 'once');
 
@@ -72,7 +77,7 @@ SELECT is(pg_temp.verify(1, (SELECT r -> 0 ->> 'token' FROM db59_sent)), 'expire
 CREATE TEMP TABLE db59_second AS SELECT pg_temp.gate(1, '00000000-0000-4000-8000-0000000059b3') AS r;
 SELECT admin_api.claim_emails(10);
 CREATE FUNCTION pg_temp.verify2(p_code text) RETURNS text LANGUAGE sql AS $$
-  SELECT admin_api.verify_sign_in_email_code(pg_temp.m(1), (SELECT (r ->> 'check')::uuid FROM db59_second), p_code) ->> 'status';
+  SELECT admin_api.verify_sign_in_email_code(pg_temp.m(1), (SELECT (r ->> 'check')::uuid FROM db59_second), '00000000-0000-4000-8000-0000000059b3', p_code) ->> 'status';
 $$;
 SELECT pg_temp.verify2('abcdef') FROM generate_series(1, 4);
 SELECT is(pg_temp.verify2('abcdef'), 'locked', 'five wrong tries lock it');
@@ -85,11 +90,20 @@ SELECT is((SELECT count(*) FROM jsonb_array_elements(admin_api.claim_emails(10))
 INSERT INTO auth.sessions (id, user_id, created_at, updated_at)
 VALUES ('00000000-0000-4000-8000-0000000059c2', pg_temp.m(2), now() - interval '100 days', now() - interval '1 hour');
 SELECT is(pg_temp.gate(2, '00000000-0000-4000-8000-0000000059b5') ->> 'status', 'allowed', 'a session refreshed recently means the account is in use');
+UPDATE app.known_installs SET last_seen_on = private.lagos_date() - 400 WHERE member_id = pg_temp.m(1);
+SELECT is(pg_temp.gate(1, '00000000-0000-4000-8000-0000000059a1') ->> 'status', 'email_code_sent', 'a phone unseen for over a year no longer counts as known');
 
-UPDATE app.rate_limits SET max_count = 3 WHERE action = 'sign_in_email_code';
+UPDATE app.rate_limits SET max_count = 1 WHERE action = 'sign_in_email_code';
+SELECT is(pg_temp.gate(1, '00000000-0000-4000-8000-0000000059b6') ->> 'status', 'email_code_sent', 'each phone gets its own daily codes');
 SELECT throws_ok(
   format('SELECT admin_api.sign_in_gate(%L, %L)', pg_temp.m(1), '00000000-0000-4000-8000-0000000059b6'),
-  'PT429', NULL, 'at most 3 recovery-email codes a day'
+  'PT429', NULL, 'up to a limit per phone'
+);
+UPDATE app.rate_limits SET max_count = 1000 WHERE action = 'sign_in_email_code';
+UPDATE app.rate_limits SET max_count = 5 WHERE action = 'sign_in_email_code_account';
+SELECT throws_ok(
+  format('SELECT admin_api.sign_in_gate(%L, %L)', pg_temp.m(1), '00000000-0000-4000-8000-0000000059b7'),
+  'PT429', NULL, 'and a limit per account'
 );
 
 SELECT * FROM finish();
