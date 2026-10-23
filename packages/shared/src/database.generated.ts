@@ -32,7 +32,12 @@ export type Database = {
       };
       sms_allowed: { Args: { p_phone: string }; Returns: boolean };
       verify_sign_in_email_code: {
-        Args: { p_check: string; p_code: string; p_member: string };
+        Args: {
+          p_check: string;
+          p_code: string;
+          p_install_id: string;
+          p_member: string;
+        };
         Returns: Json;
       };
     };
@@ -1911,6 +1916,7 @@ export type Database = {
           created_at: string;
           expires_at: string;
           id: string;
+          install_hash: string;
           member_id: string;
           tries: number;
           verified_at: string | null;
@@ -1920,6 +1926,7 @@ export type Database = {
           created_at?: string;
           expires_at?: string;
           id?: string;
+          install_hash: string;
           member_id: string;
           tries?: number;
           verified_at?: string | null;
@@ -1929,6 +1936,7 @@ export type Database = {
           created_at?: string;
           expires_at?: string;
           id?: string;
+          install_hash?: string;
           member_id?: string;
           tries?: number;
           verified_at?: string | null;
