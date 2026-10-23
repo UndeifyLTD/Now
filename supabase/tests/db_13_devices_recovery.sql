@@ -95,7 +95,7 @@ UPDATE app.known_installs SET first_seen_on = private.lagos_date() - 10 WHERE me
 SELECT throws_ok($$SELECT api.add_recovery_email('not an email')$$, 'PT400', NULL, 'only an email address');
 SELECT is(api.add_recovery_email('  Ada@Example.com ') ->> 'status', 'check_your_email', 'a member adds an address');
 SELECT ok(
-  (SELECT bool_and(convert_from(email_cipher, 'LATIN1') NOT LIKE '%ada@example%') FROM app.recovery_email_requests),
+  (SELECT bool_and(position(convert_to('ada@example', 'UTF8') IN email_cipher) = 0) FROM app.recovery_email_requests),
   'kept encrypted'
 );
 SELECT is(
