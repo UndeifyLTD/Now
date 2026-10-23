@@ -41,7 +41,7 @@ VALUES
   ('api', 'add_recovery_email', 'p_email text', ARRAY['authenticated']),
   ('api', 'confirm_recovery_email', 'p_token text', ARRAY['authenticated']),
   ('api', 'cancel_recovery_email_change', '', ARRAY['authenticated']),
-  ('admin_api', 'confirm_recovery_email_change', 'p_member uuid', ARRAY['service_role']),
+  ('admin_api', 'confirm_recovery_email_change', 'p_member uuid, p_change uuid', ARRAY['service_role']),
   ('admin_api', 'change_phone', 'p_member uuid, p_new_phone text', ARRAY['service_role']),
   ('admin_api', 'claim_emails', 'p_limit integer', ARRAY['service_role']),
   ('admin_api', 'finish_emails', 'p_messages bigint[]', ARRAY['service_role']),
@@ -245,7 +245,7 @@ VALUES
   ('change_phone', 'p_member uuid, p_new_phone text', 'DB-13: check-code applies a phone change after both codes'),
   ('claim_emails', 'p_limit integer', 'DB-13: the jobs function takes emails to send'),
   ('finish_emails', 'p_messages bigint[]', 'DB-13: the jobs function confirms emails sent'),
-  ('confirm_recovery_email_change', 'p_member uuid', 'DB-13: check-code applies a recovery-email replacement after a fresh code');
+  ('confirm_recovery_email_change', 'p_member uuid, p_change uuid', 'DB-13: check-code applies a recovery-email replacement after a fresh code');
 
 SELECT ok(
   NOT EXISTS (

@@ -65,7 +65,7 @@ SELECT is(
     'time_zone', 'Africa/Lagos', 'username_next_change_on', NULL, 'strikes', 0,
     'posting_paused_until', NULL, 'rating_restricted_until', NULL,
     'notifications_off', '[]'::jsonb, 'has_recovery_email', false,
-    'recovery_email_change_on', NULL
+    'recovery_email_change_on', NULL, 'recovery_email_change_id', NULL
   ),
   'get_settings returns the member''s own profile and settings'
 );

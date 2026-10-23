@@ -64,6 +64,7 @@ export const NOTIFICATION_TYPES = [
   'new_sign_in',
   'phone_changed',
   'recovery_email_changed',
+  'recovery_email_change_pending',
 ] as const;
 
 export const DEFAULT_PAGINATION = { limit: 20, maxLimit: 100 } as const;

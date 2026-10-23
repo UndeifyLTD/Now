@@ -3,7 +3,7 @@
 -- adding a recovery email answers the same whoever holds the address (RV3-07) and keeps it
 -- encrypted; a phone changes only through check-code.
 BEGIN;
-SELECT plan(57);
+SELECT plan(60);
 
 UPDATE app.app_config SET value = 'false'::jsonb WHERE key = 'read_only';
 UPDATE app.rate_limits SET max_count = 1000 WHERE action IN ('register_device', 'recovery_email', 'recovery_email_target', 'recovery_email_confirm', 'change_phone');
@@ -153,12 +153,29 @@ SELECT ok(
     AND pg_temp.jobs('recovery_email_changed') = 0,
   'meanwhile the old address stays in force'
 );
-SELECT ok((api.get_settings() ->> 'recovery_email_change_on') IS NOT NULL, 'and the member sees when it takes effect');
+SELECT ok(
+  (api.get_settings() ->> 'recovery_email_change_on') IS NOT NULL AND (api.get_settings() ->> 'recovery_email_change_id') IS NOT NULL,
+  'and the member sees when it takes effect'
+);
+SELECT ok(
+  EXISTS (SELECT 1 FROM app.notifications WHERE member_id = pg_temp.m(2) AND type = 'recovery_email_change_pending')
+    AND pg_temp.jobs('recovery_email_change_started') = 2,
+  'the wait starting is a "pending" message and an email to the current address'
+);
+SELECT api.add_recovery_email('ada.third@example.com');
+SELECT set_config('request.jwt.claims', '', true);
+CREATE TEMP TABLE db13_third_address AS SELECT admin_api.claim_emails(10) AS r;
+SELECT pg_temp.as_member(2);
+SELECT is(
+  api.confirm_recovery_email((SELECT item ->> 'token' FROM db13_third_address, jsonb_array_elements(r) AS item WHERE item ->> 'kind' = 'verify_recovery_email')) ->> 'status',
+  'change_waiting', 'another change can''t replace a waiting one'
+);
 SELECT is(api.cancel_recovery_email_change() ->> 'status', 'cancelled', 'the member can stop it');
 SELECT ok((SELECT pending_hmac IS NULL FROM app.recovery_emails WHERE member_id = pg_temp.m(2)), 'which drops the replacement');
 CREATE FUNCTION pg_temp.wait_new() RETURNS void LANGUAGE sql AS $$
   UPDATE app.recovery_emails AS email
-  SET pending_cipher = request.email_cipher, pending_hmac = request.email_hmac, change_after = now() + interval '24 hours'
+  SET pending_cipher = request.email_cipher, pending_hmac = request.email_hmac, change_after = now() + interval '24 hours',
+      change_id = gen_random_uuid()
   FROM app.recovery_email_requests AS request
   WHERE email.member_id = pg_temp.m(2) AND request.member_id = pg_temp.m(2)
     AND request.email_hmac = private.account_hmac('email:ada.new@example.com');
@@ -166,8 +183,16 @@ $$;
 SELECT pg_temp.wait_new();
 SELECT set_config('request.jwt.claims', '', true);
 SELECT is(private.apply_due_recovery_email_changes(), 0, 'nothing applies before its 24 hours');
-SELECT is(admin_api.confirm_recovery_email_change(pg_temp.m(2)) ->> 'status', 'changed', 'a fresh code to the current phone applies it at once');
-SELECT is(admin_api.confirm_recovery_email_change(pg_temp.m(2)) ->> 'status', 'nothing_waiting', 'once');
+SELECT is(
+  admin_api.confirm_recovery_email_change(pg_temp.m(2), gen_random_uuid()) ->> 'status', 'nothing_waiting',
+  'a fresh code confirms only the change the owner saw'
+);
+CREATE TEMP TABLE db13_change AS SELECT change_id AS id FROM app.recovery_emails WHERE member_id = pg_temp.m(2);
+SELECT is(
+  admin_api.confirm_recovery_email_change(pg_temp.m(2), (SELECT id FROM db13_change)) ->> 'status', 'changed',
+  'that one applies at once'
+);
+SELECT is(admin_api.confirm_recovery_email_change(pg_temp.m(2), (SELECT id FROM db13_change)) ->> 'status', 'nothing_waiting', 'once');
 SELECT ok(
   (SELECT email_hmac = private.account_hmac('email:ada.new@example.com') FROM app.recovery_emails WHERE member_id = pg_temp.m(2)),
   'the new address is now the recovery email'
@@ -213,7 +238,8 @@ SELECT ok(EXISTS (SELECT 1 FROM auth.sessions WHERE user_id = pg_temp.m(2)), 'th
 
 -- After 24 hours a waiting replacement applies by itself; logging out everywhere cancels one.
 UPDATE app.recovery_emails AS email
-SET pending_cipher = request.email_cipher, pending_hmac = request.email_hmac, change_after = now() - interval '1 minute'
+SET pending_cipher = request.email_cipher, pending_hmac = request.email_hmac, change_after = now() - interval '1 minute',
+    change_id = gen_random_uuid()
 FROM app.recovery_email_requests AS request
 WHERE email.member_id = pg_temp.m(2) AND request.member_id = pg_temp.m(2)
   AND request.email_hmac = private.account_hmac('email:ada@example.com');
