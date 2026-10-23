@@ -2866,6 +2866,7 @@ export type Database = {
       rules_required: { Args: never; Returns: undefined };
       same_place_candidates: {
         Args: {
+          p_exclude?: string[];
           p_member: string;
           p_metres: number;
           p_name: string;
