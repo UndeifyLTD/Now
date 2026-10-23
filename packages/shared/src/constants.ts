@@ -45,6 +45,27 @@ export const PRACTICAL_TAGS = ['dress_code', 'parking', 'noise', 'group_size'] a
 
 export const PLACE_TAGS = [...VIBE_TAGS, ...PRACTICAL_TAGS] as const;
 
+// FR-NOT-01's types a member can switch off (FR-NOT-02; api.set_notification_prefs, DB-44).
+export const SWITCHABLE_NOTIFICATION_TYPES = [
+  'new_follower',
+  'follow_request',
+  'follow_back',
+  'like',
+  'comment',
+  'posted_near_you',
+  'did_you_go',
+] as const;
+
+// Every type in the notification list (api.get_notifications, DB-44): the switchable ones, a held
+// post, and security messages, which can't be switched off and ignore quiet hours.
+export const NOTIFICATION_TYPES = [
+  ...SWITCHABLE_NOTIFICATION_TYPES,
+  'post_held',
+  'new_sign_in',
+  'phone_changed',
+  'recovery_email_changed',
+] as const;
+
 export const DEFAULT_PAGINATION = { limit: 20, maxLimit: 100 } as const;
 
 export type AppSchema = (typeof APP_SCHEMAS)[number] | typeof PUBLIC_SCHEMA;
