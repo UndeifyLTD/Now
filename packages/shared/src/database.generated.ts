@@ -46,6 +46,15 @@ export type Database = {
     };
     Functions: {
       accept_rules: { Args: { p_rules_version: number }; Returns: Json };
+      answer_did_you_go: {
+        Args: {
+          p_place: string;
+          p_price_bucket: string;
+          p_verdict: string;
+          p_went: boolean;
+        };
+        Returns: Json;
+      };
       create_invite: { Args: never; Returns: Json };
       create_post: {
         Args: {
@@ -80,8 +89,15 @@ export type Database = {
         Returns: Json;
       };
       get_app_config: { Args: never; Returns: Json };
+      get_saved: { Args: { p_cursor: string }; Returns: Json };
       get_settings: { Args: never; Returns: Json };
+      mark_been_here: {
+        Args: { p_been: boolean; p_place: string };
+        Returns: Json;
+      };
       request_photo_uploads: { Args: { p_count: number }; Returns: Json };
+      save_place: { Args: { p_place: string }; Returns: Json };
+      unsave_place: { Args: { p_place: string }; Returns: Json };
       update_profile: {
         Args: {
           p_bio: string;
@@ -211,6 +227,42 @@ export type Database = {
             columns: ['owner_id'];
             isOneToOne: false;
             referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      been_here: {
+        Row: {
+          created_at: string;
+          member_id: string;
+          place_id: string;
+          source: string;
+        };
+        Insert: {
+          created_at?: string;
+          member_id: string;
+          place_id: string;
+          source: string;
+        };
+        Update: {
+          created_at?: string;
+          member_id?: string;
+          place_id?: string;
+          source?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'been_here_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'been_here_place_id_fkey';
+            columns: ['place_id'];
+            isOneToOne: false;
+            referencedRelation: 'places';
             referencedColumns: ['id'];
           },
         ];
@@ -1301,6 +1353,48 @@ export type Database = {
           xact?: unknown;
         };
         Relationships: [];
+      };
+      saves: {
+        Row: {
+          answered_on: string | null;
+          asked_on: string | null;
+          created_at: string;
+          id: string;
+          member_id: string;
+          place_id: string;
+        };
+        Insert: {
+          answered_on?: string | null;
+          asked_on?: string | null;
+          created_at?: string;
+          id?: string;
+          member_id: string;
+          place_id: string;
+        };
+        Update: {
+          answered_on?: string | null;
+          asked_on?: string | null;
+          created_at?: string;
+          id?: string;
+          member_id?: string;
+          place_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'saves_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'saves_place_id_fkey';
+            columns: ['place_id'];
+            isOneToOne: false;
+            referencedRelation: 'places';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       search_terms: {
         Row: {
@@ -2434,6 +2528,7 @@ export type Database = {
         Args: { p_target: string; p_text_hash: string };
         Returns: undefined;
       };
+      ask_did_you_go: { Args: { p_slice?: number }; Returns: number };
       b64url_decode: { Args: { p_text: string }; Returns: string };
       b64url_encode: { Args: { p_data: string }; Returns: string };
       bad_request: { Args: never; Returns: undefined };
@@ -2593,6 +2688,7 @@ export type Database = {
         }[];
       };
       rules_required: { Args: never; Returns: undefined };
+      saves_open: { Args: { p_member: string }; Returns: boolean };
       seed_inbox: {
         Args: { p_author: string; p_follower: string };
         Returns: undefined;
