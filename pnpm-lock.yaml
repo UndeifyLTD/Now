@@ -209,8 +209,8 @@ importers:
         specifier: 2.117.3
         version: 2.117.3
       '@tanstack/query-async-storage-persister':
-        specifier: 5.104.2
-        version: 5.104.2
+        specifier: 5.104.4
+        version: 5.104.4
       '@tanstack/react-query':
         specifier: 5.104.2
         version: 5.104.2(react@19.2.3)
@@ -1538,14 +1538,20 @@ packages:
       '@opentelemetry/api':
         optional: true
 
-  '@tanstack/query-async-storage-persister@5.104.2':
-    resolution: {integrity: sha512-LULNGhfU7JkhTgOvjwe+X7LN5q8VhTTQGhAaCa0uZXfhBUHYY/BTohB9x0LB9dqCNi9QPKQAIm1GJt4Yxnp4eQ==}
+  '@tanstack/query-async-storage-persister@5.104.4':
+    resolution: {integrity: sha512-+bD+PmwHBZD9E7jPHkPBBzdjFF2yBOkuBu8b4qwTXd0blmhzn9QJrFNXYHgVvNYb2je0OVdOTd1g2Q4+/0KNuA==}
 
   '@tanstack/query-core@5.104.2':
     resolution: {integrity: sha512-/qbsxJK5c3Ve1aFIULWYNcT2jeRUAiD4HME6Eu2ZdpofHoVgAjpkQhLg5xHuOoBkTPQUJLfP7zOxy0qsBcqROA==}
 
+  '@tanstack/query-core@5.104.4':
+    resolution: {integrity: sha512-nU4Yrb8Sjn0DeVb7PKG9uiepNavys3yoxy1FX0hViY4/P6Ng/mBje2SMl7i9812rtyHKtHyqiaC/td6GkI8StA==}
+
   '@tanstack/query-persist-client-core@5.104.2':
     resolution: {integrity: sha512-rFbWzV0NmdPU9b6xbJBEH6dtaWbbSX1vmXoi+s5o63ETKJhcKoh3gGq0NMqITtGEGEG8kogvJ56US7DJjwkPKA==}
+
+  '@tanstack/query-persist-client-core@5.104.4':
+    resolution: {integrity: sha512-jnKIZWoHJOuYFoUAiXQozupLvCDrn7qEpNfQ1NPvLnzDW8D6mD5029yqu3syPspt+88buTfiSLNyfoabZdGsGA==}
 
   '@tanstack/react-query-persist-client@5.104.2':
     resolution: {integrity: sha512-IpwHqsJM2KBX9LkYrlH2FmWdq7fVj2NrXJVIkqg3rIYZ9Kv0AwtaUVphf0t1PL+gYqqGfF76YtMjm8vUSr94BQ==}
@@ -5974,16 +5980,22 @@ snapshots:
       '@supabase/realtime-js': 2.117.3
       '@supabase/storage-js': 2.117.3
 
-  '@tanstack/query-async-storage-persister@5.104.2':
+  '@tanstack/query-async-storage-persister@5.104.4':
     dependencies:
-      '@tanstack/query-core': 5.104.2
-      '@tanstack/query-persist-client-core': 5.104.2
+      '@tanstack/query-core': 5.104.4
+      '@tanstack/query-persist-client-core': 5.104.4
 
   '@tanstack/query-core@5.104.2': {}
+
+  '@tanstack/query-core@5.104.4': {}
 
   '@tanstack/query-persist-client-core@5.104.2':
     dependencies:
       '@tanstack/query-core': 5.104.2
+
+  '@tanstack/query-persist-client-core@5.104.4':
+    dependencies:
+      '@tanstack/query-core': 5.104.4
 
   '@tanstack/react-query-persist-client@5.104.2(@tanstack/react-query@5.104.2(react@19.2.3))(react@19.2.3)':
     dependencies:
