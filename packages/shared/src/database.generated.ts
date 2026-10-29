@@ -1438,6 +1438,76 @@ export type Database = {
           },
         ];
       };
+      post_audience: {
+        Row: {
+          member_id: string;
+          post_id: string;
+          source_list_id: string | null;
+        };
+        Insert: {
+          member_id: string;
+          post_id: string;
+          source_list_id?: string | null;
+        };
+        Update: {
+          member_id?: string;
+          post_id?: string;
+          source_list_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'post_audience_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'post_audience_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'posts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'post_audience_source_list_id_fkey';
+            columns: ['source_list_id'];
+            isOneToOne: false;
+            referencedRelation: 'audience_lists';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      post_audience_pending: {
+        Row: {
+          member_id: string;
+          post_id: string;
+        };
+        Insert: {
+          member_id: string;
+          post_id: string;
+        };
+        Update: {
+          member_id?: string;
+          post_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'post_audience_pending_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'post_audience_pending_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'posts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       post_photos: {
         Row: {
           location_result: string;
@@ -3112,7 +3182,20 @@ export type Database = {
       [_ in never]: never;
     };
     Views: {
-      [_ in never]: never;
+      public_posts: {
+        Row: {
+          author_id: string | null;
+          comments_off: boolean | null;
+          day_rank: number | null;
+          id: string | null;
+          place_id: string | null;
+          published_on: string | null;
+          tags: string[] | null;
+          text: string | null;
+          visited_month: string | null;
+        };
+        Relationships: [];
+      };
     };
     Functions: {
       account_hmac: { Args: { p_value: string }; Returns: string };
@@ -3149,6 +3232,7 @@ export type Database = {
       b64url_decode: { Args: { p_text: string }; Returns: string };
       b64url_encode: { Args: { p_data: string }; Returns: string };
       bad_request: { Args: never; Returns: undefined };
+      can_view: { Args: { p_post: string; p_viewer: string }; Returns: boolean };
       check_rate: {
         Args: { p_action: string; p_key: string };
         Returns: undefined;
