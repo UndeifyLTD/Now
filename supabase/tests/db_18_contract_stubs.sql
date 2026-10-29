@@ -97,8 +97,7 @@ SELECT set_eq(
   ARRAY[
     'private.take_audience_snapshot(uuid)',
     'private.signal_weight(uuid,uuid)',
-    'private.seed_inbox(uuid,uuid)',
-    'private.drop_from_inbox(uuid,uuid)'
+    'private.sign_photo_url(uuid,uuid,text)'
   ],
   'the stub register lists every stub still in place'
 );

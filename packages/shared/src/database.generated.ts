@@ -196,6 +196,11 @@ export type Database = {
         Returns: Json;
       };
       get_app_config: { Args: never; Returns: Json };
+      get_following_feed: { Args: { p_cursor: string }; Returns: Json };
+      get_near_feed: {
+        Args: { p_cursor: string; p_lat: number; p_lng: number };
+        Returns: Json;
+      };
       get_notifications: { Args: { p_cursor: string }; Returns: Json };
       get_saved: { Args: { p_cursor: string }; Returns: Json };
       get_settings: { Args: never; Returns: Json };
@@ -3289,6 +3294,7 @@ export type Database = {
       end_all_sessions: { Args: { p_member: string }; Returns: number };
       erase_rejected_places: { Args: never; Returns: number };
       expire_unattached_photos: { Args: never; Returns: number };
+      feed_item: { Args: { p_post: string; p_viewer: string }; Returns: Json };
       followers_of: { Args: { p_author: string }; Returns: string[] };
       friends_among: {
         Args: { p_member: string; p_picks: string[] };
@@ -3494,6 +3500,10 @@ export type Database = {
       };
       sign_photo_token: {
         Args: { p_payload: string; p_secret: string };
+        Returns: string;
+      };
+      sign_photo_url: {
+        Args: { p_photo: string; p_size: string; p_viewer: string };
         Returns: string;
       };
       signal_weight: {
