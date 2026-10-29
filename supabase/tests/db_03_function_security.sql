@@ -39,6 +39,7 @@ VALUES
   ('api', 'get_notifications', 'p_cursor text', ARRAY['authenticated']),
   ('api', 'get_following_feed', 'p_cursor text', ARRAY['authenticated']),
   ('api', 'get_near_feed', 'p_lat double precision, p_lng double precision, p_cursor text', ARRAY['anon', 'authenticated']),
+  ('api', 'get_weekend_strip', 'p_lat double precision, p_lng double precision', ARRAY['anon', 'authenticated']),
   ('api', 'register_device', 'p_install_id uuid', ARRAY['authenticated']),
   ('api', 'log_out_all_devices', '', ARRAY['authenticated']),
   ('api', 'add_recovery_email', 'p_email text', ARRAY['authenticated']),
