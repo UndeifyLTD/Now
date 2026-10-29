@@ -37,6 +37,7 @@
 | **Moderation action** | action ID, moderator ID, target, action, reason, date | Yes | Founders |
 | **Legal or government request** | request ID, from, date, what was asked, lawyer's view, action, member told (yes or no, and why) | Yes | Founders and the lawyer |
 | **Notification** (`notifications`, DB-44) | member ID, type, related item, who did it, seen, created (orders the list; never returned) | Yes | The member, only while they may still see what it is about |
+| **Risky-word list** (`risky_terms`, DB-62) | normalised word or phrase, date added; may later hold staff names (FR-POST-06) | Only if a staff name is added | Nobody through the API; founders and staff tools |
 | **Notification settings** (`notification_prefs`) | member ID, the types switched off | Yes | The member |
 | **Push token** (`push_tokens`) | member ID, Expo push token, last registered | Yes | Nobody (system) |
 | **Founder alert** (`founder_alerts`) | kind (safety category or stalled job), moderation item, created, sent | No member data | Founders |
