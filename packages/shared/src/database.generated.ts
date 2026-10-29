@@ -24,6 +24,10 @@ export type Database = {
       finish_emails: { Args: { p_messages: number[] }; Returns: number };
       finish_founder_alerts: { Args: { p_messages: number[] }; Returns: number };
       finish_pushes: { Args: { p_messages: number[] }; Returns: number };
+      mark_cohort: {
+        Args: { p_cohort: string; p_member: string; p_reason: string };
+        Returns: Json;
+      };
       remove_beta_testers: { Args: { p_phones: string[] }; Returns: number };
       remove_push_tokens: { Args: { p_tokens: string[] }; Returns: number };
       sign_in_gate: {

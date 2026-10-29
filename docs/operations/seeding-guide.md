@@ -11,6 +11,8 @@ How the NOW team visits places, takes photos and writes the posts that fill the 
 - New openings as well as known places. The free place data misses most new spots (2 of 14 in our check).
 - **Honest verdicts, including Mid and No.** A map where everything is "Worth it" is the influencer problem again.
 
+- **Mark the accounts first.** A founder marks each founding poster (`founding_poster`) and each NOW team account (`team`, which shows the "NOW team" badge) in the console (`mark_cohort`, with a reason) as soon as the account exists, before it posts, so the beta measures leave it out from day one.
+
 ## 2. Visiting
 1. **Go as a normal customer.** Don't say you're from NOW, so you get normal service.
 2. **Pay for what you have yourself** (a full meal, or just a drink on a one-drink visit). **Never accept free food, drinks, discounts or payment** from a place you'll post about (rule T4, decision 0010): if offered, decline or pay. If something is given anyway, say so on the post or don't post about that place.

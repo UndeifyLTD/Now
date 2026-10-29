@@ -72,7 +72,8 @@ VALUES
   ('admin_api', 'finish_founder_alerts', 'p_messages bigint[]', ARRAY['service_role']),
   ('admin_api', 'add_beta_testers', 'p_phones text[]', ARRAY['service_role']),
   ('admin_api', 'remove_beta_testers', 'p_phones text[]', ARRAY['service_role']),
-  ('admin_api', 'sms_allowed', 'p_phone text', ARRAY['service_role']);
+  ('admin_api', 'sms_allowed', 'p_phone text', ARRAY['service_role']),
+  ('admin_api', 'mark_cohort', 'p_member uuid, p_cohort text, p_reason text', ARRAY['authenticated']);
 
 -- Add a row whenever a reviewed function becomes callable. Keep roles explicit.
 CREATE TEMP VIEW db03_functions AS
