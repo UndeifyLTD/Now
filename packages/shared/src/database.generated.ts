@@ -204,6 +204,10 @@ export type Database = {
       get_notifications: { Args: { p_cursor: string }; Returns: Json };
       get_saved: { Args: { p_cursor: string }; Returns: Json };
       get_settings: { Args: never; Returns: Json };
+      get_weekend_strip: {
+        Args: { p_lat: number; p_lng: number };
+        Returns: Json;
+      };
       log_out_all_devices: { Args: never; Returns: Json };
       log_share_page_open: { Args: { p_has_app?: boolean }; Returns: undefined };
       log_ui_events: { Args: { p_events: Json }; Returns: Json };
@@ -829,14 +833,17 @@ export type Database = {
       };
       likes: {
         Row: {
+          counts_in_public: boolean;
           member_id: string;
           post_id: string;
         };
         Insert: {
+          counts_in_public?: boolean;
           member_id: string;
           post_id: string;
         };
         Update: {
+          counts_in_public?: boolean;
           member_id?: string;
           post_id?: string;
         };
@@ -1657,6 +1664,32 @@ export type Database = {
             foreignKeyName: 'post_picks_post_id_fkey';
             columns: ['post_id'];
             isOneToOne: false;
+            referencedRelation: 'posts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      post_rank: {
+        Row: {
+          like_weight: number;
+          post_id: string;
+          score: number;
+        };
+        Insert: {
+          like_weight?: number;
+          post_id: string;
+          score?: number;
+        };
+        Update: {
+          like_weight?: number;
+          post_id?: string;
+          score?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'post_rank_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: true;
             referencedRelation: 'posts';
             referencedColumns: ['id'];
           },
@@ -3466,6 +3499,15 @@ export type Database = {
       erase_rejected_places: { Args: never; Returns: number };
       expire_unattached_photos: { Args: never; Returns: number };
       feed_item: { Args: { p_post: string; p_viewer: string }; Returns: Json };
+      feed_settings: {
+        Args: never;
+        Returns: {
+          gravity: number;
+          near_days: number;
+          radius_m: number;
+          strip_days: number;
+        }[];
+      };
       followers_of: { Args: { p_author: string }; Returns: string[] };
       friends_among: {
         Args: { p_member: string; p_picks: string[] };
@@ -3580,6 +3622,14 @@ export type Database = {
         Args: { p_delay_minutes: number; p_timer: string };
         Returns: string;
       };
+      post_score: {
+        Args: {
+          p_gravity: number;
+          p_like_weight: number;
+          p_published_on: string;
+        };
+        Returns: number;
+      };
       profile_required: { Args: never; Returns: undefined };
       publish_due_posts: { Args: never; Returns: Json };
       publish_post: { Args: { p_post: string }; Returns: string };
@@ -3600,6 +3650,25 @@ export type Database = {
         Args: { p_kind: string; p_note: string; p_ref: string };
         Returns: string;
       };
+      ranked_nearby: {
+        Args: {
+          p_after_on: string;
+          p_after_post: string;
+          p_after_rank: number;
+          p_after_score: number;
+          p_days: number;
+          p_lat: number;
+          p_limit: number;
+          p_lng: number;
+          p_viewer: string;
+        };
+        Returns: {
+          day_rank: number;
+          post_id: string;
+          published_on: string;
+          score: number;
+        }[];
+      };
       rating_counts: {
         Args: {
           p_member: string;
@@ -3611,6 +3680,7 @@ export type Database = {
       };
       recovery_email_key: { Args: never; Returns: string };
       refresh_place_stats: { Args: { p_all?: boolean }; Returns: number };
+      refresh_post_ranks: { Args: never; Returns: number };
       remove_staff: {
         Args: { p_login: string; p_reason: string };
         Returns: undefined;
