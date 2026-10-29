@@ -33,7 +33,7 @@
 | **Been here** | member ID, place ID, date | Yes | The member only; never used in public outputs or ranking (P16) |
 | **Save** | member ID, place ID, date, attached link (share-in) | Yes | The member only; no public count and never used in public outputs or ranking (P16) |
 | **Like / Comment** | member ID, post ID, text (comments), date, status | Yes | Anyone who can see the post |
-| **Report** | report ID, reporter ID, target (post, comment, photo, profile, place), reason, note, date, outcome | Yes | Moderators |
+| **Report** (`reports`, `moderation_items`, DB-60) | report ID, reporter ID, target (post, comment, photo, profile, place), reason, note (up to 500 characters, free text), date, whether the reporter's account was over 14 days old, outcome; an account purge keeps the report with no reporter | Yes | Moderators |
 | **Moderation action** | action ID, moderator ID, target, action, reason, date | Yes | Founders |
 | **Legal or government request** | request ID, from, date, what was asked, lawyer's view, action, member told (yes or no, and why) | Yes | Founders and the lawyer |
 | **Notification** (`notifications`, DB-44) | member ID, type, related item, who did it, seen, created (orders the list; never returned) | Yes | The member, only while they may still see what it is about |
