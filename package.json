@@ -17,6 +17,7 @@
     "test": "pnpm -r --workspace-concurrency=1 --if-present run test",
     "supabase:check": "node scripts/check-supabase-security.mjs",
     "supabase:api-test": "node --test supabase/tests/api.test.mjs",
+    "requirements:coverage": "node --test scripts/requirement-coverage.test.mjs && node scripts/requirement-coverage.mjs",
     "db:seed": "supabase db query --local --file supabase/seeds/dev.sql"
   },
   "devDependencies": {

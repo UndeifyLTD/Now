@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { SessionProvider, useSession } from '../../session/session';
 import { call } from '../api';
 import { DataProvider, cacheKey, sweep } from '../query';
+import { logUiEvent, sendUiEvents, setUiEventsOwner } from '../ui-events';
 
 process.env.EXPO_PUBLIC_SUPABASE_URL = 'https://project.example';
 process.env.EXPO_PUBLIC_SUPABASE_KEY = 'publishable-key';
@@ -102,6 +103,8 @@ describe('shared-phone safety (EC-61, EC-100)', () => {
 
   afterEach(() => {
     act(() => hooks.splice(0).forEach((hook) => hook.result.current.client.clear()));
+    // The app_opened each provider queues waits on a 30-second timer that would keep Jest open.
+    setUiEventsOwner(null);
   });
 
   it('stores only queries marked public; everything else stays in memory', async () => {
@@ -179,6 +182,19 @@ describe('shared-phone safety (EC-61, EC-100)', () => {
     expect(hook.result.current.client).not.toBe(clientA);
     await waitFor(() => expect(mockAuth.signOut).toHaveBeenCalledWith({ scope: 'local' }));
     expect(clientA.getQueryCache().getAll()).toHaveLength(0);
+  });
+
+  it("the last member's waiting interface events are dropped, never sent as the next person", async () => {
+    const hook = setup();
+    await signIn(hook, A);
+    logUiEvent({ name: 'share_link_created' }); // A's events wait for the 30-second send
+    await signOut(hook); // the guest's own app_opened replaces them
+    mockRpc.mockResolvedValueOnce({ data: { accepted: 1 }, error: null });
+    await act(() => sendUiEvents());
+    const calls = mockRpc.mock.calls as unknown as [string, unknown][];
+    expect(calls.filter(([fn]) => fn === 'log_ui_events')).toEqual([
+      ['log_ui_events', { p_events: [{ name: 'app_opened' }] }],
+    ]);
   });
 
   it('sweeps caches left by an interrupted wipe, keeping the guest and the signed-in member', async () => {

@@ -15,6 +15,18 @@ How the team decides what stays, what goes, and how fast. Members agree to the c
 - During the beta both founders take shifts (rota to set). Check the queue at least **three times a day** (morning, afternoon, evening).
 - A **safety alert** (threats, home addresses, child safety, illegal images) is acted on as soon as it is seen, day or night.
 
+## 2a. Adding or removing a staff login (proposed)
+Staff work from a **separate staff login**, never from their own NOW account. The database refuses a login that is both: a member login can't be made staff, and a staff login can't make a profile, post, follow or rate.
+
+**Adding a moderator** (a founder does this):
+1. Make a new login for them in Supabase Auth (the dashboard), separate from any account they use in the app and with no phone number. How a staff login signs in at the first step is still open ([open question E20](../open-questions.md)).
+2. They sign in to the staff console and set up **one** authenticator app. An SMS code doesn't count as the second step, because a SIM swap would then give someone staff power.
+3. Over a direct database connection, run `select private.add_staff('<login ID>', 'moderator', '<why, in a few words>');`. Use `'founder'` only for a founder. No app or API key can do this step. It is refused unless the login has exactly one verified authenticator app, and the role is tied to that app: if the app is removed or swapped (on a lost phone, or by someone with a stolen key), the role stops working until a founder makes a new staff login.
+
+**Removing someone**, the same day they leave or a login may be stolen: run `select private.remove_staff('<login ID>', '<why>');`. This deletes the staff login itself, with every session and authenticator on it, so their role stops working on their next action. A login can't be made staff again: to change a role or bring someone back, make a new login.
+
+Both steps go in the audit log. A removal also goes in the revocation log, so restoring a backup can't bring the role back. Staff are asked for their authenticator code again every 12 hours. **Reasons** are a few words with no phone numbers, emails or names (the database refuses 10 or more digits in a row, an @ and new lines); put the IDs of members and posts in the targets, not the reason. The audit log is kept 12 months, then deleted by a daily job.
+
 ## 3. Queues and target times (proposed)
 
 | Queue | Target |

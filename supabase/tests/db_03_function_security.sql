@@ -1,6 +1,6 @@
 -- DB-03 runtime function allowlist, EXECUTE grant and search_path checks.
 BEGIN;
-SELECT plan(8);
+SELECT plan(9);
 
 CREATE TEMP TABLE db03_function_allowlist (
   schema_name text NOT NULL,
@@ -70,6 +70,12 @@ SELECT
   procedure.proname::text AS function_name,
   pg_catalog.pg_get_function_identity_arguments(procedure.oid) AS identity_arguments,
   procedure.oid AS function_oid,
+  -- The body without comments, so a commented-out call doesn't satisfy a guard (DB-07 review L3).
+  pg_catalog.regexp_replace(
+    pg_catalog.regexp_replace(procedure.prosrc, '/\*([^*]|\*+[^*/])*\*+/', '', 'g'),
+    '--[^
+]*', '', 'g'
+  ) AS code,
   procedure.proconfig,
   procedure.proacl,
   procedure.proowner
@@ -171,7 +177,7 @@ SELECT ok(
     FROM db03_functions AS function_row
     WHERE function_row.schema_name IN ('api', 'admin_api')
       AND has_function_privilege('anon', function_row.function_oid, 'EXECUTE')
-      AND pg_catalog.pg_get_functiondef(function_row.function_oid) !~ 'private\.require_edge(_or_member)?\(\)'
+      AND function_row.code !~ 'private\.require_edge(_or_member)?\(\)'
       AND NOT EXISTS (
         SELECT 1
         FROM db03_edge_exempt AS exempt
@@ -211,9 +217,9 @@ SELECT ok(
   NOT EXISTS (
     SELECT 1
     FROM db03_functions AS function_row
-    WHERE function_row.schema_name IN ('api', 'admin_api')
+    WHERE function_row.schema_name = 'api'
       AND has_function_privilege('authenticated', function_row.function_oid, 'EXECUTE')
-      AND pg_catalog.pg_get_functiondef(function_row.function_oid) !~ 'private\.require_(member|edge_or_member)\(\)'
+      AND function_row.code !~ 'private\.require_(member|edge_or_member)\(\)'
       AND NOT EXISTS (
         SELECT 1
         FROM db03_member_exempt AS exempt
@@ -225,7 +231,21 @@ SELECT ok(
   'every function members can call applies the member check'
 );
 
--- DB-16 review M1: admin_api is for staff (require_staff, audit log; DB-07). The only admin_api
+-- DB-07: every admin_api function a signed-in login can call is a staff function: it applies the
+-- staff check (staff role, aal2, TOTP within 12 hours), which also writes the audit log. Staff
+-- logins are never members, so these don't use the member check.
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM db03_functions AS function_row
+    WHERE function_row.schema_name = 'admin_api'
+      AND has_function_privilege('authenticated', function_row.function_oid, 'EXECUTE')
+      AND function_row.code !~ 'private\.require_staff\('
+  ),
+  'every admin_api function signed-in logins can call applies the staff check'
+);
+
+-- DB-16 review M1: admin_api is for staff (require_staff and its audit row, DB-07). The only admin_api
 -- functions the service key may run are these, called by server code, each with its reason.
 CREATE TEMP TABLE db03_service_key_functions (
   function_name text NOT NULL,

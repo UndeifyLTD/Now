@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@now/shared';
+import { Platform } from 'react-native';
 
 import { secureSessionStorage } from './secure-session';
 
@@ -46,9 +47,15 @@ function env(name: string, value: unknown): string {
 const supabaseUrl = () => env('EXPO_PUBLIC_SUPABASE_URL', process.env.EXPO_PUBLIC_SUPABASE_URL);
 const publicKey = () => env('EXPO_PUBLIC_SUPABASE_KEY', process.env.EXPO_PUBLIC_SUPABASE_KEY);
 
+// The phone's platform, for analytics by platform (FR-POST-20; contracts.md `log_ui_events`).
+// Only android or ios; the web admin console sends nothing.
+const platformHeaders = (): Record<string, string> =>
+  Platform.OS === 'android' || Platform.OS === 'ios' ? { 'x-now-platform': Platform.OS } : {};
+
 function member(): Client {
   memberClient ??= createClient<Database, 'api'>(supabaseUrl(), publicKey(), {
     db: { schema: 'api' },
+    global: { headers: platformHeaders() },
     auth: {
       storage: secureSessionStorage,
       autoRefreshToken: true,
@@ -68,6 +75,7 @@ function guest(): Client {
     publicKey(),
     {
       db: { schema: 'api' },
+      global: { headers: platformHeaders() },
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     },
   );
