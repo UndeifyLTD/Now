@@ -62,7 +62,7 @@ Location from the phone is used for three things only (NFR-PRIV-02, D0011): cent
 | Confirmed pin of a member-added place (D0011 point 6, accepted 2026-10-15) | The place's location on the map; the adder is linked only while the place is pending, for moderators | Contract | Rejected places: pin, name and adder link erased within 30 days, ID kept (D0011 point 10; the daily clean-up does it 29 days after `places.rejected_at`, DB-36). Otherwise as long as the place exists; no time of the reading is kept |
 | Reports and moderation actions | Safety, fair decisions, legal defence | Legitimate interests | 12 months after closing, longer if a legal matter is open |
 | Legal and government requests | Legal obligation and accountability | Legal obligation | 3 years |
-| Security logs (sign-ins, admin actions) | Security | Legitimate interests | 12 months |
+| Security logs (sign-ins, admin actions; the staff `audit_log`: staff ID, action, target IDs, a short reason) | Security | Legitimate interests | 12 months |
 | Analytics events | Running the beta and improving NOW | Legitimate interests | Beta event rows deleted on the beta data-deletion date, weekly aggregates kept; after launch 13 months with dates only, then aggregates (AD-15) |
 | Beta participant sheet (names, numbers, Android testers' Google account emails for Play internal testing, interview notes) | Running the beta | Consent | Deleted 30 days after the beta ends (legal item 2, T9); one Google Sheet, founders' own accounts only |
 | Profile extras: home area (optional), time zone, interests | Near you, "posted near you", the post timer, suggestions | Contract | Until removed or account deletion |

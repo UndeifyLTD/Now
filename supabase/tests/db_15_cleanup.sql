@@ -2,10 +2,10 @@
 -- recent one (FR-AUTH-07, AD-18); unused invites past expiry go, used ones stay (FR-TEAM-04); age
 -- refusals after their 30 days (RV3-18); ended rate windows; never-posted photos to deletion.
 BEGIN;
-SELECT plan(17);
+SELECT plan(19);
 
 -- 1501 abandoned sign-up (8 days, phone, no profile); 1502 a member; 1503 a staff-style login
--- (no phone); 1504 a sign-up from yesterday; 1505 and 1506 below.
+-- (no phone); 1504 a sign-up from yesterday; 1505 to 1508 below.
 INSERT INTO auth.users (id, aud, role, phone, email, created_at)
 VALUES
   ('00000000-0000-4000-8000-000000001501', 'authenticated', 'authenticated', '2348000001501', NULL, now() - interval '8 days'),
@@ -13,10 +13,19 @@ VALUES
   ('00000000-0000-4000-8000-000000001503', 'authenticated', 'authenticated', NULL, 'staff-db15@example.invalid', now() - interval '8 days'),
   ('00000000-0000-4000-8000-000000001504', 'authenticated', 'authenticated', '2348000001504', NULL, now() - interval '1 day'),
   ('00000000-0000-4000-8000-000000001505', 'authenticated', 'authenticated', '2348000001505', NULL, now() - interval '30 days'),
-  ('00000000-0000-4000-8000-000000001506', 'authenticated', 'authenticated', '', 'empty-phone-db15@example.invalid', now() - interval '30 days');
+  ('00000000-0000-4000-8000-000000001506', 'authenticated', 'authenticated', '', 'empty-phone-db15@example.invalid', now() - interval '30 days'),
+  ('00000000-0000-4000-8000-000000001507', 'authenticated', 'authenticated', '2348000001507', NULL, now() - interval '30 days'),
+  ('00000000-0000-4000-8000-000000001508', 'authenticated', 'authenticated', '2348000001508', NULL, now() - interval '30 days');
 -- 1505 is old but signed in two days ago (back to finish signing up); 1506 has an empty phone.
 UPDATE auth.users SET last_sign_in_at = now() - interval '2 days' WHERE id = '00000000-0000-4000-8000-000000001505';
 INSERT INTO app.members (id, username) VALUES ('00000000-0000-4000-8000-000000001502', 'db15_member');
+-- 1507 is a staff login that has somehow gained a phone and lost its authenticator, so only the
+-- staff check keeps it (NOW-SF-112). 1508 is not staff but has an authenticator, so only the
+-- authenticator check keeps it.
+INSERT INTO app.staff (login_id, role, totp_factor_id)
+VALUES ('00000000-0000-4000-8000-000000001507', 'moderator', '00000000-0000-4000-8000-0000000015e7');
+INSERT INTO auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at)
+VALUES ('00000000-0000-4000-8000-0000000015e8', '00000000-0000-4000-8000-000000001508', 'app', 'totp', 'verified', now(), now());
 
 -- Invites: unused and expired; used and expired; unused and live; revoked, unused and expired.
 INSERT INTO app.invites (id, code, inviter_id, created_at, expires_at, revoked, used_by, used_at)
@@ -60,6 +69,12 @@ SELECT ok(
   'an old login signed in to this week stays (it may be finishing its profile)'
 );
 SELECT ok(EXISTS (SELECT 1 FROM auth.users WHERE id = '00000000-0000-4000-8000-000000001506'), 'a login with an empty phone is not taken for a sign-up');
+SELECT ok(
+  EXISTS (SELECT 1 FROM auth.users WHERE id = '00000000-0000-4000-8000-000000001507')
+    AND EXISTS (SELECT 1 FROM app.staff WHERE login_id = '00000000-0000-4000-8000-000000001507'),
+  'a staff login stays even with a phone and no authenticator (NOW-SF-112)'
+);
+SELECT ok(EXISTS (SELECT 1 FROM auth.users WHERE id = '00000000-0000-4000-8000-000000001508'), 'a login with an authenticator is not taken for a sign-up');
 
 -- Invites.
 SELECT is(

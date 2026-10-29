@@ -140,7 +140,7 @@ In plain words:
 | Schema | Holds | Reachable from the API? |
 |---|---|---|
 | `api` | The functions the app calls (section 4.3) | Yes |
-| `admin_api` | Staff functions: each requires a staff role, multi-factor sign-in (`aal2`) and a multi-factor check within 12 hours (read from the time of the TOTP step in the token's `amr` claim, not the token's issue time, which renews hourly), and writes the audit log. The one exception: three server-side functions the service key calls (`add_beta_testers`, `remove_beta_testers`, `sms_allowed`; DB-16), listed with reasons in the DB-03 test | Yes, but only staff logins pass the checks |
+| `admin_api` | Staff functions: each requires a staff role, multi-factor sign-in (`aal2`) with the authenticator app pinned to the role, and a TOTP step within 12 hours (read from Supabase Auth's `auth.sessions` and `auth.mfa_amr_claims`, not from the token: not its issue time, which renews hourly, and not its `amr` claim, which a stolen service key could get re-issued with a new authenticator; DB-07), and writes the audit log. The one exception: three server-side functions the service key calls (`add_beta_testers`, `remove_beta_testers`, `sms_allowed`; DB-16), listed with reasons in the DB-03 test | Yes, but only staff logins pass the checks |
 | `app` | All tables | No |
 | `private` | Owner-mode helpers, triggers, jobs, signing | No |
 | `analytics` | Events and weekly aggregates | No |
@@ -190,7 +190,7 @@ In plain words:
 | `search_terms` ★ | term, maps_to | Shared by keyword search and the AI menu |
 | `ai_query_cache` ★ | query_hash, menu_version, prompt_version, model, filters | No question text stored; written only by the `ai-search` function (pass 3) |
 | `age_refusals` ★ | identity_hmac, refused_until | Keyed hash of the sign-in identity (the phone number in the beta), kept 30 days, so the 7-day clean-up of logins without a profile doesn't erase an under-18 refusal (pass 3, RV3-18) |
-| `staff`, `audit_log` | | |
+| `staff`, `audit_log` | staff: login_id, role (`founder` or `moderator`), totp_factor_id, added_at. audit_log: at, staff_id, action, target_ids, reason | Staff logins are never members and have no phone number (DB-07). Each role is pinned to one authenticator app; the staff check reads the session's level and factor from Supabase Auth's tables, not the token. The audit log is append-only: one row per staff action, IDs and a short reason, no content, purged after 12 months; founders add and remove staff over a direct connection ([moderation playbook](../operations/moderation-playbook.md) §2a) |
 
 ### 4.3 The API (C-03)
 Every function first checks the session still exists (the token's `session_id`), the member is active and has accepted the community rules.
@@ -971,7 +971,7 @@ Status: **Resolved** (the design handles it; tested where marked ✓), **Founder
 | EC-92 | Lists | What happens to posts shared with a list when the list is deleted | Everyone on it loses access (fail closed) ✓ | Founders |
 | EC-93 | Availability | One post that can't publish stops every post from publishing | Each post published on its own; a failure holds only that post, with the reason ✓ | Resolved |
 | EC-94 | Privacy | A block leaves list and snapshot rows, so unblock and re-friend restores old access | Any ended follow cleans up unconditionally ✓ | Resolved |
-| EC-95 | Security | The staff "recent sign-in" check reads the token's issue time, which renews hourly | Uses the multi-factor time in the token's `amr` claim | Resolved |
+| EC-95 | Security | The staff "recent sign-in" check reads the token's issue time, which renews hourly | Uses the time of the session's last TOTP step, read from `auth.mfa_amr_claims` (the table the token's `amr` claim is built from), with the session's authenticator pinned to the staff role (DB-07, 2026-10-23) | Resolved |
 | EC-96 | Security | Over-the-air updates switched on in production by mistake | Production build profile has them off; CI refuses otherwise | Resolved |
 | EC-97 | Operations | A job stops running without logging a failure | `health` checks each job's last success | Resolved |
 | EC-98 | Posting | Changing a live post's audience: list to list, narrowing to a list, picks (RV3-13) | One rule: losses at once, gains after the delay (F-07 table) ✓ | Founders |

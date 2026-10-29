@@ -346,6 +346,33 @@ export type Database = {
           },
         ];
       };
+      audit_log: {
+        Row: {
+          action: string;
+          at: string;
+          id: number;
+          reason: string | null;
+          staff_id: string | null;
+          target_ids: string[];
+        };
+        Insert: {
+          action: string;
+          at?: string;
+          id?: never;
+          reason?: string | null;
+          staff_id?: string | null;
+          target_ids?: string[];
+        };
+        Update: {
+          action?: string;
+          at?: string;
+          id?: never;
+          reason?: string | null;
+          staff_id?: string | null;
+          target_ids?: string[];
+        };
+        Relationships: [];
+      };
       been_here: {
         Row: {
           created_at: string;
@@ -1951,6 +1978,27 @@ export type Database = {
           },
         ];
       };
+      staff: {
+        Row: {
+          added_at: string;
+          login_id: string;
+          role: string;
+          totp_factor_id: string;
+        };
+        Insert: {
+          added_at?: string;
+          login_id: string;
+          role: string;
+          totp_factor_id: string;
+        };
+        Update: {
+          added_at?: string;
+          login_id?: string;
+          role?: string;
+          totp_factor_id?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -3054,6 +3102,10 @@ export type Database = {
     Functions: {
       account_hmac: { Args: { p_value: string }; Returns: string };
       activate_post_rating: { Args: { p_post: string }; Returns: boolean };
+      add_staff: {
+        Args: { p_login: string; p_reason: string; p_role: string };
+        Returns: undefined;
+      };
       alert_founders: {
         Args: { p_kind: string; p_ref: string };
         Returns: string;
@@ -3241,6 +3293,7 @@ export type Database = {
       profile_required: { Args: never; Returns: undefined };
       publish_due_posts: { Args: never; Returns: Json };
       publish_post: { Args: { p_post: string }; Returns: string };
+      purge_audit_log: { Args: never; Returns: number };
       purge_rate_buckets: { Args: never; Returns: number };
       purge_revocation_log: { Args: never; Returns: number };
       queue_email: {
@@ -3263,10 +3316,23 @@ export type Database = {
       };
       recovery_email_key: { Args: never; Returns: string };
       refresh_place_stats: { Args: { p_all?: boolean }; Returns: number };
+      remove_staff: {
+        Args: { p_login: string; p_reason: string };
+        Returns: undefined;
+      };
       require_edge: { Args: never; Returns: undefined };
       require_edge_or_member: { Args: never; Returns: string };
       require_member: { Args: never; Returns: string };
       require_session: { Args: never; Returns: string };
+      require_staff: {
+        Args: {
+          p_action: string;
+          p_founder_only?: boolean;
+          p_reason?: string;
+          p_targets?: string[];
+        };
+        Returns: string;
+      };
       resolve_place: { Args: { p_place: string }; Returns: string };
       resolve_place_import_review: {
         Args: { p_place?: string; p_resolution: string; p_review: number };

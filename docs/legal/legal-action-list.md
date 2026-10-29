@@ -36,6 +36,7 @@ Company-wide items (CAC registration, tax ID, VAT under the Nigeria Tax Act 2025
 | 33 | **Police and agency requests for a user's identity.** Our policy (0004 R1): only a Nigerian court order or a request the lawyer has checked, and we tell the user unless the law forbids it. Is that lawful, and what do we do when police arrive without an order? | Open |
 | 35 | **Illegal images: preservation and reporting.** Where a suspected child sexual abuse image is reported, who in Nigeria we report it to, how long we keep it in the locked quarantine bucket and how (system architecture EC-48). Needed before the beta, because the invite-only beta runs on reports (Isaac, 2026-10-15). | Open |
 | 34 | **Are we the publisher of user ratings?** Users give anonymous taps and photos; the public sees totals (0004 R1, R2). Does that make NOW liable for each rating, and what protection does a platform have in Nigeria for what its users post? | Open |
+| 36 | **How long do we keep the staff audit log, and what does a legal hold look like?** DB-07 deletes staff audit rows (staff ID, action, target IDs, a short reason) after 12 months, the data map's proposed period for security logs. Some of those rows record actions taken for a legal matter or a government request (for example a founder's identity lookup, which the data map keeps 3 years as a legal request). Is 12 months right, and must rows tied to an open legal matter be kept longer? If so, the purge needs a legal-hold exemption before the first rows reach 12 months (2027-10). | Open |
 
 ## 3. Documents to write (L)
 
