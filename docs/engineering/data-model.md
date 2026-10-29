@@ -17,7 +17,7 @@
 | **List member** | list ID, member ID, added date | Yes | Owner only (never other members, FR-AUD-05) |
 | **Place** | place ID, public share ID (random), name, category, coordinates, area, source (Overture or member), Overture ID, status (live, pending approval, closed, merged into), the fields the team corrected (never overwritten by an import); import links (Overture ID, source datasets, release) and import reviews (DB-47) | No (businesses); member-added pending places are linked to their adder | Public once live; pending: adder and their friends |
 | **Post** | post ID (unguessable), author ID, place ID, verdict (Worth it, Mid, No), price bucket (optional), vibe and practical tags, text (optional), audience (public, friends, list ID, picked, only me), publish time, created date, status (scheduled, live, held, hidden, removed, deleted) | Yes | Per audience (FF §3). Shown with date only |
-| **Pending audience change** (`post_audience_pending`) | post ID, new audience, list or picks, due time | Yes | Author only (system architecture F-07) |
+| **Pending audience change** (`post_audience_pending`, DB-21) | post ID, member ID of each person waiting to join when a widening applies (the new audience and due time are on the post, DB-27); grants nothing | Yes | Author only (system architecture F-07); deleted with the post, the member, or when the two stop being friends |
 | **Private member details** (`member_private`) | member ID, "18 or over" (always true), accepted community rules version, home area, time zone, interests, strikes, posting and rating restrictions, legal hold | Yes | Owner and staff only; the legal hold is staff only and never shown to the member (NFR-PRIV-04) |
 | **Invite** (`invites`) | invite ID, code (random, 12+ characters), inviter ID, created, expires, revoked, used by, used date | Yes | Inviter; staff (invite groups, FR-TEAM-04); the referral measure counts uses only |
 | **Tester list** (`beta_testers`) | keyed hash of a tester's phone number, date added | Pseudonymous | Nobody (system): the SMS hook checks it and answers every number the same way (EC-80); deleted 30 days after the beta ends, like the participant sheet (T9; Tolu, 2026-10-21) |
@@ -26,7 +26,8 @@
 | **Sign-in attempt** (decision 0012) | random attempt ID, keyed phone hash, VerifyNow `verificationId`, install ID, expiry, wrong-guess count | Yes | Sign-in service only; expire after use or code expiry |
 | **Internal sign-in address** (decision 0012) | random `.invalid` address used only by Supabase Auth to create and start a session for a phone-based account | Yes | Supabase Auth only; never shown or used for mail; deleted with the account |
 | **Price giver** (`price_givers`) | place ID, member ID (who gave a price, for the 3-distinct-person price threshold) | Yes | Nobody (system) |
-| **Picked audience** | post ID, member ID | Yes | Author only |
+| **Picked audience** (`post_picks`, E19) | post ID, member ID | Yes | Author only |
+| **Post audience snapshot** (`post_audience`, DB-21) | post ID, member ID, and the list they came from (empty for picks): who a list or picked post was shared with at publish | Yes | Nobody directly; `can_view` reads it. Deleted with the post, the member or the list, when the member leaves the list, or when the two stop being friends |
 | **Post photo** | photo ID, post ID, stored file reference (metadata stripped, NFR-PRIV-08), order | Yes (may show people) | Same as the post |
 | **Ranking comparison** | member ID, place A, place B, preferred, date | Yes | The member only (private ranked list) |
 | **Been here** | member ID, place ID, date | Yes | The member only; never used in public outputs or ranking (P16) |
@@ -36,6 +37,7 @@
 | **Moderation action** | action ID, moderator ID, target, action, reason, date | Yes | Founders |
 | **Legal or government request** | request ID, from, date, what was asked, lawyer's view, action, member told (yes or no, and why) | Yes | Founders and the lawyer |
 | **Notification** (`notifications`, DB-44) | member ID, type, related item, who did it, seen, created (orders the list; never returned) | Yes | The member, only while they may still see what it is about |
+| **Risky-word list** (`risky_terms`, DB-62) | normalised word or phrase, date added; may later hold staff names (FR-POST-06) | Only if a staff name is added | Nobody through the API; founders and staff tools |
 | **Notification settings** (`notification_prefs`) | member ID, the types switched off | Yes | The member |
 | **Push token** (`push_tokens`) | member ID, Expo push token, last registered | Yes | Nobody (system) |
 | **Founder alert** (`founder_alerts`) | kind (safety category or stalled job), moderation item, created, sent | No member data | Founders |
@@ -66,7 +68,7 @@ Location from the phone is used for three things only (NFR-PRIV-02, D0011): cent
 | Analytics events | Running the beta and improving NOW | Legitimate interests | Beta event rows deleted on the beta data-deletion date, weekly aggregates kept; after launch 13 months with dates only, then aggregates (AD-15) |
 | Beta participant sheet (names, numbers, Android testers' Google account emails for Play internal testing, interview notes) | Running the beta | Consent | Deleted 30 days after the beta ends (legal item 2, T9); one Google Sheet, founders' own accounts only |
 | Profile extras: home area (optional), time zone, interests | Near you, "posted near you", the post timer, suggestions | Contract | Until removed or account deletion |
-| Feed inbox (`feed_items`) | Building the Following feed fast; candidates only, re-checked on every read | Contract | Rebuilt as needed; removed with the post or follow |
+| Feed inbox (`feed_items`) | Building the Following feed fast; candidates only, re-checked on every read | Contract | The newest 300 per member (daily trim, DB-41); removed with the post, an unfollow or a block |
 | Revocation log (`revocation_log`): kinds and IDs of access removals, no content (it does show who blocked, unfollowed or removed whom) | Replaying removals after a restore, and applying deletions to backup copies | Legitimate interests | As long as backups that predate the event exist: 40 days in the database, and only once copied off-site; the off-site copy is kept no longer than 40 days either |
 | Service logs: Supabase API, auth and function logs; AWS function logs (no addresses or bodies); `pgaudit` exports of direct database access | Security, fixing faults, accountability | Legitimate interests | Supabase 7 days; AWS 14 days; `pgaudit` exports 12 months (as security logs) |
 | Backups (encrypted database dumps and photo copies in a separate AWS account; proposed, open question E16) | Recovery | Legitimate interests | Rolling: dumps deleted at 35 days, after a 30-day lock (system architecture AD-20) |

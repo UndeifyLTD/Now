@@ -3,7 +3,7 @@
 -- text and tags (FR-POST-04, 05), audiences, places the member can see (FR-PLC-07), past visits
 -- (FR-POST-15), the timer (FR-POST-07, 19), and no time in any answer (NFR-PRIV-11).
 BEGIN;
-SELECT plan(60);
+SELECT plan(62);
 
 UPDATE app.app_config SET value = 'false'::jsonb WHERE key = 'read_only';
 UPDATE app.rate_limits SET max_count = 1000 WHERE action = 'create_post';
@@ -341,6 +341,13 @@ SELECT throws_ok(
 SELECT throws_ok(
   $$SELECT pg_temp.db32_post('d3', pg_temp.db32_photos(19), p_timer => '1_hour')$$, 'PT400', NULL, 'the old fixed choices are gone'
 );
+
+-- DB-62: a post with a risky word waits for a person (FR-POST-06), with its reason.
+CREATE TEMP TABLE db32_risky AS
+SELECT pg_temp.db32_post('e1', pg_temp.db32_photos(20), p_text => 'Total s.c.a.m, avoid') AS r;
+SELECT is((SELECT r ->> 'status' FROM db32_risky), 'held', 'a post with a risky word is held');
+SELECT is((SELECT held_reason FROM app.posts WHERE id = (SELECT (r ->> 'post')::uuid FROM db32_risky)), 'risky_words',
+  'with the reason risky_words');
 
 -- Pauses, read-only mode, limits and who may call.
 UPDATE app.member_private SET posting_paused_until = now() + interval '2 days' WHERE member_id = '00000000-0000-4000-8000-000000003201';

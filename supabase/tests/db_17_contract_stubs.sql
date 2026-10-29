@@ -11,7 +11,7 @@ SELECT is(
       AND pg_catalog.pg_get_function_result(procedure.oid) = 'void'
   ),
   4::bigint,
-  'the four private contracts exist with void return types (notify and log_event are real since DB-44 and DB-46)'
+  'the four private contracts exist with void return types (notify, log_event, seed_inbox and drop_from_inbox are real since DB-44, DB-46 and DB-41)'
 );
 
 SELECT throws_ok(
@@ -25,11 +25,11 @@ SELECT lives_ok(
 );
 SELECT lives_ok(
   $$SELECT private.seed_inbox('00000000-0000-4000-8000-000000000001'::uuid, '00000000-0000-4000-8000-000000000002'::uuid)$$,
-  'seed_inbox stub is callable and has no side effects'
+  'seed_inbox is callable with no such members (real since DB-41)'
 );
 SELECT lives_ok(
   $$SELECT private.drop_from_inbox('00000000-0000-4000-8000-000000000001'::uuid, '00000000-0000-4000-8000-000000000002'::uuid)$$,
-  'drop_from_inbox stub is callable and has no side effects'
+  'drop_from_inbox is callable with no such members (real since DB-41)'
 );
 
 SELECT ok(

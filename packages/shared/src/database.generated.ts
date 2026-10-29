@@ -196,6 +196,11 @@ export type Database = {
         Returns: Json;
       };
       get_app_config: { Args: never; Returns: Json };
+      get_following_feed: { Args: { p_cursor: string }; Returns: Json };
+      get_near_feed: {
+        Args: { p_cursor: string; p_lat: number; p_lng: number };
+        Returns: Json;
+      };
       get_notifications: { Args: { p_cursor: string }; Returns: Json };
       get_saved: { Args: { p_cursor: string }; Returns: Json };
       get_settings: { Args: never; Returns: Json };
@@ -1438,6 +1443,76 @@ export type Database = {
           },
         ];
       };
+      post_audience: {
+        Row: {
+          member_id: string;
+          post_id: string;
+          source_list_id: string | null;
+        };
+        Insert: {
+          member_id: string;
+          post_id: string;
+          source_list_id?: string | null;
+        };
+        Update: {
+          member_id?: string;
+          post_id?: string;
+          source_list_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'post_audience_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'post_audience_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'posts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'post_audience_source_list_id_fkey';
+            columns: ['source_list_id'];
+            isOneToOne: false;
+            referencedRelation: 'audience_lists';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      post_audience_pending: {
+        Row: {
+          member_id: string;
+          post_id: string;
+        };
+        Insert: {
+          member_id: string;
+          post_id: string;
+        };
+        Update: {
+          member_id?: string;
+          post_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'post_audience_pending_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'post_audience_pending_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'posts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       post_photos: {
         Row: {
           location_result: string;
@@ -1874,6 +1949,21 @@ export type Database = {
           kind?: string;
           new_value?: string | null;
           xact?: unknown;
+        };
+        Relationships: [];
+      };
+      risky_terms: {
+        Row: {
+          added_on: string;
+          term: string;
+        };
+        Insert: {
+          added_on?: string;
+          term: string;
+        };
+        Update: {
+          added_on?: string;
+          term?: string;
         };
         Relationships: [];
       };
@@ -3097,7 +3187,20 @@ export type Database = {
       [_ in never]: never;
     };
     Views: {
-      [_ in never]: never;
+      public_posts: {
+        Row: {
+          author_id: string | null;
+          comments_off: boolean | null;
+          day_rank: number | null;
+          id: string | null;
+          place_id: string | null;
+          published_on: string | null;
+          tags: string[] | null;
+          text: string | null;
+          visited_month: string | null;
+        };
+        Relationships: [];
+      };
     };
     Functions: {
       account_hmac: { Args: { p_value: string }; Returns: string };
@@ -3134,6 +3237,7 @@ export type Database = {
       b64url_decode: { Args: { p_text: string }; Returns: string };
       b64url_encode: { Args: { p_data: string }; Returns: string };
       bad_request: { Args: never; Returns: undefined };
+      can_view: { Args: { p_post: string; p_viewer: string }; Returns: boolean };
       check_rate: {
         Args: { p_action: string; p_key: string };
         Returns: undefined;
@@ -3142,6 +3246,7 @@ export type Database = {
       clean_email: { Args: { p_email: string }; Returns: string };
       clean_place_name: { Args: { p_name: string }; Returns: string };
       cleanup: { Args: never; Returns: Json };
+      combining_marks: { Args: never; Returns: string };
       config_shape_ok: {
         Args: { p_key: string; p_new: Json; p_old: Json };
         Returns: boolean;
@@ -3189,6 +3294,7 @@ export type Database = {
       end_all_sessions: { Args: { p_member: string }; Returns: number };
       erase_rejected_places: { Args: never; Returns: number };
       expire_unattached_photos: { Args: never; Returns: number };
+      feed_item: { Args: { p_post: string; p_viewer: string }; Returns: Json };
       followers_of: { Args: { p_author: string }; Returns: string[] };
       friends_among: {
         Args: { p_member: string; p_picks: string[] };
@@ -3208,6 +3314,7 @@ export type Database = {
         Args: { p_at: string; p_time_zone: string };
         Returns: boolean;
       };
+      invisible_chars: { Args: never; Returns: string };
       is_blocked: { Args: { p_a: string; p_b: string }; Returns: boolean };
       is_clean_text: {
         Args: { p_allow_newlines: boolean; p_text: string };
@@ -3253,6 +3360,7 @@ export type Database = {
       };
       new_invite_code: { Args: never; Returns: string };
       new_public_id: { Args: never; Returns: string };
+      normalise_text: { Args: { p_text: string }; Returns: string };
       not_found: { Args: never; Returns: undefined };
       notification_showable: {
         Args: {
@@ -3392,6 +3500,10 @@ export type Database = {
       };
       sign_photo_token: {
         Args: { p_payload: string; p_secret: string };
+        Returns: string;
+      };
+      sign_photo_url: {
+        Args: { p_photo: string; p_size: string; p_viewer: string };
         Returns: string;
       };
       signal_weight: {

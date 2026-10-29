@@ -39,6 +39,10 @@ updates:
       - dependency-name: 'react-native'
       - dependency-name: 'react-native-*'
       - dependency-name: '@react-native/*'
+      # Native modules the SDK pins (expo/bundledNativeModules.json) but outside the names above:
+      # a new major comes only with an SDK upgrade (async-storage 3 failed CI in #86).
+      - dependency-name: '@react-native-async-storage/async-storage'
+        update-types: ['version-update:semver-major']
       # Types track the pinned react version.
       - dependency-name: '@types/react'
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
