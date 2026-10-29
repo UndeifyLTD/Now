@@ -96,7 +96,6 @@ SELECT set_eq(
     WHERE pg_catalog.obj_description(p.oid, 'pg_proc') LIKE 'contract stub:%'$$,
   ARRAY[
     'private.take_audience_snapshot(uuid)',
-    'private.signal_weight(uuid,uuid)',
     'private.sign_photo_url(uuid,uuid,text)'
   ],
   'the stub register lists every stub still in place'
