@@ -62,6 +62,11 @@ updates:
       expo-sdk:
         patterns: ['expo', 'expo-*', 'jest-expo']
         update-types: [minor, patch]
+      # TanStack Query packages need each other's matching patch (react-query-persist-client
+      # 5.104.4 requires react-query 5.104.4), so they move as one pull request, never one at a time.
+      tanstack:
+        patterns: ['@tanstack/*']
+        update-types: [minor, patch]
       # One pull request a week for minor and patch updates of the dev tools.
       dev-tooling:
         dependency-type: development
