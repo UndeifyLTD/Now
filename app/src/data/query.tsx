@@ -5,9 +5,11 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { Image } from 'expo-image';
 import { useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { AppState } from 'react-native';
 
 import { useSession } from '../session/session';
 import { ApiError, auth, isSignedOut, onSignedOut } from './api';
+import { logUiEvent, sendUiEvents, setUiEventsOwner } from './ui-events';
 
 // Shared-phone safety (EC-61, EC-100, NFR-SEC-13). Each member, and the guest, gets their own
 // QueryClient and their own stored cache (`now-cache-<member>`). A new client is made in the same
@@ -97,6 +99,20 @@ export function DataProvider({ children }: { children: ReactNode }) {
     previous.current = store;
     // A failed wipe is retried by the sweep on the next start.
     if (old !== store) wipe(old).catch(() => undefined);
+  }, [store]);
+
+  // Interface events (APP-06): each owner starts with an empty queue, so the last owner's waiting
+  // events are dropped, never sent as the next person. Repeat use (analytics plan §2): an open for
+  // each owner and when the app comes to the front, the day's first only. Waiting events go when
+  // the app leaves the front.
+  useEffect(() => {
+    setUiEventsOwner(store.owner === 'guest' ? null : store.owner.memberId);
+    logUiEvent({ name: 'app_opened' });
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') logUiEvent({ name: 'app_opened' });
+      else if (state === 'background') void sendUiEvents();
+    });
+    return () => subscription.remove();
   }, [store]);
 
   // The server ended the session: on a PT401 from any call, or when the sign-in library
