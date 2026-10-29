@@ -17,7 +17,7 @@
 | **List member** | list ID, member ID, added date | Yes | Owner only (never other members, FR-AUD-05) |
 | **Place** | place ID, public share ID (random), name, category, coordinates, area, source (Overture or member), Overture ID, status (live, pending approval, closed, merged into), the fields the team corrected (never overwritten by an import); import links (Overture ID, source datasets, release) and import reviews (DB-47) | No (businesses); member-added pending places are linked to their adder | Public once live; pending: adder and their friends |
 | **Post** | post ID (unguessable), author ID, place ID, verdict (Worth it, Mid, No), price bucket (optional), vibe and practical tags, text (optional), audience (public, friends, list ID, picked, only me), publish time, created date, status (scheduled, live, held, hidden, removed, deleted) | Yes | Per audience (FF §3). Shown with date only |
-| **Pending audience change** (`post_audience_pending`) | post ID, new audience, list or picks, due time | Yes | Author only (system architecture F-07) |
+| **Pending audience change** (`post_audience_pending`, DB-21) | post ID, member ID of each person waiting to join when a widening applies (the new audience and due time are on the post, DB-27); grants nothing | Yes | Author only (system architecture F-07); deleted with the post, the member, or when the two stop being friends |
 | **Private member details** (`member_private`) | member ID, "18 or over" (always true), accepted community rules version, home area, time zone, interests, strikes, posting and rating restrictions, legal hold | Yes | Owner and staff only; the legal hold is staff only and never shown to the member (NFR-PRIV-04) |
 | **Invite** (`invites`) | invite ID, code (random, 12+ characters), inviter ID, created, expires, revoked, used by, used date | Yes | Inviter; staff (invite groups, FR-TEAM-04); the referral measure counts uses only |
 | **Tester list** (`beta_testers`) | keyed hash of a tester's phone number, date added | Pseudonymous | Nobody (system): the SMS hook checks it and answers every number the same way (EC-80); deleted 30 days after the beta ends, like the participant sheet (T9; Tolu, 2026-10-21) |
@@ -26,7 +26,8 @@
 | **Sign-in attempt** (decision 0012) | random attempt ID, keyed phone hash, VerifyNow `verificationId`, install ID, expiry, wrong-guess count | Yes | Sign-in service only; expire after use or code expiry |
 | **Internal sign-in address** (decision 0012) | random `.invalid` address used only by Supabase Auth to create and start a session for a phone-based account | Yes | Supabase Auth only; never shown or used for mail; deleted with the account |
 | **Price giver** (`price_givers`) | place ID, member ID (who gave a price, for the 3-distinct-person price threshold) | Yes | Nobody (system) |
-| **Picked audience** | post ID, member ID | Yes | Author only |
+| **Picked audience** (`post_picks`, E19) | post ID, member ID | Yes | Author only |
+| **Post audience snapshot** (`post_audience`, DB-21) | post ID, member ID, and the list they came from (empty for picks): who a list or picked post was shared with at publish | Yes | Nobody directly; `can_view` reads it. Deleted with the post, the member or the list, when the member leaves the list, or when the two stop being friends |
 | **Post photo** | photo ID, post ID, stored file reference (metadata stripped, NFR-PRIV-08), order | Yes (may show people) | Same as the post |
 | **Ranking comparison** | member ID, place A, place B, preferred, date | Yes | The member only (private ranked list) |
 | **Been here** | member ID, place ID, date | Yes | The member only; never used in public outputs or ranking (P16) |
