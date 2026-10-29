@@ -36,6 +36,8 @@ VALUES
   ('api', 'answer_did_you_go', 'p_place uuid, p_went boolean, p_verdict text, p_price_bucket text', ARRAY['authenticated']),
   ('api', 'get_saved', 'p_cursor text', ARRAY['authenticated']),
   ('api', 'get_notifications', 'p_cursor text', ARRAY['authenticated']),
+  ('api', 'get_following_feed', 'p_cursor text', ARRAY['authenticated']),
+  ('api', 'get_near_feed', 'p_lat double precision, p_lng double precision, p_cursor text', ARRAY['anon', 'authenticated']),
   ('api', 'register_device', 'p_install_id uuid', ARRAY['authenticated']),
   ('api', 'log_out_all_devices', '', ARRAY['authenticated']),
   ('api', 'add_recovery_email', 'p_email text', ARRAY['authenticated']),
