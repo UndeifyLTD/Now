@@ -69,6 +69,7 @@ Both steps go in the audit log. A removal also goes in the revocation log, so re
 - **Clearing a hold:** a held post goes live only through the normal publish step, never by flipping its state by hand.
 - **The risky-word list** (DB-62) is the table `app.risky_terms`, one word or phrase a row in normal form (lower case, no accents, single spaces); its version is `risky_word_list_version` in the app settings and goes up with every change. Until the staff tools exist (DB-61), a founder changes it with a migration. Keep it short: every entry holds real posts for up to a day. Staff names go in only when the team is set, and never a common first name on its own. The check catches case, punctuation, accents, tone marks, full-width and look-alike letters, invisible characters and spaced-out letters; spelling tricks such as "sc4m" get through, and reports are the backstop.
 - **Hide and keep:** a live post under review can be hidden; "keep" restores it exactly as it was, and a hidden post never re-publishes or notifies anyone again (system architecture, pass 3).
+- **Safety hide:** a live post reported in a safety category by 2 accounts over 14 days old (on the post or its photos) is hidden until a person decides; the item shows a "safety_hide" action. Check it first: if it looks like two accounts ganging up on an honest post, "keep" it. A founder can switch the safety hide off (`safety_hide` in the app settings) if it is abused (DB-60).
 
 ## 6. Illegal images (including child sexual abuse material)
 1. **Do not download, copy, forward or screenshot it.**
