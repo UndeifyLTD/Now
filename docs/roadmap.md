@@ -18,40 +18,44 @@ Read this section first. It says what is happening now and what to do next. If s
 - **Waiting on:** see **"Waiting on Isaac"** just below.
 - **Where things live:** requirements in [requirements/srs.md](requirements/srs.md) and risks in [requirements/risk-register.md](requirements/risk-register.md); decisions in [decisions/](decisions/); the beta in [validation/beta-plan.md](validation/beta-plan.md); product detail in [product/](product/); undecided questions in [open-questions.md](open-questions.md); legal items in the [legal action list](legal/legal-action-list.md); research in [research/](research/).
 
-## Waiting on Isaac (recorded by Tolu, 2026-10-17)
+## Waiting on Isaac (recorded by Tolu, 2026-10-17; rewritten by Junior for Tolu, 2026-10-29)
 
 **Isaac, or Isaac's Claude: read this first when you pull or ask what is next.** Tolu's work is blocked on the items below. Clear them in this order, and update this list as you go.
 
-**1. Decisions only Isaac can unblock**
-- **No outstanding approval from Tolu's latest proposals.** Isaac accepted decision 0012, P16 and the place-review requirements on 2026-10-17. Their pre-tester conditions and implementation tasks remain open; see the [SRS](requirements/srs.md) and [workstreams](implementation/README.md).
-- **Cleared 2026-10-21:** `acting_member` in `create_post` is a shared-phone guard only; the server rejects it unless it matches the token and always takes the author from the token ([contracts.md](implementation/contracts.md)). **Tolu to confirm**, since contracts need both founders.
-- **CONTRIBUTING §3:** Isaac accepted Tolu's Dependabot review and shared-account restriction on 2026-10-17.
-- **E17 (2026-10-22): does a block survive the blocked person deleting their account?** See [open questions](open-questions.md). It shapes DB-23 and DB-65, and Tolu's account purges call DB-65's erase helpers.
-- **FND-06 no longer waiting for FND-01:** code review by agreement until GitHub Team is paid for.
+**1. Code to land (every remaining Tolu database task waits on these)**
+- **DB-21 part 2 (`can_view`, `post_audience`, `public_posts`):** built and reviewed on Isaac's `feature/db-21-visibility-rule`, not pushed. Commit, open the PR, lock NOW-SF-064 to 066 and 075; Tolu reviews `posts_guard`. Unblocks Tolu's DB-38, DB-39, DB-41, DB-45 and, through them, DB-42, DB-43, DB-53, DB-70 and the feed and place screens.
+- **DB-07 (staff logins, audit log):** Isaac's PR #73. On 2026-10-29 Tolu merged `main` into it to clear its conflict and added the NOW-SF-112 fix (`20261029100000`: the daily clean-up checks `app.staff` itself), and merges it once CI passes. Isaac still locks NOW-SF-076 to 086 and decides **E20** (a staff login's first sign-in step; blocks DB-61, APP-51).
+- **DB-50 (`sign_photo_url`):** blocks Tolu's DB-38 (place reads).
+- **DB-24, DB-55, DB-65:** block Tolu's DB-14, DB-35, DB-42 and DB-70.
 
-**2. Joint decisions (Isaac and Tolu)**
-- **DES-01, the design direction:** pick one from [prototypes/design-directions](../prototypes/design-directions/README.md). It blocks APP-02 and DES-02.
+**2. Decisions only Isaac can unblock**
+- **E17:** does a block survive the blocked person deleting their account? Shapes DB-23 and DB-65, and Tolu's account purges call DB-65's erase helpers. See [open questions](open-questions.md).
+- **Reviews after the fact** (contracts need both founders, [contracts.md](implementation/contracts.md) §1 rule 5): DB-47's three contract changes (#48); the E19 picks contract (#56); the FR-POST-19 timer-dial amendment Tolu reported Isaac agreed to (#57); the device check DB-13 added to Isaac's `require_member` (#69); `merge_places` now returns the merge ID, which DB-61 takes (#68); the contract changes in #36 to #38.
+
+**3. Joint decisions (Isaac and Tolu)**
+- **DES-01, the design direction:** Tolu's task; pick one from [prototypes/design-directions](../prototypes/design-directions/README.md). It blocks APP-02, DES-02 and so almost every app screen.
+- **E15:** the country allowlist for phone sign-in.
+- **SF-126:** auto-reject pending places nobody has checked after a while, or not.
 - **GitHub Team** (about $4 per user per month): needed for FND-01 (branch protection) before any sign-in or member-data code is merged.
 - **E16 / OPS-16:** backups in a separate AWS account or not.
 - **Register Undeify Ltd with CAC:** unlocks our own SMS sender name and DND route, Meta (WhatsApp) verification, organisation store accounts (D-U-N-S) and the legal set-up.
-- **The base map:** [decision 0014](decisions/0014-base-map-from-openfreemap.md) (proposed by Isaac on 2026-10-22): OpenFreeMap tiles through our own style file instead of building Protomaps on AWS, which stays the measured fallback. **Waiting for Tolu.** If accepted, MAP-03 and MAP-04 drop, MAP-01 shrinks to a one-off file for the exit drill, and the map work in the app stops waiting on the tile server (SPK-02 still needs FND-09).
-- **The estimate and the cut line:** [decision 0013](decisions/0013-beta-cut-line-and-measure-first.md) (proposed by Isaac on 2026-10-21) now holds the candidate cuts, the rebalance and the measure-first rules. **Waiting for Tolu.** Isaac says his 10-hour days do not end in November; he still has to give the real end date so plan section 11 and T1 can be fixed.
+- **Waiting for Tolu, not Isaac:** decisions [0013](decisions/0013-beta-cut-line-and-measure-first.md) (cut line, measure first) and [0014](decisions/0014-base-map-from-openfreemap.md) (OpenFreeMap base map). Isaac still gives the real end date of his 10-hour days so plan section 11 and T1 can be fixed.
 
-**3. Isaac's tasks that block Tolu**
+**4. Isaac's tasks that block Tolu's spikes and backend**
 | Isaac's task | Unblocks for Tolu |
 |---|---|
-| **DB-02, DB-03** SQL/API test harness and database CI guards | Initial harness and guards are in CI; finish feature-specific access tests as DB-10/20/30/31 add real functions and tables, before those surfaces are accepted |
-| **QA-03** device lab (a low-end 3 GB Android) | SPK-01, the week-1 device test |
+| **QA-03** device lab (a low-end 3 GB Android) | SPK-01, the week-1 device test; SPK-03, the VerifyNow spike, and so BE-28 sign-in |
+| **FND-07** CI, last steps | BE-01 (Edge Functions base) and so every backend task; switch on Dependabot alerts and security updates |
 | **SPK-02** map spike | the map work (MAP-*) |
-| **FND-07** CI, last steps | switch on Dependabot alerts and security updates in the repo settings |
 | **FND-09, FND-10** AWS | photos, tiles, backups |
+| **APP-27** photo module, **APP-23** audience picker | Tolu's posting screens (APP-14, APP-33 and on) |
 
-**4. Isaac's other M0 items**
+**5. Isaac's other M0 items**
 - **OPS-02, engage the lawyer** (critical path for the whole beta).
 - **OPS-03, apply for PhotoDNA and Arachnid Shield:** now possible, since undeify.com exists; vetting takes weeks.
 - FND-03, FND-04, SEC-01, SEC-03, SPK-05.
 
-**5. For Isaac's information**
+**6. For Isaac's information**
 - **OPS-01 done by Tolu:** undeify.com bought on Namecheap (2026-10-16, registrar lock, domain privacy, auto-renew); email on Zoho Mail Free (info@, with SPF and DMARC; check DKIM). Registered to Tolu personally until Undeify Ltd exists.
 - **Pushed straight to `main` at Tolu's request, for review after the fact:** APP-01 (5fce7e5), QA-01 and APP-03 (665ad37, with a now-security-reviewer pass: no Critical or High, four findings fixed).
 - **Sentry:** the free plan allows one user, so Tolu signs in and Isaac gets alerts by email (FND-12).
