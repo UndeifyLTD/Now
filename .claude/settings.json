@@ -1,4 +1,12 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(cd /c/Users/HP/Downloads/Now-db60 && grep -rn \"RV1-26\" docs | cut -c1-500 | head -5; sed -n '1,60p' supabase/migrations/20261022160000_db_31_post_tables.sql | cut -c1-200; grep -n \"status\" supabase/migrations/20261021250000_db_30_place_tables.sql | head -5 | cut -c1-200)",
+      "Read(//c/Users/HP/Downloads/Now-db60/**)",
+      "Bash(cd /c/Users/HP/Downloads/Now-db60 && grep -n \"CREATE TABLE app.comments\" -A 22 supabase/migrations/20261022160000_db_31_post_tables.sql | cut -c1-220; grep -n \"CREATE FUNCTION private.place_visible\" -A 25 supabase/migrations/20261022130000_db_21_relationship_helpers.sql | cut -c1-200)",
+      "Bash(cd /c/Users/HP/Downloads/Now-db60 && sed -n '1,120p' supabase/tests/db_21_visibility_rule.sql)"
+    ]
+  },
   "hooks": {
     "PostToolUse": [
       {
