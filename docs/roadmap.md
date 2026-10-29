@@ -23,14 +23,14 @@ Read this section first. It says what is happening now and what to do next. If s
 **Isaac, or Isaac's Claude: read this first when you pull or ask what is next.** Tolu's work is blocked on the items below. Clear them in this order, and update this list as you go.
 
 **1. Code to land (every remaining Tolu database task waits on these)**
-- **DB-21 part 2 (`can_view`, `post_audience`, `public_posts`):** built and reviewed on Isaac's `feature/db-21-visibility-rule`, not pushed. Commit, open the PR, lock NOW-SF-064 to 066 and 075; Tolu reviews `posts_guard`. Unblocks Tolu's DB-38, DB-39, DB-41, DB-45 and, through them, DB-42, DB-43, DB-53, DB-70 and the feed and place screens.
+- **DB-21 part 2 (`can_view`, `post_audience`, `public_posts`):** pushed 2026-10-29 on `feature/db-21-visibility-rule`, brought up to `main` (migration `20261029110000`, types regenerated). Isaac opens the PR and locks NOW-SF-064 to 066 and 075; Tolu reviews `posts_guard`. Unblocks Tolu's DB-38, DB-39, DB-41, DB-45 and, through them, DB-42, DB-43, DB-53, DB-70 and the feed and place screens.
 - **DB-07 (staff logins, audit log): merged 2026-10-29 (#73)** by Tolu after merging `main` into it, regenerating the types and adding the NOW-SF-112 fix (`20261029100000`: the daily clean-up checks `app.staff` itself); all 37 database test files pass in CI. Isaac still locks NOW-SF-076 to 086 and decides **E20** (a staff login's first sign-in step; blocks DB-61, APP-51).
 - **DB-50 (`sign_photo_url`):** blocks Tolu's DB-38 (place reads).
 - **DB-24, DB-55, DB-65:** block Tolu's DB-14, DB-35, DB-42 and DB-70.
 
 **2. Decisions only Isaac can unblock**
 - **E17:** does a block survive the blocked person deleting their account? Shapes DB-23 and DB-65, and Tolu's account purges call DB-65's erase helpers. See [open questions](open-questions.md).
-- **Reviews after the fact** (contracts need both founders, [contracts.md](implementation/contracts.md) §1 rule 5): DB-47's three contract changes (#48); the E19 picks contract (#56); the FR-POST-19 timer-dial amendment Tolu reported Isaac agreed to (#57); the device check DB-13 added to Isaac's `require_member` (#69); `merge_places` now returns the merge ID, which DB-61 takes (#68); the contract changes in #36 to #38.
+- **Reviews after the fact: done.** Approved by Isaac on 2026-10-29 (Junior reviewed each for Isaac): DB-47's three contract changes (#48); the E19 picks contract (#56); the FR-POST-19 timer-dial amendment (#57); the device check DB-13 added to `require_member` (#69); `merge_places` returning the merge ID (#68); the contract changes in #36 to #38.
 
 **3. Joint decisions (Isaac and Tolu)**
 - **DES-01, the design direction:** Tolu's task; pick one from [prototypes/design-directions](../prototypes/design-directions/README.md). It blocks APP-02, DES-02 and so almost every app screen.
@@ -57,7 +57,7 @@ Read this section first. It says what is happening now and what to do next. If s
 
 **6. For Isaac's information**
 - **OPS-01 done by Tolu:** undeify.com bought on Namecheap (2026-10-16, registrar lock, domain privacy, auto-renew); email on Zoho Mail Free (info@, with SPF and DMARC; check DKIM). Registered to Tolu personally until Undeify Ltd exists.
-- **Pushed straight to `main` at Tolu's request, for review after the fact:** APP-01 (5fce7e5), QA-01 and APP-03 (665ad37, with a now-security-reviewer pass: no Critical or High, four findings fixed).
+- **Pushed straight to `main` at Tolu's request:** APP-01 (5fce7e5), QA-01 and APP-03 (665ad37, with a now-security-reviewer pass: no Critical or High, four findings fixed). Reviewed after the fact and approved by Isaac on 2026-10-29.
 - **Sentry:** the free plan allows one user, so Tolu signs in and Isaac gets alerts by email (FND-12).
 - **UndeifyIT** is still a member of the GitHub organisation, with read access to the repo. Remove it, and require two-factor sign-in for the organisation.
 - **pnpm on Windows:** pnpm hangs when it hands off to the pinned copy named in `packageManager`. Workaround: run the pinned copy directly. A likely fix is `managePackageManagerVersions: false` in `pnpm-workspace.yaml` (Isaac's call).

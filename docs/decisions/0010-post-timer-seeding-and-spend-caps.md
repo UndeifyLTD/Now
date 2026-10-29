@@ -35,7 +35,7 @@
 ## Open
 - The exact SMS limits, timer choices and cap amounts, in the technical design. Owner: Tolu.
 
-## Amendment, 2026-10-22: the timer dial (Tolu; Isaac's agreement reported by Tolu)
+## Amendment, 2026-10-22: the timer dial (Tolu; confirmed by Isaac 2026-10-29)
 - The member sets their own delay on a dial from 5 minutes to 24 hours, in minutes, and it is used exactly: a delay the member picks is already unpredictable to anyone watching. The untouched default (about 1 hour), "tonight" (22:00 Lagos time, offered only before 21:00) and "tomorrow morning" (08:00 Lagos time; chosen before 05:00 it means the same day) keep the random 0-30 minutes and the quarter-hour, because those are the delays a watcher could guess. "Post now" shows at once. A dialled delay under 60 minutes protects less than the default, as "Post now" does, so the app shows it the same warning ("people may know you're there"); accepted as the member's own choice (timer review, 2026-10-22). FR-POST-19 updated; built in `api.create_post` (DB-32).
 
 ## Cost and risk
