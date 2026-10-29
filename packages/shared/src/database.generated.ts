@@ -157,6 +157,10 @@ export type Database = {
         Returns: Json;
       };
       cancel_recovery_email_change: { Args: never; Returns: Json };
+      comment: {
+        Args: { p_client_id: string; p_post: string; p_text: string };
+        Returns: Json;
+      };
       confirm_recovery_email: { Args: { p_token: string }; Returns: Json };
       create_invite: { Args: never; Returns: Json };
       create_post: {
@@ -191,6 +195,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      delete_comment: { Args: { p_comment: string }; Returns: Json };
       find_same_place: {
         Args: { p_lat: number; p_lng: number; p_name: string };
         Returns: Json;
@@ -202,12 +207,17 @@ export type Database = {
         Returns: Json;
       };
       get_notifications: { Args: { p_cursor: string }; Returns: Json };
+      get_reactions: {
+        Args: { p_cursor: string; p_post: string };
+        Returns: Json;
+      };
       get_saved: { Args: { p_cursor: string }; Returns: Json };
       get_settings: { Args: never; Returns: Json };
       get_weekend_strip: {
         Args: { p_lat: number; p_lng: number };
         Returns: Json;
       };
+      like: { Args: { p_post: string }; Returns: Json };
       log_out_all_devices: { Args: never; Returns: Json };
       log_share_page_open: { Args: { p_has_app?: boolean }; Returns: undefined };
       log_ui_events: { Args: { p_events: Json }; Returns: Json };
@@ -229,8 +239,17 @@ export type Database = {
       };
       request_photo_uploads: { Args: { p_count: number }; Returns: Json };
       save_place: { Args: { p_place: string }; Returns: Json };
+      set_comments_off: {
+        Args: { p_off: boolean; p_post: string };
+        Returns: Json;
+      };
       set_notification_prefs: { Args: { p_off: string[] }; Returns: Json };
+      unlike: { Args: { p_post: string }; Returns: Json };
       unsave_place: { Args: { p_place: string }; Returns: Json };
+      update_comment: {
+        Args: { p_comment: string; p_text: string };
+        Returns: Json;
+      };
       update_profile: {
         Args: {
           p_bio: string;
@@ -509,9 +528,11 @@ export type Database = {
       comments: {
         Row: {
           author_id: string;
+          client_id: string | null;
           created_at: string;
           deleted_on: string | null;
           id: string;
+          made_private: boolean;
           pending_text: string | null;
           post_id: string;
           status: string;
@@ -519,9 +540,11 @@ export type Database = {
         };
         Insert: {
           author_id: string;
+          client_id?: string | null;
           created_at?: string;
           deleted_on?: string | null;
           id?: string;
+          made_private?: boolean;
           pending_text?: string | null;
           post_id: string;
           status?: string;
@@ -529,9 +552,11 @@ export type Database = {
         };
         Update: {
           author_id?: string;
+          client_id?: string | null;
           created_at?: string;
           deleted_on?: string | null;
           id?: string;
+          made_private?: boolean;
           pending_text?: string | null;
           post_id?: string;
           status?: string;
@@ -834,16 +859,19 @@ export type Database = {
       likes: {
         Row: {
           counts_in_public: boolean;
+          made_private: boolean;
           member_id: string;
           post_id: string;
         };
         Insert: {
           counts_in_public?: boolean;
+          made_private?: boolean;
           member_id: string;
           post_id: string;
         };
         Update: {
           counts_in_public?: boolean;
+          made_private?: boolean;
           member_id?: string;
           post_id?: string;
         };
@@ -3451,6 +3479,17 @@ export type Database = {
       clean_place_name: { Args: { p_name: string }; Returns: string };
       cleanup: { Args: never; Returns: Json };
       combining_marks: { Args: never; Returns: string };
+      comment_shown: {
+        Args: {
+          p_made_private: boolean;
+          p_post_audience: string;
+          p_post_author: string;
+          p_status: string;
+          p_viewer: string;
+          p_writer: string;
+        };
+        Returns: boolean;
+      };
       config_shape_ok: {
         Args: { p_key: string; p_new: Json; p_old: Json };
         Returns: boolean;
@@ -3634,6 +3673,7 @@ export type Database = {
       publish_due_posts: { Args: never; Returns: Json };
       publish_post: { Args: { p_post: string }; Returns: string };
       purge_audit_log: { Args: never; Returns: number };
+      purge_deleted_comments: { Args: never; Returns: number };
       purge_moderation: { Args: never; Returns: number };
       purge_rate_buckets: { Args: never; Returns: number };
       purge_revocation_log: { Args: never; Returns: number };
@@ -3676,6 +3716,14 @@ export type Database = {
           p_source: string;
           p_source_id: string;
         };
+        Returns: boolean;
+      };
+      reaction_summary: {
+        Args: { p_post: string; p_viewer: string };
+        Returns: Json;
+      };
+      reactions_open: {
+        Args: { p_action: string; p_member: string };
         Returns: boolean;
       };
       recovery_email_key: { Args: never; Returns: string };
@@ -3743,6 +3791,10 @@ export type Database = {
         Returns: undefined;
       };
       set_app_config: { Args: { p_key: string; p_value: Json }; Returns: Json };
+      set_comment_state: {
+        Args: { p_action: string; p_comment: string };
+        Returns: string;
+      };
       set_member_status: {
         Args: { p_member: string; p_status: string };
         Returns: undefined;

@@ -156,9 +156,10 @@ SELECT is(
     'place', jsonb_build_object('id', '00000000-0000-4000-8000-00000004a001', 'public_id',
       (SELECT public_id FROM app.places WHERE id = '00000000-0000-4000-8000-00000004a001'), 'name', 'Feed spot', 'category', 'restaurant'),
     'text', 'friends only', 'tags', '[]'::jsonb, 'verdict', 'worth_it', 'price_bucket', '10k_20k',
-    'published_on', current_date, 'visited_month', NULL, 'comments_off', false
+    'published_on', current_date, 'visited_month', NULL, 'comments_off', false,
+    'reactions', jsonb_build_object('liked', false, 'likes', 0, 'comments', 0)
   ),
-  'a post shows its date (never a time), author, place, verdict and price, and nothing internal'
+  'a post shows its date (never a time), author, place, verdict and price, its reactions (DB-39), and nothing internal'
 );
 SELECT is((SELECT item -> 'photos' FROM db41_walk WHERE n = 1), '[]'::jsonb, 'no photo links until DB-50');
 
