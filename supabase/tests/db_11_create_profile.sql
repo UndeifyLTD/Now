@@ -19,6 +19,10 @@ FROM unnest(ARRAY['501', '502', '503', '504', '505', '506', '507', '508', '509',
 INSERT INTO auth.sessions (id, user_id, created_at)
 SELECT ('00000000-0000-4000-8000-0000000005' || right(id::text, 2))::uuid, id, now()
 FROM auth.users WHERE id::text LIKE '00000000-0000-4000-8000-0000000005%';
+-- DB-13: every member call needs the session's install registered.
+INSERT INTO app.devices (session_id, member_id, install_hash)
+SELECT session.id, session.user_id, repeat('d', 64) FROM auth.sessions AS session
+WHERE NOT EXISTS (SELECT 1 FROM app.devices AS device WHERE device.session_id = session.id);
 INSERT INTO app.members (id, username)
 VALUES ('00000000-0000-4000-8000-000000000501', 'ada_inviter'), ('00000000-0000-4000-8000-000000000513', 'banned_inviter');
 INSERT INTO app.member_private (member_id, is_18_plus, rules_version)
@@ -111,6 +115,10 @@ SELECT ok(NOT EXISTS (SELECT 1 FROM app.members WHERE username = 'young_one'), '
 DELETE FROM auth.users WHERE id = '00000000-0000-4000-8000-000000000502';
 INSERT INTO auth.users (id, aud, role, phone) VALUES ('00000000-0000-4000-8000-000000000510', 'authenticated', 'authenticated', '2348000000502');
 INSERT INTO auth.sessions (id, user_id, created_at) VALUES ('00000000-0000-4000-8000-000000000510', '00000000-0000-4000-8000-000000000510', now());
+-- DB-13: every member call needs the session's install registered.
+INSERT INTO app.devices (session_id, member_id, install_hash)
+SELECT session.id, session.user_id, repeat('d', 64) FROM auth.sessions AS session
+WHERE NOT EXISTS (SELECT 1 FROM app.devices AS device WHERE device.session_id = session.id);
 SELECT pg_temp.db11_as('510');
 SELECT is(pg_temp.db11_profile('young_again', p_dob => '1990-01-01')->>'status', 'under_18', 'a new login with the same number is still refused');
 

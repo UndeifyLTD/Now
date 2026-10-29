@@ -30,6 +30,35 @@ VALUES
     ARRAY['authenticated']
   ),
   ('api', 'request_photo_uploads', 'p_count integer', ARRAY['authenticated']),
+  ('api', 'save_place', 'p_place uuid', ARRAY['authenticated']),
+  ('api', 'unsave_place', 'p_place uuid', ARRAY['authenticated']),
+  ('api', 'mark_been_here', 'p_place uuid, p_been boolean', ARRAY['authenticated']),
+  ('api', 'answer_did_you_go', 'p_place uuid, p_went boolean, p_verdict text, p_price_bucket text', ARRAY['authenticated']),
+  ('api', 'get_saved', 'p_cursor text', ARRAY['authenticated']),
+  ('api', 'get_notifications', 'p_cursor text', ARRAY['authenticated']),
+  ('api', 'register_device', 'p_install_id uuid', ARRAY['authenticated']),
+  ('api', 'log_out_all_devices', '', ARRAY['authenticated']),
+  ('api', 'add_recovery_email', 'p_email text', ARRAY['authenticated']),
+  ('api', 'confirm_recovery_email', 'p_token text', ARRAY['authenticated']),
+  ('api', 'cancel_recovery_email_change', '', ARRAY['authenticated']),
+  ('admin_api', 'confirm_recovery_email_change', 'p_member uuid, p_change uuid', ARRAY['service_role']),
+  ('admin_api', 'change_phone', 'p_member uuid, p_new_phone text', ARRAY['service_role']),
+  ('admin_api', 'claim_emails', 'p_limit integer', ARRAY['service_role']),
+  ('admin_api', 'sign_in_gate', 'p_member uuid, p_install_id uuid', ARRAY['service_role']),
+  ('admin_api', 'verify_sign_in_email_code', 'p_member uuid, p_check uuid, p_install_id uuid, p_code text', ARRAY['service_role']),
+  ('admin_api', 'finish_emails', 'p_messages bigint[]', ARRAY['service_role']),
+  ('api', 'log_ui_events', 'p_events jsonb', ARRAY['anon', 'authenticated']),
+  ('api', 'log_share_page_open', 'p_has_app boolean', ARRAY['anon']),
+  ('api', 'find_same_place', 'p_name text, p_lat double precision, p_lng double precision', ARRAY['authenticated']),
+  ('api', 'add_place', 'p_name text, p_category text, p_lat double precision, p_lng double precision, p_not_same uuid[]', ARRAY['authenticated']),
+  ('api', 'set_notification_prefs', 'p_off text[]', ARRAY['authenticated']),
+  ('api', 'register_push_token', 'p_token text', ARRAY['authenticated']),
+  ('api', 'remove_push_token', 'p_token text', ARRAY['authenticated']),
+  ('admin_api', 'claim_pushes', 'p_limit integer', ARRAY['service_role']),
+  ('admin_api', 'finish_pushes', 'p_messages bigint[]', ARRAY['service_role']),
+  ('admin_api', 'remove_push_tokens', 'p_tokens text[]', ARRAY['service_role']),
+  ('admin_api', 'claim_founder_alerts', 'p_limit integer', ARRAY['service_role']),
+  ('admin_api', 'finish_founder_alerts', 'p_messages bigint[]', ARRAY['service_role']),
   ('admin_api', 'add_beta_testers', 'p_phones text[]', ARRAY['service_role']),
   ('admin_api', 'remove_beta_testers', 'p_phones text[]', ARRAY['service_role']),
   ('admin_api', 'sms_allowed', 'p_phone text', ARRAY['service_role']);
@@ -180,7 +209,9 @@ VALUES
     'p_username text, p_display_name text, p_dob date, p_invite_code text, p_rules_version integer, p_account_type text, p_interests text[]',
     'DB-11: makes the profile, so there is no member yet; checks the session itself'
   ),
-  ('api', 'accept_rules', 'p_rules_version integer', 'DB-11: the way out of "rules"; checks session, profile and status itself');
+  ('api', 'accept_rules', 'p_rules_version integer', 'DB-11: the way out of "rules"; checks session, profile and status itself'),
+  ('api', 'register_device', 'p_install_id uuid', 'DB-13: the way out of "device required"; checks session, profile and status itself'),
+  ('api', 'log_out_all_devices', '', 'DB-13: takes access away, so a live session is enough');
 
 SELECT ok(
   NOT EXISTS (
@@ -227,7 +258,18 @@ INSERT INTO db03_service_key_functions (function_name, identity_arguments, reaso
 VALUES
   ('add_beta_testers', 'p_phones text[]', 'DB-16: the founder tester-list script'),
   ('remove_beta_testers', 'p_phones text[]', 'DB-16: the founder tester-list script'),
-  ('sms_allowed', 'p_phone text', 'DB-16: request-code and send-sms ask whether a code may go to a number');
+  ('sms_allowed', 'p_phone text', 'DB-16: request-code and send-sms ask whether a code may go to a number'),
+  ('claim_pushes', 'p_limit integer', 'DB-44: the jobs function takes pushes to send'),
+  ('finish_pushes', 'p_messages bigint[]', 'DB-44: the jobs function confirms pushes sent'),
+  ('remove_push_tokens', 'p_tokens text[]', 'DB-44: push_receipts removes dead tokens'),
+  ('claim_founder_alerts', 'p_limit integer', 'DB-44: the jobs function takes safety alerts to send'),
+  ('finish_founder_alerts', 'p_messages bigint[]', 'DB-44: the jobs function confirms safety alerts sent'),
+  ('change_phone', 'p_member uuid, p_new_phone text', 'DB-13: check-code applies a phone change after both codes'),
+  ('claim_emails', 'p_limit integer', 'DB-13: the jobs function takes emails to send'),
+  ('sign_in_gate', 'p_member uuid, p_install_id uuid', 'DB-59: check-code asks whether a dormant account needs the recovery email'),
+  ('verify_sign_in_email_code', 'p_member uuid, p_check uuid, p_install_id uuid, p_code text', 'DB-59: check-code checks the recovery-email code'),
+  ('finish_emails', 'p_messages bigint[]', 'DB-13: the jobs function confirms emails sent'),
+  ('confirm_recovery_email_change', 'p_member uuid, p_change uuid', 'DB-13: check-code applies a recovery-email replacement after a fresh code');
 
 SELECT ok(
   NOT EXISTS (

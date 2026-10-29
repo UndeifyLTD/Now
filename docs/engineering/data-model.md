@@ -35,9 +35,11 @@
 | **Report** | report ID, reporter ID, target (post, comment, photo, profile, place), reason, note, date, outcome | Yes | Moderators |
 | **Moderation action** | action ID, moderator ID, target, action, reason, date | Yes | Founders |
 | **Legal or government request** | request ID, from, date, what was asked, lawyer's view, action, member told (yes or no, and why) | Yes | Founders and the lawyer |
-| **Notification** | member ID, type, related item, created, read | Yes | The member |
-| **Push token** | member ID, device token | Yes | Nobody (system) |
-| **Analytics event** | pseudonymous member ID, event name, properties (no free text, no exact location), time | Pseudonymous | Founders (aggregates) |
+| **Notification** (`notifications`, DB-44) | member ID, type, related item, who did it, seen, created (orders the list; never returned) | Yes | The member, only while they may still see what it is about |
+| **Notification settings** (`notification_prefs`) | member ID, the types switched off | Yes | The member |
+| **Push token** (`push_tokens`) | member ID, Expo push token, last registered | Yes | Nobody (system) |
+| **Founder alert** (`founder_alerts`) | kind (safety category or stalled job), moderation item, created, sent | No member data | Founders |
+| **Analytics event** (`analytics.events`, DB-46) | `analytics_id` (a keyed hash of the member ID, never the ID), cohort, event name, short coded properties (no free text, no location), date, and in the beta the time | Pseudonymous | Founders (aggregates, the weekly report). Events stay pseudonymous after an account is deleted and go with the beta's deletion or after 13 months |
 | **Place totals** | place ID, eligible public-post count, worth-it count, price bucket counts | No (derived from public posts only; no public summary below 3 eligible posts; saves and "Been here" taps excluded) | Public |
 
 Location from the phone is used for three things only (NFR-PRIV-02, D0011): centring the map and fetching nearby places, place suggestions when posting, and one exact reading for a new place's starting pin. It is never stored against a member and never written to logs; only a confirmed place pin is kept, as the place's location.
@@ -53,9 +55,11 @@ Location from the phone is used for three things only (NFR-PRIV-02, D0011): cent
 | Photo-location check result (D0011, accepted 2026-10-15): "matches", "far away" or "unknown" per photo, worked out on the phone; no coordinates or time | Moderator context and a beta measure | Contract | With the post |
 | Follows, lists, blocks, mutes | Social features and safety | Contract | Until removed or account deletion |
 | Saves, "Been here", ranking comparisons | The member's own record | Contract | Until removed or account deletion |
+| Notifications and their settings (DB-44) | Telling members about activity they asked to hear about (FR-NOT-01, FR-NOT-02) | Contract | 90 days (proposed, Tolu to confirm), or until account deletion; settings until changed or deletion |
+| Push tokens (DB-44) | Delivering pushes to the member's phones | Contract | Until sign-out on that phone, another member registers it, Expo reports it dead, or account deletion |
 | Phone contacts (opt-in) | Finding friends | Consent | Matched in protected (hashed) form and not kept after matching |
 | Location from the phone | Centring the map, Near you and This weekend (rounded to about 100 m); place suggestions when posting; one exact reading for a new place's starting pin (NFR-PRIV-02, D0011) | Consent (phone permission) | Not stored; only a confirmed place pin is kept, as the place's location |
-| Confirmed pin of a member-added place (D0011 point 6, accepted 2026-10-15) | The place's location on the map; the adder is linked only while the place is pending, for moderators | Contract | Rejected places: pin, name and adder link erased within 30 days, ID kept (D0011 point 10). Otherwise as long as the place exists; no time of the reading is kept |
+| Confirmed pin of a member-added place (D0011 point 6, accepted 2026-10-15) | The place's location on the map; the adder is linked only while the place is pending, for moderators | Contract | Rejected places: pin, name and adder link erased within 30 days, ID kept (D0011 point 10; the daily clean-up does it 29 days after `places.rejected_at`, DB-36). Otherwise as long as the place exists; no time of the reading is kept |
 | Reports and moderation actions | Safety, fair decisions, legal defence | Legitimate interests | 12 months after closing, longer if a legal matter is open |
 | Legal and government requests | Legal obligation and accountability | Legal obligation | 3 years |
 | Security logs (sign-ins, admin actions; the staff `audit_log`: staff ID, action, target IDs, a short reason) | Security | Legitimate interests | 12 months |

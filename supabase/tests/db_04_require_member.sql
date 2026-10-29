@@ -16,6 +16,10 @@ VALUES
   ('00000000-0000-4000-8000-0000000041a1', '00000000-0000-4000-8000-000000000411', now()),
   ('00000000-0000-4000-8000-0000000041b1', '00000000-0000-4000-8000-000000000412', now()),
   ('00000000-0000-4000-8000-0000000041c1', '00000000-0000-4000-8000-000000000413', now());
+-- DB-13: every member call needs the session's install registered.
+INSERT INTO app.devices (session_id, member_id, install_hash)
+SELECT session.id, session.user_id, repeat('d', 64) FROM auth.sessions AS session
+WHERE NOT EXISTS (SELECT 1 FROM app.devices AS device WHERE device.session_id = session.id);
 INSERT INTO app.members (id, username)
 VALUES
   ('00000000-0000-4000-8000-000000000411', 'db04_member'),

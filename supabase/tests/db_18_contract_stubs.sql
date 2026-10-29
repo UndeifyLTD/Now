@@ -99,8 +99,6 @@ SELECT set_eq(
     'private.take_audience_snapshot(uuid)',
     'private.signal_weight(uuid,uuid)',
     'private.check_risky_text(text)',
-    'private.notify(uuid,text,uuid)',
-    'private.log_event(text,jsonb)',
     'private.seed_inbox(uuid,uuid)',
     'private.drop_from_inbox(uuid,uuid)'
   ],

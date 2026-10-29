@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import {
   CATEGORY_FILTERS,
+  NOTIFICATION_TYPES,
   PLACE_STATUSES,
   PLACE_TAGS,
   POST_AUDIENCES,
@@ -9,6 +10,7 @@ import {
   POST_DELAY_MINUTES,
   POST_TIMER_CHOICES,
   PRICE_BUCKETS,
+  SWITCHABLE_NOTIFICATION_TYPES,
   type AppSchema,
 } from './constants.js';
 
@@ -36,6 +38,8 @@ export const postDelayMinutesSchema = z
   .min(POST_DELAY_MINUTES.min)
   .max(POST_DELAY_MINUTES.max);
 export const placeTagSchema = z.enum(PLACE_TAGS);
+export const notificationTypeSchema = z.enum(NOTIFICATION_TYPES);
+export const switchableNotificationTypeSchema = z.enum(SWITCHABLE_NOTIFICATION_TYPES);
 
 export const uuidSchema = z.uuid();
 export const schemaNameSchema: z.ZodType<AppSchema> = appSchemaSchema;
