@@ -35,6 +35,7 @@ VALUES
   ('api', 'mark_been_here', 'p_place uuid, p_been boolean', ARRAY['authenticated']),
   ('api', 'answer_did_you_go', 'p_place uuid, p_went boolean, p_verdict text, p_price_bucket text', ARRAY['authenticated']),
   ('api', 'get_saved', 'p_cursor text', ARRAY['authenticated']),
+  ('api', 'report', 'p_target_type text, p_target_id uuid, p_reason text, p_note text', ARRAY['authenticated']),
   ('api', 'get_notifications', 'p_cursor text', ARRAY['authenticated']),
   ('api', 'get_following_feed', 'p_cursor text', ARRAY['authenticated']),
   ('api', 'get_near_feed', 'p_lat double precision, p_lng double precision, p_cursor text', ARRAY['anon', 'authenticated']),

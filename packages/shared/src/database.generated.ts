@@ -214,6 +214,15 @@ export type Database = {
       register_device: { Args: { p_install_id: string }; Returns: Json };
       register_push_token: { Args: { p_token: string }; Returns: Json };
       remove_push_token: { Args: { p_token: string }; Returns: Json };
+      report: {
+        Args: {
+          p_note: string;
+          p_reason: string;
+          p_target_id: string;
+          p_target_type: string;
+        };
+        Returns: Json;
+      };
       request_photo_uploads: { Args: { p_count: number }; Returns: Json };
       save_place: { Args: { p_place: string }; Returns: Json };
       set_notification_prefs: { Args: { p_off: string[] }; Returns: Json };
@@ -937,6 +946,80 @@ export type Database = {
           status?: string;
           username?: string;
           username_changed_at?: string | null;
+        };
+        Relationships: [];
+      };
+      moderation_actions: {
+        Row: {
+          action: string;
+          created_at: string;
+          id: string;
+          item_id: string;
+          staff_id: string | null;
+        };
+        Insert: {
+          action: string;
+          created_at?: string;
+          id?: string;
+          item_id: string;
+          staff_id?: string | null;
+        };
+        Update: {
+          action?: string;
+          created_at?: string;
+          id?: string;
+          item_id?: string;
+          staff_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'moderation_actions_item_id_fkey';
+            columns: ['item_id'];
+            isOneToOne: false;
+            referencedRelation: 'moderation_items';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      moderation_items: {
+        Row: {
+          closed_at: string | null;
+          created_at: string;
+          due_at: string;
+          id: string;
+          kind: string;
+          legal_hold: boolean;
+          note: string | null;
+          ref: string;
+          safety: boolean;
+          source: string;
+          status: string;
+        };
+        Insert: {
+          closed_at?: string | null;
+          created_at?: string;
+          due_at: string;
+          id?: string;
+          kind: string;
+          legal_hold?: boolean;
+          note?: string | null;
+          ref: string;
+          safety?: boolean;
+          source: string;
+          status?: string;
+        };
+        Update: {
+          closed_at?: string | null;
+          created_at?: string;
+          due_at?: string;
+          id?: string;
+          kind?: string;
+          legal_hold?: boolean;
+          note?: string | null;
+          ref?: string;
+          safety?: boolean;
+          source?: string;
+          status?: string;
         };
         Relationships: [];
       };
@@ -1892,6 +1975,79 @@ export type Database = {
           },
         ];
       };
+      report_reasons: {
+        Row: {
+          category: string;
+          reason: string;
+          targets: string[];
+        };
+        Insert: {
+          category: string;
+          reason: string;
+          targets: string[];
+        };
+        Update: {
+          category?: string;
+          reason?: string;
+          targets?: string[];
+        };
+        Relationships: [];
+      };
+      reports: {
+        Row: {
+          created_at: string;
+          established: boolean;
+          hide_post_id: string | null;
+          id: string;
+          item_id: string;
+          note: string | null;
+          reason: string;
+          reporter_id: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          established: boolean;
+          hide_post_id?: string | null;
+          id?: string;
+          item_id: string;
+          note?: string | null;
+          reason: string;
+          reporter_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          established?: boolean;
+          hide_post_id?: string | null;
+          id?: string;
+          item_id?: string;
+          note?: string | null;
+          reason?: string;
+          reporter_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reports_item_id_fkey';
+            columns: ['item_id'];
+            isOneToOne: false;
+            referencedRelation: 'moderation_items';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reports_reason_fkey';
+            columns: ['reason'];
+            isOneToOne: false;
+            referencedRelation: 'report_reasons';
+            referencedColumns: ['reason'];
+          },
+          {
+            foreignKeyName: 'reports_reporter_id_fkey';
+            columns: ['reporter_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       reserved_usernames: {
         Row: {
           match: string;
@@ -1904,6 +2060,21 @@ export type Database = {
         Update: {
           match?: string;
           term?: string;
+        };
+        Relationships: [];
+      };
+      review_kinds: {
+        Row: {
+          due_hours: number;
+          kind: string;
+        };
+        Insert: {
+          due_hours: number;
+          kind: string;
+        };
+        Update: {
+          due_hours?: number;
+          kind?: string;
         };
         Relationships: [];
       };
@@ -3377,6 +3548,17 @@ export type Database = {
         };
         Returns: undefined;
       };
+      open_item: {
+        Args: {
+          p_due_at: string;
+          p_kind: string;
+          p_note: string;
+          p_ref: string;
+          p_safety: boolean;
+          p_source: string;
+        };
+        Returns: string;
+      };
       overture_category: {
         Args: { p_overture_category: string };
         Returns: string;
@@ -3402,6 +3584,7 @@ export type Database = {
       publish_due_posts: { Args: never; Returns: Json };
       publish_post: { Args: { p_post: string }; Returns: string };
       purge_audit_log: { Args: never; Returns: number };
+      purge_moderation: { Args: never; Returns: number };
       purge_rate_buckets: { Args: never; Returns: number };
       purge_revocation_log: { Args: never; Returns: number };
       queue_email: {
@@ -3412,6 +3595,10 @@ export type Database = {
           p_to_cipher?: string;
         };
         Returns: undefined;
+      };
+      queue_review: {
+        Args: { p_kind: string; p_note: string; p_ref: string };
+        Returns: string;
       };
       rating_counts: {
         Args: {
@@ -3427,6 +3614,10 @@ export type Database = {
       remove_staff: {
         Args: { p_login: string; p_reason: string };
         Returns: undefined;
+      };
+      report_target: {
+        Args: { p_id: string; p_reporter: string; p_type: string };
+        Returns: string;
       };
       require_edge: { Args: never; Returns: undefined };
       require_edge_or_member: { Args: never; Returns: string };
