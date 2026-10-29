@@ -70,6 +70,11 @@ jobs:
       - name: Lint, format and type checks
         run: pnpm check
 
+      # Lists every Beta requirement no test names (QA-06, NFR-MAINT-03), in the run summary.
+      # Report only; the beta entry check (QA-13) adds --fail-on-must.
+      - name: Requirement coverage
+        run: pnpm requirements:coverage
+
       # Unit and component tests (QA-01).
       - name: Tests
         run: pnpm test
