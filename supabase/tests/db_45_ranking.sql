@@ -44,6 +44,16 @@ INSERT INTO app.block_pairs (a_id, b_id, blocker_id) VALUES
 
 INSERT INTO app.places (id, name, category_id, geom, source, status) VALUES
   ('00000000-0000-4000-8000-00000004d001', 'Ranked spot', 'restaurant', extensions.ST_SetSRID(extensions.ST_MakePoint(3.400, 6.440), 4326), 'team', 'live');
+-- Likers 01, 04 and 05 are established (over 14 days old, 3 places rated), so their likes count
+-- in full (signal_weight, DB-63).
+UPDATE app.members SET created_at = now() - interval '30 days' WHERE id IN (pg_temp.m(1), pg_temp.m(4), pg_temp.m(5));
+INSERT INTO app.places (id, name, category_id, geom, source, status)
+SELECT ('00000000-0000-4000-8000-00000004d10' || n)::uuid, 'Rated spot ' || n, 'restaurant',
+       extensions.ST_SetSRID(extensions.ST_MakePoint(3.500, 6.540), 4326), 'team', 'live'
+FROM generate_series(1, 3) AS n;
+INSERT INTO app.ratings (member_id, place_id, verdict, source, source_id, status, active_from)
+SELECT pg_temp.m(liker), ('00000000-0000-4000-8000-00000004d10' || n)::uuid, 'worth_it', 'post', gen_random_uuid(), 'active', now()
+FROM (VALUES (1), (4), (5)) AS likers (liker), generate_series(1, 3) AS n;
 
 -- 1: today. 2: three days old. 3: ten days old. 4: friends only. 5 to 8: today, by the blocked,
 -- the muted, the reader and the private account. 101-120: 03's posts today, so a page fills.

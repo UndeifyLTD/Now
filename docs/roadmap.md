@@ -23,7 +23,8 @@ Read this section first. It says what is happening now and what to do next. If s
 **Isaac, or Isaac's Claude: read this first when you pull or ask what is next.** Tolu's work is blocked on the items below. Clear them in this order, and update this list as you go.
 
 **1. Code to land (every remaining Tolu database task waits on these)**
-- **DB-21 part 2 (`can_view`, `post_audience`, `public_posts`):** pushed 2026-10-29 on `feature/db-21-visibility-rule`, brought up to `main` (migration `20261029110000`, types regenerated). Isaac opens the PR (NOW-SF-064 to 066 and 075 locked by Isaac 2026-10-29); Tolu reviews `posts_guard`. Unblocks Tolu's DB-38, DB-39, DB-41, DB-45 and, through them, DB-42, DB-43, DB-53, DB-70 and the feed and place screens.
+- **DB-21 part 2, DB-62, DB-60: merged 2026-10-29** (#94, #93, #95).
+- **DB-63 (rating integrity): pushed 2026-10-30** on `feature/db-63-rating-integrity` (migration `20261030100000`). Isaac opens the PR; Tolu agrees the trigger and index it adds on `app.ratings` (contracts §2); both confirm the burst numbers (5 raters, 3 linked, 1 hour); Isaac decides whether likes, saves and "Been here" get burst checks before public launch (NOW-SF-176).
 - **DB-07 (staff logins, audit log): merged 2026-10-29 (#73)** by Tolu after merging `main` into it, regenerating the types and adding the NOW-SF-112 fix (`20261029100000`: the daily clean-up checks `app.staff` itself); all 37 database test files pass in CI. NOW-SF-076 to 086 and 094 to 098 locked by Isaac 2026-10-29. Isaac still decides **E20** (a staff login's first sign-in step; blocks DB-61, APP-51).
 - **DB-50 (`sign_photo_url`):** blocks Tolu's DB-38 (place reads).
 - **DB-24, DB-55, DB-65:** block Tolu's DB-14, DB-35, DB-42 and DB-70.

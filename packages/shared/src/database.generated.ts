@@ -26,6 +26,10 @@ export type Database = {
       finish_pushes: { Args: { p_messages: number[] }; Returns: number };
       remove_beta_testers: { Args: { p_phones: string[] }; Returns: number };
       remove_push_tokens: { Args: { p_tokens: string[] }; Returns: number };
+      set_burst_mode: {
+        Args: { p_mode: string; p_reason: string };
+        Returns: Json;
+      };
       sign_in_gate: {
         Args: { p_install_id: string; p_member: string };
         Returns: Json;
@@ -251,6 +255,35 @@ export type Database = {
   };
   app: {
     Tables: {
+      abuse_signals: {
+        Row: {
+          kind: string;
+          member_id: string;
+          seen_at: string;
+          value_hmac: string;
+        };
+        Insert: {
+          kind: string;
+          member_id: string;
+          seen_at?: string;
+          value_hmac: string;
+        };
+        Update: {
+          kind?: string;
+          member_id?: string;
+          seen_at?: string;
+          value_hmac?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'abuse_signals_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       age_refusals: {
         Row: {
           identity_hmac: string;
@@ -1872,6 +1905,42 @@ export type Database = {
         };
         Relationships: [];
       };
+      rating_flags: {
+        Row: {
+          flagged_at: string;
+          item_id: string;
+          rating_id: string;
+          reasons: string[];
+        };
+        Insert: {
+          flagged_at?: string;
+          item_id: string;
+          rating_id: string;
+          reasons: string[];
+        };
+        Update: {
+          flagged_at?: string;
+          item_id?: string;
+          rating_id?: string;
+          reasons?: string[];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'rating_flags_item_id_fkey';
+            columns: ['item_id'];
+            isOneToOne: false;
+            referencedRelation: 'moderation_items';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'rating_flags_rating_id_fkey';
+            columns: ['rating_id'];
+            isOneToOne: true;
+            referencedRelation: 'ratings';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       ratings: {
         Row: {
           active_from: string | null;
@@ -3441,6 +3510,7 @@ export type Database = {
       b64url_decode: { Args: { p_text: string }; Returns: string };
       b64url_encode: { Args: { p_data: string }; Returns: string };
       bad_request: { Args: never; Returns: undefined };
+      burst_check: { Args: never; Returns: number };
       can_view: { Args: { p_post: string; p_viewer: string }; Returns: boolean };
       check_rate: {
         Args: { p_action: string; p_key: string };
@@ -3633,6 +3703,7 @@ export type Database = {
       profile_required: { Args: never; Returns: undefined };
       publish_due_posts: { Args: never; Returns: Json };
       publish_post: { Args: { p_post: string }; Returns: string };
+      purge_abuse_signals: { Args: never; Returns: number };
       purge_audit_log: { Args: never; Returns: number };
       purge_moderation: { Args: never; Returns: number };
       purge_rate_buckets: { Args: never; Returns: number };

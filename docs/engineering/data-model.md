@@ -9,7 +9,7 @@
 | **Member** | member ID (unguessable), username, display name, photo, bio, home city, account type (public or private), "18 or over" flag, interests, created date, status (active, hidden for deletion, banned) | Yes | Profile fields per [following and friends](../product/following-and-friends.md) §4 |
 | **Sign-in method** | member ID, type (phone only in the beta, D0009; Google, Apple and email Later), phone number, optional recovery email | Yes | The member; founders only for support, logged |
 | **Session** | member ID, device, token reference, created, expires | Yes | Nobody (system) |
-| **Abuse signal** | member ID, IP address, device ID, rating time, place ID (FR-POST-17) | Yes | Moderators only through held items; founders for investigations, logged |
+| **Abuse signal** (`abuse_signals`, `rating_flags`, DB-63) | member ID, kind (device or network), a keyed hash (HMAC under its own Vault key) of the install ID or the IP address Cloudflare saw, when last seen; recorded as the member makes a rating. A flagged rating keeps its item and the signal names (never the values) | Yes | Moderators only through burst items; founders for investigations, logged |
 | **Follow** | follower ID, followed ID, created | Yes | Per account type (FF §4) |
 | **Follow request** | requester ID, private account ID, created, state | Yes | The two members |
 | **Block / Mute** | member ID, other member ID, type, created | Yes | Only the member who set it |
@@ -53,7 +53,7 @@ Location from the phone is used for three things only (NFR-PRIV-02, D0011): cent
 | Account (username, profile fields, sign-in details, "18 or over") | To run the account | Contract | Until deletion, then a 30-day grace period |
 | Posts, photos, comments, likes | The service members asked for | Contract | Until the member deletes them or the account; deleted posts erased 30 days after deletion |
 | Beta invite group | Explaining rating-burst flags to moderators (FR-TEAM-04) | Legitimate interests | Deleted with the beta participant data on the fixed date (NFR-PRIV-07) |
-| Abuse signals (IP address, device ID, rating times) | Detecting fake and coordinated ratings, only (NFR-PRIV-09) | Legitimate interest | D0010 (accepted 2026-10-15): 90 days rolling, longer only for open investigations, stored under a keyed hash (HMAC, secret key outside the database); the lawyer confirms the period |
+| Abuse signals (IP address, device ID, rating times) | Detecting fake and coordinated ratings, only (NFR-PRIV-09) | Legitimate interest | D0010 (accepted 2026-10-15): 90 days rolling, longer only for open investigations, stored under a keyed hash (HMAC, secret key outside the database); the lawyer confirms the period. Built (DB-63): deleted daily 90 days after last seen, unless the member has a rating in an open burst item |
 | Photo-location check result (D0011, accepted 2026-10-15): "matches", "far away" or "unknown" per photo, worked out on the phone; no coordinates or time | Moderator context and a beta measure | Contract | With the post |
 | Follows, lists, blocks, mutes | Social features and safety | Contract | Until removed or account deletion |
 | Saves, "Been here", ranking comparisons | The member's own record | Contract | Until removed or account deletion |
