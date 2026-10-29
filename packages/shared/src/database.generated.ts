@@ -1877,6 +1877,21 @@ export type Database = {
         };
         Relationships: [];
       };
+      risky_terms: {
+        Row: {
+          added_on: string;
+          term: string;
+        };
+        Insert: {
+          added_on?: string;
+          term: string;
+        };
+        Update: {
+          added_on?: string;
+          term?: string;
+        };
+        Relationships: [];
+      };
       saves: {
         Row: {
           answered_on: string | null;
@@ -3142,6 +3157,7 @@ export type Database = {
       clean_email: { Args: { p_email: string }; Returns: string };
       clean_place_name: { Args: { p_name: string }; Returns: string };
       cleanup: { Args: never; Returns: Json };
+      combining_marks: { Args: never; Returns: string };
       config_shape_ok: {
         Args: { p_key: string; p_new: Json; p_old: Json };
         Returns: boolean;
@@ -3208,6 +3224,7 @@ export type Database = {
         Args: { p_at: string; p_time_zone: string };
         Returns: boolean;
       };
+      invisible_chars: { Args: never; Returns: string };
       is_blocked: { Args: { p_a: string; p_b: string }; Returns: boolean };
       is_clean_text: {
         Args: { p_allow_newlines: boolean; p_text: string };
@@ -3253,6 +3270,7 @@ export type Database = {
       };
       new_invite_code: { Args: never; Returns: string };
       new_public_id: { Args: never; Returns: string };
+      normalise_text: { Args: { p_text: string }; Returns: string };
       not_found: { Args: never; Returns: undefined };
       notification_showable: {
         Args: {

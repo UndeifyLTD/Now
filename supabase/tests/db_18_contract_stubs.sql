@@ -80,9 +80,8 @@ SELECT is(private.check_risky_text(''), false, 'empty text is not risky');
 SELECT is(private.check_risky_text('Great suya, worth it. Go before 8pm.'), false,
   'ordinary review text is not held');
 
--- Risky text must be held (FR-POST-06). The stub says false to everything, so these are TODO
--- until DB-62; when they pass, drop the todo() line. The evasions are the red-team cases.
-SELECT todo('DB-62 replaces the stub', 4);
+-- Risky text must be held (FR-POST-06); DB-62's real check passes these. The evasions are the
+-- red-team cases (more in db_62_risky_words.sql).
 SELECT is(private.check_risky_text('This place is a scam'), true, 'a risky word is held');
 SELECT is(private.check_risky_text('SCAM!!'), true, 'case and punctuation do not hide it');
 SELECT is(private.check_risky_text('total scàm'), true, 'accents do not hide it');
@@ -98,7 +97,6 @@ SELECT set_eq(
   ARRAY[
     'private.take_audience_snapshot(uuid)',
     'private.signal_weight(uuid,uuid)',
-    'private.check_risky_text(text)',
     'private.seed_inbox(uuid,uuid)',
     'private.drop_from_inbox(uuid,uuid)'
   ],
