@@ -9,18 +9,19 @@ SELECT plan(26);
 UPDATE app.app_config SET value = 'false'::jsonb WHERE key = 'read_only';
 
 -- 01 the reader. 02 someone they follow (one way). 03 a friend. 04 not followed. 05 followed and
--- muted. 06 followed and blocked. 07 a friend who picks the reader. 08 someone else.
+-- muted. 06 followed and blocked. 07 a friend who picks the reader. 08 someone else. 09 a
+-- private account the reader doesn't follow.
 INSERT INTO auth.users (id, aud, role, phone)
 SELECT ('00000000-0000-4000-8000-0000000410' || lpad(n::text, 2, '0'))::uuid, 'authenticated', 'authenticated', '2348000410' || lpad(n::text, 2, '0')
-FROM generate_series(1, 8) AS n;
+FROM generate_series(1, 9) AS n;
 INSERT INTO auth.sessions (id, user_id, created_at)
 SELECT ('00000000-0000-4000-8000-0000000411' || lpad(n::text, 2, '0'))::uuid, ('00000000-0000-4000-8000-0000000410' || lpad(n::text, 2, '0'))::uuid, now()
-FROM generate_series(1, 8) AS n;
+FROM generate_series(1, 9) AS n;
 INSERT INTO app.devices (session_id, member_id, install_hash)
 SELECT session.id, session.user_id, repeat('d', 64) FROM auth.sessions AS session
 WHERE NOT EXISTS (SELECT 1 FROM app.devices AS device WHERE device.session_id = session.id);
-INSERT INTO app.members (id, username)
-SELECT ('00000000-0000-4000-8000-0000000410' || lpad(n::text, 2, '0'))::uuid, 'db41_' || n FROM generate_series(1, 8) AS n;
+INSERT INTO app.members (id, username, is_private)
+SELECT ('00000000-0000-4000-8000-0000000410' || lpad(n::text, 2, '0'))::uuid, 'db41_' || n, n = 9 FROM generate_series(1, 9) AS n;
 INSERT INTO app.member_private (member_id, is_18_plus, rules_version)
 SELECT id, true, 1 FROM app.members WHERE username LIKE 'db41_%';
 CREATE FUNCTION pg_temp.m(p_n int) RETURNS uuid LANGUAGE sql AS $$
@@ -52,16 +53,20 @@ INSERT INTO app.mutes (member_id, muted_id) VALUES (pg_temp.m(1), pg_temp.m(5));
 INSERT INTO app.block_pairs (a_id, b_id, blocker_id) VALUES
   (pg_temp.m(1), pg_temp.m(6), pg_temp.m(1)), (pg_temp.m(6), pg_temp.m(1), pg_temp.m(1));
 
--- 41a in Lagos; 41b in Abuja, far outside the near radius.
+-- 41a in Lagos; 41b in Abuja, far outside the near radius; 41c in Lagos but not yet checked.
 INSERT INTO app.places (id, name, category_id, geom, source, status) VALUES
   ('00000000-0000-4000-8000-00000004a001', 'Feed spot', 'restaurant', extensions.ST_SetSRID(extensions.ST_MakePoint(3.400, 6.440), 4326), 'team', 'live'),
   ('00000000-0000-4000-8000-00000004a002', 'Far spot', 'restaurant', extensions.ST_SetSRID(extensions.ST_MakePoint(7.490, 9.070), 4326), 'team', 'live');
+INSERT INTO app.places (id, name, category_id, geom, source, status, added_by) VALUES
+  ('00000000-0000-4000-8000-00000004a003', 'Pending spot', 'restaurant', extensions.ST_SetSRID(extensions.ST_MakePoint(3.401, 6.441), 4326), 'member', 'pending', pg_temp.m(4));
 CREATE FUNCTION pg_temp.post(p_n int) RETURNS uuid LANGUAGE sql AS $$
   SELECT ('00000000-0000-4000-8000-0000004b' || lpad(p_n::text, 4, '0'))::uuid;
 $$;
 
 -- 02 has 305 older public posts (1-305); today: 03's friends-only post (401), public posts by 04
--- (402), 05 (403), 06 (404), and 08's public post in Abuja (405).
+-- (402), 05 (403), 06 (404), and 08's public post in Abuja (405); 02's post hidden yesterday (407);
+-- the private account's public post (408); 04's post at the unchecked place (409); 02's old
+-- friends-only post (410), older than the inbox, so only the direct query meets it.
 SELECT set_config('now.bulk_mode', 'on', true);
 INSERT INTO app.posts (id, client_id, author_id, place_id, text, audience, status, publish_at, published_on, day_rank)
 SELECT pg_temp.post(n), gen_random_uuid(), pg_temp.m(2), '00000000-0000-4000-8000-00000004a001', 'old ' || n, 'public', 'live',
@@ -73,21 +78,26 @@ VALUES
   (pg_temp.post(402), gen_random_uuid(), pg_temp.m(4), '00000000-0000-4000-8000-00000004a001', 'not followed', 'public', 'live', now() - interval '2 hours', current_date, 402),
   (pg_temp.post(403), gen_random_uuid(), pg_temp.m(5), '00000000-0000-4000-8000-00000004a001', 'muted', 'public', 'live', now() - interval '2 hours', current_date, 403),
   (pg_temp.post(404), gen_random_uuid(), pg_temp.m(6), '00000000-0000-4000-8000-00000004a001', 'blocked', 'public', 'live', now() - interval '2 hours', current_date, 404),
-  (pg_temp.post(405), gen_random_uuid(), pg_temp.m(8), '00000000-0000-4000-8000-00000004a002', 'far away', 'public', 'live', now() - interval '2 hours', current_date, 405);
+  (pg_temp.post(405), gen_random_uuid(), pg_temp.m(8), '00000000-0000-4000-8000-00000004a002', 'far away', 'public', 'live', now() - interval '2 hours', current_date, 405),
+  (pg_temp.post(407), gen_random_uuid(), pg_temp.m(2), '00000000-0000-4000-8000-00000004a001', 'hidden', 'public', 'hidden', now() - interval '2 days', current_date - 1, 407),
+  (pg_temp.post(408), gen_random_uuid(), pg_temp.m(9), '00000000-0000-4000-8000-00000004a001', 'private account', 'public', 'live', now() - interval '2 hours', current_date, 408),
+  (pg_temp.post(409), gen_random_uuid(), pg_temp.m(4), '00000000-0000-4000-8000-00000004a003', 'unchecked place', 'public', 'live', now() - interval '2 hours', current_date, 409),
+  (pg_temp.post(410), gen_random_uuid(), pg_temp.m(2), '00000000-0000-4000-8000-00000004a001', 'old friends only', 'friends', 'live', now() - interval '30 days', current_date - 20, 410);
 SELECT set_config('now.bulk_mode', '', true);
 INSERT INTO app.ratings (member_id, place_id, verdict, price_bucket, source, source_id, status, active_from)
 VALUES (pg_temp.m(3), '00000000-0000-4000-8000-00000004a001', 'worth_it', '10k_20k', 'post', pg_temp.post(401), 'active', now());
 
--- The reader's inbox: 02's newest 300, plus stale or no-longer-allowed rows for 401 to 404.
+-- The reader's inbox: 02's newest 300 public posts, plus stale or no-longer-allowed rows for 401 to
+-- 404 and the hidden 407.
 INSERT INTO app.feed_items (member_id, post_id, author_id, published_on, day_rank)
 SELECT pg_temp.m(1), post.id, post.author_id, post.published_on, post.day_rank
 FROM app.posts AS post
-WHERE post.author_id = pg_temp.m(2)
+WHERE post.author_id = pg_temp.m(2) AND post.status = 'live' AND post.audience = 'public'
 ORDER BY post.published_on DESC, post.day_rank DESC, post.id DESC
 LIMIT 300;
 INSERT INTO app.feed_items (member_id, post_id, author_id, published_on, day_rank)
 SELECT pg_temp.m(1), post.id, post.author_id, post.published_on, post.day_rank
-FROM app.posts AS post WHERE post.id IN (pg_temp.post(401), pg_temp.post(402), pg_temp.post(403), pg_temp.post(404));
+FROM app.posts AS post WHERE post.id IN (pg_temp.post(401), pg_temp.post(402), pg_temp.post(403), pg_temp.post(404), pg_temp.post(407));
 
 -- Walks the Following feed to the end; one row per post shown, in order.
 CREATE FUNCTION pg_temp.walk() RETURNS TABLE (n int, item jsonb) LANGUAGE plpgsql AS $$
@@ -135,8 +145,9 @@ SELECT ok(
   'ordered by day, never newer after older'
 );
 SELECT ok(
-  NOT EXISTS (SELECT 1 FROM db41_walk WHERE item ->> 'id' IN (pg_temp.post(402)::text, pg_temp.post(403)::text, pg_temp.post(404)::text)),
-  'inbox rows are candidates only: an unfollowed author, a muted one and a blocked one never show'
+  NOT EXISTS (SELECT 1 FROM db41_walk WHERE item ->> 'id' IN (
+    pg_temp.post(402)::text, pg_temp.post(403)::text, pg_temp.post(404)::text, pg_temp.post(407)::text, pg_temp.post(410)::text)),
+  'inbox rows are candidates only (an unfollowed, muted or blocked author, a hidden post), and past the inbox a friends-only post of someone not a friend stays out'
 );
 SELECT is(
   (SELECT item - 'photos' FROM db41_walk WHERE n = 1),
@@ -196,8 +207,9 @@ SELECT ok(EXISTS (SELECT 1 FROM db41_near WHERE item ->> 'id' = pg_temp.post(402
   'Near you shows public posts nearby, followed or not');
 SELECT ok(
   NOT EXISTS (SELECT 1 FROM db41_near WHERE item ->> 'id' IN (
-    pg_temp.post(401)::text, pg_temp.post(403)::text, pg_temp.post(404)::text, pg_temp.post(405)::text, pg_temp.post(406)::text)),
-  'never a friends-only or picked post, a muted or blocked author, or a place far away'
+    pg_temp.post(401)::text, pg_temp.post(403)::text, pg_temp.post(404)::text, pg_temp.post(405)::text, pg_temp.post(406)::text,
+    pg_temp.post(408)::text, pg_temp.post(409)::text)),
+  'never a friends-only or picked post, a muted or blocked author, a private account, an unchecked place or a place far away'
 );
 SELECT throws_ok($$SELECT api.get_near_feed(91, 3.4, NULL)$$, 'PT400', NULL, 'a location off the map is refused');
 SELECT throws_ok(

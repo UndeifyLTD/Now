@@ -10,10 +10,23 @@
 -- Tolu, 2026-10-29.
 BEGIN;
 
--- Near you looks this far around the phone (proposed, Tolu to confirm). Shown to guests by
--- get_app_config like every other setting; nothing in it is private.
-INSERT INTO app.app_config (key, value) VALUES ('feeds', '{"near_radius_m": 10000}'::jsonb)
+-- Near you looks this far around the phone, at posts from the last near_days days (both proposed,
+-- Tolu to confirm; DB-45's ranking may replace the window). Shown to guests by get_app_config like
+-- every other setting; nothing in it is private.
+INSERT INTO app.app_config (key, value) VALUES ('feeds', '{"near_radius_m": 10000, "near_days": 30}'::jsonb)
 ON CONFLICT (key) DO NOTHING;
+
+-- Feed pages a member may ask for (proposed, Tolu to confirm): 600 an hour, both feeds together.
+-- Guests reach Near you only through the edge function, limited there and by AWS WAF.
+INSERT INTO app.rate_limits (action, max_count, window_seconds) VALUES ('feeds', 600, 3600)
+ON CONFLICT (action) DO NOTHING;
+
+-- The inbox index walks newest first all the way down, so a page stops after 21 rows (review M1).
+DROP INDEX app.feed_items_order_idx;
+CREATE INDEX feed_items_order_idx ON app.feed_items (member_id, published_on DESC, day_rank DESC, post_id DESC);
+-- One author's live posts newest first, for the Following feed past the inbox and seed_inbox.
+CREATE INDEX posts_author_live_idx ON app.posts (author_id, published_on DESC, day_rank DESC, id DESC)
+WHERE status = 'live';
 
 -- Contract stub for Isaac's DB-50 (contracts.md §2): no photo link yet. The feeds call it now, so
 -- they need no change when the real signer replaces it.
@@ -65,8 +78,10 @@ COMMENT ON FUNCTION private.drop_from_inbox(uuid, uuid) IS NULL;
 
 -- One post as a feed shows it: the date, never a time (FR-POST-08); the author's username, name
 -- and team badge (the app shows "NOW team · visited [month]" from is_team and visited_month); the
--- place; the post's own verdict and price; up to 5 small photo links in order (null until DB-50).
--- Likes and comments come with DB-39. The caller has already checked the viewer may see it.
+-- place; the post's own verdict and price, unless held for integrity review (FR-POST-16); its
+-- small photo links in order, none until DB-50 (a missing link is left out, so the count of
+-- photos says nothing). Likes and comments come with DB-39. The caller has checked the viewer may
+-- see the post.
 CREATE FUNCTION private.feed_item(p_viewer uuid, p_post uuid)
 RETURNS jsonb
 LANGUAGE sql
@@ -90,24 +105,30 @@ AS $function$
     'visited_month', post.visited_month,
     'comments_off', post.comments_off,
     'photos', COALESCE((
-      SELECT pg_catalog.jsonb_agg(private.sign_photo_url(p_viewer, photo.photo_id, 's') ORDER BY photo.position)
-      FROM app.post_photos AS photo
-      WHERE photo.post_id = post.id
+      SELECT pg_catalog.jsonb_agg(signed.url ORDER BY signed.position)
+      FROM (
+        SELECT photo.position, private.sign_photo_url(p_viewer, photo.photo_id, 's') AS url
+        FROM app.post_photos AS photo
+        WHERE photo.post_id = post.id
+      ) AS signed
+      WHERE signed.url IS NOT NULL
     ), '[]'::jsonb)
   )
   FROM app.posts AS post
   JOIN app.members AS author ON author.id = post.author_id
   JOIN app.places AS place ON place.id = post.place_id
   LEFT JOIN app.ratings AS rating
-    ON rating.source = 'post' AND rating.source_id = post.id AND rating.status <> 'removed'
+    ON rating.source = 'post' AND rating.source_id = post.id AND rating.status IN ('pending', 'active', 'superseded')
   WHERE post.id = p_post;
 $function$;
 
 -- The Following feed (F-09): 20 a page behind an encrypted cursor bound to the member (AD-28).
 -- Every inbox row is a candidate only: it shows only if the member may see the post now, still
--- follows its author and hasn't muted them. When the inbox is full (300 rows, the daily trim),
--- posts older than its oldest row come from the people the member follows directly, so the feed
--- doesn't end at 300. {"posts": [...], "next": cursor or null}.
+-- follows its author and hasn't muted them. The inbox is read first, walking its index; only when
+-- it runs out (the newest 300 are kept, and a new follow seeds only 20) does the page continue
+-- with each followed account's own newest posts older than that point, at most 21 per account
+-- (review M1). A post a new follow didn't seed and that is newer than the inbox's end shows only
+-- on the author's profile. {"posts": [...], "next": cursor or null}.
 CREATE FUNCTION api.get_following_feed(p_cursor text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -121,14 +142,12 @@ DECLARE
   v_after_on date;
   v_after_rank integer;
   v_after_post uuid;
-  v_oldest_on date;
-  v_oldest_rank integer;
-  v_oldest_post uuid;
-  v_full boolean;
+  v_found integer;
   v_rows jsonb;
   v_last record;
   v_count integer;
 BEGIN
+  PERFORM private.check_rate(v_member::text, 'feeds');
   IF v_after IS NOT NULL THEN
     IF pg_catalog.jsonb_typeof(v_after -> 'd') IS DISTINCT FROM 'string'
       OR pg_catalog.jsonb_typeof(v_after -> 'r') IS DISTINCT FROM 'number'
@@ -141,52 +160,62 @@ BEGIN
     v_after_post := (v_after ->> 'p')::uuid;
   END IF;
 
-  SELECT pg_catalog.count(*) >= 300 INTO v_full FROM (
-    SELECT 1 FROM app.feed_items AS item WHERE item.member_id = v_member LIMIT 300
-  ) AS rows_in_inbox;
-  IF v_full THEN
-    SELECT item.published_on, item.day_rank, item.post_id INTO v_oldest_on, v_oldest_rank, v_oldest_post
-    FROM app.feed_items AS item
-    WHERE item.member_id = v_member
-    ORDER BY item.published_on, item.day_rank, item.post_id
-    LIMIT 1;
+  CREATE TEMP TABLE IF NOT EXISTS pg_temp.feed_page (post_id uuid, published_on date, day_rank integer) ON COMMIT DROP;
+  TRUNCATE pg_temp.feed_page;
+
+  INSERT INTO pg_temp.feed_page
+  SELECT item.post_id, item.published_on, item.day_rank
+  FROM app.feed_items AS item
+  WHERE item.member_id = v_member
+    AND (v_after IS NULL OR (item.published_on, item.day_rank, item.post_id) < (v_after_on, v_after_rank, v_after_post))
+    AND private.can_view(v_member, item.post_id)
+    AND private.is_follower(v_member, item.author_id)
+    AND NOT private.is_muted(v_member, item.author_id)
+  ORDER BY item.published_on DESC, item.day_rank DESC, item.post_id DESC
+  LIMIT 21;
+  GET DIAGNOSTICS v_found = ROW_COUNT;
+
+  IF v_found < 21 THEN
+    -- The inbox has nothing visible older than its last row on this page (or the cursor), so the
+    -- direct rows below never repeat one.
+    IF v_found > 0 THEN
+      SELECT page.published_on, page.day_rank, page.post_id INTO v_after_on, v_after_rank, v_after_post
+      FROM pg_temp.feed_page AS page
+      ORDER BY page.published_on, page.day_rank, page.post_id
+      LIMIT 1;
+    END IF;
+    INSERT INTO pg_temp.feed_page
+    SELECT later.id, later.published_on, later.day_rank
+    FROM app.follows AS follow
+    CROSS JOIN LATERAL (
+      SELECT post.id, post.published_on, post.day_rank
+      FROM app.posts AS post
+      WHERE post.author_id = follow.followed_id
+        AND post.status = 'live'
+        AND (v_after_on IS NULL OR (post.published_on, post.day_rank, post.id) < (v_after_on, v_after_rank, v_after_post))
+        AND private.can_view(v_member, post.id)
+      ORDER BY post.published_on DESC, post.day_rank DESC, post.id DESC
+      LIMIT 21 - v_found
+    ) AS later
+    WHERE follow.follower_id = v_member
+      AND NOT private.is_muted(v_member, follow.followed_id)
+    ORDER BY later.published_on DESC, later.day_rank DESC, later.id DESC
+    LIMIT 21 - v_found;
   END IF;
 
-  CREATE TEMP TABLE IF NOT EXISTS pg_temp.feed_page (
-    post_id uuid, published_on date, day_rank integer, n integer
-  ) ON COMMIT DROP;
-  TRUNCATE pg_temp.feed_page;
-  INSERT INTO pg_temp.feed_page
-  SELECT candidate.post_id, candidate.published_on, candidate.day_rank,
-         pg_catalog.row_number() OVER (
-           ORDER BY candidate.published_on DESC, candidate.day_rank DESC, candidate.post_id DESC
-         )::integer
-  FROM (
-    SELECT item.post_id, item.author_id, item.published_on, item.day_rank
-    FROM app.feed_items AS item
-    WHERE item.member_id = v_member
-      AND (v_after IS NULL OR (item.published_on, item.day_rank, item.post_id) < (v_after_on, v_after_rank, v_after_post))
-    UNION ALL
-    SELECT post.id, post.author_id, post.published_on, post.day_rank
-    FROM app.follows AS follow
-    JOIN app.posts AS post ON post.author_id = follow.followed_id
-    WHERE v_full
-      AND follow.follower_id = v_member
-      AND post.status = 'live'
-      AND (post.published_on, post.day_rank, post.id) < (v_oldest_on, v_oldest_rank, v_oldest_post)
-      AND (v_after IS NULL OR (post.published_on, post.day_rank, post.id) < (v_after_on, v_after_rank, v_after_post))
-  ) AS candidate
-  WHERE private.can_view(v_member, candidate.post_id)
-    AND private.is_follower(v_member, candidate.author_id)
-    AND NOT private.is_muted(v_member, candidate.author_id)
-  ORDER BY candidate.published_on DESC, candidate.day_rank DESC, candidate.post_id DESC
-  LIMIT 21;
-
   SELECT pg_catalog.count(*)::integer INTO v_count FROM pg_temp.feed_page;
-  SELECT COALESCE(pg_catalog.jsonb_agg(private.feed_item(v_member, page.post_id) ORDER BY page.n), '[]'::jsonb)
+  SELECT COALESCE(pg_catalog.jsonb_agg(private.feed_item(v_member, top.post_id)
+    ORDER BY top.published_on DESC, top.day_rank DESC, top.post_id DESC), '[]'::jsonb)
   INTO v_rows
-  FROM pg_temp.feed_page AS page WHERE page.n <= 20;
-  SELECT page.post_id, page.published_on, page.day_rank INTO v_last FROM pg_temp.feed_page AS page WHERE page.n = 20;
+  FROM (
+    SELECT * FROM pg_temp.feed_page AS page
+    ORDER BY page.published_on DESC, page.day_rank DESC, page.post_id DESC
+    LIMIT 20
+  ) AS top;
+  SELECT page.post_id, page.published_on, page.day_rank INTO v_last
+  FROM pg_temp.feed_page AS page
+  ORDER BY page.published_on DESC, page.day_rank DESC, page.post_id DESC
+  OFFSET 19 LIMIT 1;
 
   RETURN pg_catalog.jsonb_build_object(
     'posts', v_rows,
@@ -197,9 +226,9 @@ BEGIN
 END;
 $function$;
 
--- Near you (F-09): public posts at places within the near radius of the phone's location, newest
--- day first and random within a day (DB-45 replaces the order with the weighted ranking). Members
--- and guests (through the edge function). The location comes rounded to about 100 m and is
+-- Near you (F-09): public posts from the last near_days days at places within the near radius of
+-- the phone's location, newest day first and random within a day (DB-45 replaces the order with
+-- the weighted ranking). Members (rate-limited) and guests (through the edge function). The location comes rounded to about 100 m and is
 -- rounded again here; it is never stored or logged. A member never sees an author they blocked,
 -- who blocked them, or whom they muted. 20 a page; the cursor is bound to the rounded location.
 -- {"posts": [...], "next": cursor or null}.
@@ -220,11 +249,17 @@ DECLARE
   v_after_rank integer;
   v_after_post uuid;
   v_radius double precision;
+  v_days integer;
+  v_degrees double precision;
+  v_point extensions.geometry;
   v_here extensions.geography;
   v_rows jsonb;
   v_last record;
   v_count integer;
 BEGIN
+  IF v_viewer IS NOT NULL THEN
+    PERFORM private.check_rate(v_viewer::text, 'feeds');
+  END IF;
   -- NaN fails "between", so it is refused with the rest.
   IF p_lat IS NULL OR p_lng IS NULL OR NOT (p_lat BETWEEN -90 AND 90) OR NOT (p_lng BETWEEN -180 AND 180) THEN
     PERFORM private.bad_request();
@@ -245,13 +280,20 @@ BEGIN
     v_after_post := (v_after ->> 'p')::uuid;
   END IF;
 
-  -- Clamped to 1-50 km whatever the setting says.
+  -- Clamped to 1-50 km and 1-90 days whatever the setting says.
   SELECT CASE WHEN pg_catalog.jsonb_typeof(config.value -> 'near_radius_m') = 'number'
-    THEN LEAST(GREATEST((config.value ->> 'near_radius_m')::double precision, 1000), 50000) END
-  INTO v_radius
+           THEN LEAST(GREATEST((config.value ->> 'near_radius_m')::double precision, 1000), 50000) END,
+         CASE WHEN pg_catalog.jsonb_typeof(config.value -> 'near_days') = 'number'
+           THEN LEAST(GREATEST((config.value ->> 'near_days')::numeric, 1), 90)::integer END
+  INTO v_radius, v_days
   FROM app.app_config AS config WHERE config.key = 'feeds';
   v_radius := COALESCE(v_radius, 10000);
-  v_here := extensions.ST_SetSRID(extensions.ST_MakePoint(v_lng::double precision, v_lat::double precision), 4326)::extensions.geography;
+  v_days := COALESCE(v_days, 30);
+  v_point := extensions.ST_SetSRID(extensions.ST_MakePoint(v_lng::double precision, v_lat::double precision), 4326);
+  v_here := v_point::extensions.geography;
+  -- A box a little larger than the circle, in degrees, so places_geom_idx does the first cut (review M2).
+  v_degrees := v_radius / 111000.0
+    / GREATEST(pg_catalog.cos(pg_catalog.radians(LEAST(pg_catalog.abs(v_lat), 85)::double precision)), 0.05);
 
   CREATE TEMP TABLE IF NOT EXISTS pg_temp.near_page (
     post_id uuid, published_on date, day_rank integer, n integer
@@ -262,7 +304,9 @@ BEGIN
          pg_catalog.row_number() OVER (ORDER BY post.published_on DESC, post.day_rank DESC, post.id DESC)::integer
   FROM private.public_posts AS post
   JOIN app.places AS place ON place.id = post.place_id
-  WHERE extensions.ST_DWithin(place.geom::extensions.geography, v_here, v_radius)
+  WHERE place.geom OPERATOR(extensions.&&) extensions.ST_Expand(v_point, v_degrees)
+    AND extensions.ST_DWithin(place.geom::extensions.geography, v_here, v_radius)
+    AND post.published_on >= private.lagos_date() - v_days
     AND (v_after IS NULL OR (post.published_on, post.day_rank, post.id) < (v_after_on, v_after_rank, v_after_post))
     AND (v_viewer IS NULL OR (
       post.author_id <> v_viewer
@@ -525,6 +569,11 @@ BEGIN
                  ORDER BY inbox.published_on DESC, inbox.day_rank DESC, inbox.post_id DESC
                ) AS n
         FROM app.feed_items AS inbox
+        -- Only inboxes over 300 are ranked at all (review L3).
+        WHERE inbox.member_id IN (
+          SELECT full_inbox.member_id FROM app.feed_items AS full_inbox
+          GROUP BY full_inbox.member_id HAVING pg_catalog.count(*) > 300
+        )
       ) AS ranked
       WHERE ranked.n > 300
     ) AS old
