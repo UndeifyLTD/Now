@@ -229,6 +229,12 @@ export type Database = {
         Args: { p_category: string; p_x: number; p_y: number; p_z: number };
         Returns: Json;
       };
+      get_place: { Args: { p_public_id: string }; Returns: Json };
+      get_place_posts: {
+        Args: { p_cursor: string; p_order: string; p_place: string };
+        Returns: Json;
+      };
+      get_place_preview: { Args: { p_place: string }; Returns: Json };
       get_reactions: {
         Args: { p_cursor: string; p_post: string };
         Returns: Json;
