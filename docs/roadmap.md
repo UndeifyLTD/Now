@@ -28,6 +28,7 @@ Read this section first. It says what is happening now and what to do next. If s
 - **DB-07 (staff logins, audit log): merged 2026-10-29 (#73)** by Tolu after merging `main` into it, regenerating the types and adding the NOW-SF-112 fix (`20261029100000`: the daily clean-up checks `app.staff` itself); all 37 database test files pass in CI. NOW-SF-076 to 086 and 094 to 098 locked by Isaac 2026-10-29. Isaac still decides **E20** (a staff login's first sign-in step; blocks DB-61, APP-51).
 - **DB-50 (`sign_photo_url`):** blocks Tolu's DB-38 (place reads).
 - **DB-24, DB-55, DB-65:** block Tolu's DB-14, DB-35, DB-42 and DB-70.
+- **DB-64 (team accounts): pushed 2026-10-30** on `feature/db-64-team-accounts` (migration `20261030110000`), stacked on DB-63: merge DB-63 first, then Isaac opens this PR; Tolu agrees the analytics re-stamp on his `analytics.events` (contracts §2). Unblocks Tolu's APP-43 (the "NOW team" label).
 
 **2. Decisions only Isaac can unblock**
 - **E17:** does a block survive the blocked person deleting their account? Shapes DB-23 and DB-65, and Tolu's account purges call DB-65's erase helpers. See [open questions](open-questions.md).
