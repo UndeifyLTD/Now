@@ -37,9 +37,10 @@ INSERT INTO app.post_photos (post_id, photo_id, position, location_result) VALUE
 UPDATE app.members SET photo_id = pg_temp.id('avatar') WHERE id = pg_temp.m(1);
 
 -- The test keys sort newest, so they sign: 'a' x 64 for links, 'b' x 64 for exports.
-INSERT INTO vault.secrets (name, secret) VALUES
-  ('photo_link_key:209901010000', repeat('a', 64)),
-  ('photo_export_key:209901010000', repeat('b', 64));
+-- Through vault.create_secret, as DB-04, DB-19 and DB-51 do: a plain INSERT into vault.secrets
+-- needs the encryption function, which the test role may not call on Supabase.
+SELECT vault.create_secret(repeat('a', 64), 'photo_link_key:209901010000');
+SELECT vault.create_secret(repeat('b', 64), 'photo_export_key:209901010000');
 
 -- Format.
 SELECT is(
