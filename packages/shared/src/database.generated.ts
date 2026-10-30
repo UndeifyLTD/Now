@@ -3641,6 +3641,10 @@ export type Database = {
           strip_days: number;
         }[];
       };
+      followed_went: {
+        Args: { p_limit: number; p_place: string; p_viewer: string };
+        Returns: Json;
+      };
       followers_of: { Args: { p_author: string }; Returns: string[] };
       friends_among: {
         Args: { p_member: string; p_picks: string[] };
@@ -3752,9 +3756,27 @@ export type Database = {
         Returns: Json;
       };
       pin_point: { Args: { p_lat: number; p_lng: number }; Returns: unknown };
+      place_card: { Args: { p_place: string }; Returns: Json };
+      place_post_brief: { Args: { p_post: string }; Returns: Json };
+      place_summary: { Args: { p_place: string }; Returns: Json };
       place_visible: {
         Args: { p_place: string; p_viewer: string };
         Returns: boolean;
+      };
+      place_visible_posts: {
+        Args: {
+          p_limit: number;
+          p_place: string;
+          p_viewer: string;
+          p_with_photo: boolean;
+        };
+        Returns: {
+          author_id: string;
+          day_rank: number;
+          followed: boolean;
+          post_id: string;
+          published_on: string;
+        }[];
       };
       post_publish_at: {
         Args: { p_delay_minutes: number; p_timer: string };
