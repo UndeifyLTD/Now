@@ -1,0 +1,63 @@
+# Profile at launch scale (DB-70, system architecture §17): loads made-up launch-scale data into
+# CI's own local Supabase, times the place reads, feeds, pins and publishing through the real API
+# functions, and writes the table to the run summary. Never touches staging or production.
+# Runs by hand (Actions > Profile at launch scale > Run workflow) or on a push to a profile/ branch.
+# Same rules as ci.yml: actions pinned to full commit hashes, read-only token not kept on disk,
+# no secrets.
+name: Profile at launch scale
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['profile/**']
+
+permissions: {}
+
+concurrency:
+  group: profile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  profile:
+    name: Launch-scale profile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    # bash with pipefail, so a failing psql isn't hidden by the tee after it.
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v1
+        with:
+          version: 2.116.0
+
+      # The local database's address comes from the CLI, so no connection string is written here.
+      - name: Start local Supabase
+        run: |
+          supabase start
+          supabase status -o env | grep '^DB_URL=' | tr -d '"' >> "$GITHUB_ENV"
+
+      - name: Load launch-scale data
+        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/profile/launch_scale.sql | tee "$RUNNER_TEMP/load.txt"
+
+      - name: Measure
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/profile/measure.sql | tee "$RUNNER_TEMP/measure.txt"
+          {
+            echo '## DB-70 launch-scale profile'
+            echo
+            echo 'Data:'
+            echo '```'
+            cat "$RUNNER_TEMP/load.txt"
+            echo '```'
+            echo 'Timings (milliseconds, inside the database):'
+            echo '```'
+            cat "$RUNNER_TEMP/measure.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
