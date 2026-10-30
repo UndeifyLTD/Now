@@ -48,6 +48,10 @@ CREATE FUNCTION pg_temp.tile(p_z int, p_lng double precision, p_lat double preci
     floor((1 - ln(tan(radians(p_lat)) + 1 / cos(radians(p_lat))) / pi()) / 2 * (1 << p_z))::int);
 $$;
 
+CREATE TEMP TABLE follow_counts AS
+SELECT n, (SELECT count(*) FROM app.follows WHERE follower_id = ('00000000-0000-4000-a000-' || lpad(to_hex(n), 12, '0'))::uuid) AS follows
+FROM unnest(ARRAY[1, 4000]) AS n;
+
 CREATE TEMP TABLE busiest AS
 SELECT '00000000-0000-4000-b000-000000000001'::uuid AS id,
        (SELECT public_id FROM app.places WHERE id = '00000000-0000-4000-b000-000000000001') AS public_id;
@@ -57,32 +61,32 @@ SELECT pg_temp.as_guest();
 SELECT pg_temp.time_it('preview, busiest place, guest', format('SELECT api.get_place_preview(%L)', (SELECT id FROM busiest)));
 SELECT pg_temp.time_it('place page, busiest place, guest', format('SELECT api.get_place(%L)', (SELECT public_id FROM busiest)));
 SELECT pg_temp.time_it('place posts page 1, busiest, guest', format('SELECT api.get_place_posts(%L, NULL, NULL)', (SELECT id FROM busiest)));
-SELECT pg_temp.as_member(2);
-SELECT pg_temp.time_it('preview, busiest place, typical member', format('SELECT api.get_place_preview(%L)', (SELECT id FROM busiest)));
-SELECT pg_temp.time_it('place page, busiest place, typical member', format('SELECT api.get_place(%L)', (SELECT public_id FROM busiest)));
+SELECT pg_temp.as_member(4000);
+SELECT pg_temp.time_it('preview, busiest place, typical member (' || (SELECT follows FROM follow_counts WHERE n = 4000) || ' follows)', format('SELECT api.get_place_preview(%L)', (SELECT id FROM busiest)));
+SELECT pg_temp.time_it('place page, busiest place, typical member (' || (SELECT follows FROM follow_counts WHERE n = 4000) || ' follows)', format('SELECT api.get_place(%L)', (SELECT public_id FROM busiest)));
 SELECT pg_temp.as_member(1);
-SELECT pg_temp.time_it('preview, busiest place, member following ~800', format('SELECT api.get_place_preview(%L)', (SELECT id FROM busiest)));
-SELECT pg_temp.time_it('place page, busiest place, member following ~800', format('SELECT api.get_place(%L)', (SELECT public_id FROM busiest)));
-SELECT pg_temp.time_it('place posts page 1 newest, member following ~800', format('SELECT api.get_place_posts(%L, %L, NULL)', (SELECT id FROM busiest), 'newest'));
-SELECT pg_temp.time_it('place posts page 1 liked, member following ~800', format('SELECT api.get_place_posts(%L, %L, NULL)', (SELECT id FROM busiest), 'liked'));
-SELECT pg_temp.time_it('place posts page 2 newest, member following ~800', format('SELECT api.get_place_posts(%L, %L, %L)',
+SELECT pg_temp.time_it('preview, busiest place, heaviest follower (' || (SELECT follows FROM follow_counts WHERE n = 1) || ' follows)', format('SELECT api.get_place_preview(%L)', (SELECT id FROM busiest)));
+SELECT pg_temp.time_it('place page, busiest place, heaviest follower (' || (SELECT follows FROM follow_counts WHERE n = 1) || ' follows)', format('SELECT api.get_place(%L)', (SELECT public_id FROM busiest)));
+SELECT pg_temp.time_it('place posts page 1 newest, heaviest follower (' || (SELECT follows FROM follow_counts WHERE n = 1) || ' follows)', format('SELECT api.get_place_posts(%L, %L, NULL)', (SELECT id FROM busiest), 'newest'));
+SELECT pg_temp.time_it('place posts page 1 liked, heaviest follower (' || (SELECT follows FROM follow_counts WHERE n = 1) || ' follows)', format('SELECT api.get_place_posts(%L, %L, NULL)', (SELECT id FROM busiest), 'liked'));
+SELECT pg_temp.time_it('place posts page 2 newest, heaviest follower (' || (SELECT follows FROM follow_counts WHERE n = 1) || ' follows)', format('SELECT api.get_place_posts(%L, %L, %L)',
   (SELECT id FROM busiest), 'newest', api.get_place_posts((SELECT id FROM busiest), 'newest', NULL) ->> 'next'));
 
 -- Feeds (DB-41, DB-45; NFR-PERF-07: the server part within about 100 ms).
-SELECT pg_temp.time_it('Following feed page 1, member following ~800', 'SELECT api.get_following_feed(NULL)');
-SELECT pg_temp.time_it('Following feed page 2, member following ~800',
+SELECT pg_temp.time_it('Following feed page 1, heaviest follower (' || (SELECT follows FROM follow_counts WHERE n = 1) || ' follows)', 'SELECT api.get_following_feed(NULL)');
+SELECT pg_temp.time_it('Following feed page 2, heaviest follower (' || (SELECT follows FROM follow_counts WHERE n = 1) || ' follows)',
   format('SELECT api.get_following_feed(%L)', api.get_following_feed(NULL) ->> 'next'));
-SELECT pg_temp.as_member(2);
-SELECT pg_temp.time_it('Following feed page 1, typical member', 'SELECT api.get_following_feed(NULL)');
-SELECT pg_temp.time_it('Near you page 1, Lekki, typical member', 'SELECT api.get_near_feed(6.44, 3.47, NULL)');
-SELECT pg_temp.time_it('weekend strip, Lekki, typical member', 'SELECT api.get_weekend_strip(6.44, 3.47)');
+SELECT pg_temp.as_member(4000);
+SELECT pg_temp.time_it('Following feed page 1, typical member (' || (SELECT follows FROM follow_counts WHERE n = 4000) || ' follows)', 'SELECT api.get_following_feed(NULL)');
+SELECT pg_temp.time_it('Near you page 1, Lekki, typical member (' || (SELECT follows FROM follow_counts WHERE n = 4000) || ' follows)', 'SELECT api.get_near_feed(6.44, 3.47, NULL)');
+SELECT pg_temp.time_it('weekend strip, Lekki, typical member (' || (SELECT follows FROM follow_counts WHERE n = 4000) || ' follows)', 'SELECT api.get_weekend_strip(6.44, 3.47)');
 
 -- Pins (DB-55).
 SELECT pg_temp.as_guest();
 SELECT pg_temp.time_it('pins tile zoom 13, Lekki, guest', format('SELECT api.get_pins_tile(%s, NULL)', pg_temp.tile(13, 3.47, 6.44)));
 SELECT pg_temp.time_it('pins tile zoom 11, most of Lagos, guest', format('SELECT api.get_pins_tile(%s, NULL)', pg_temp.tile(11, 3.40, 6.50)));
 SELECT pg_temp.as_member(1);
-SELECT pg_temp.time_it('follow pins, 1-degree box, member following ~800', 'SELECT api.get_follow_pins(3.0, 6.0, 4.0, 7.0, NULL)');
+SELECT pg_temp.time_it('follow pins, 1-degree box, heaviest follower (' || (SELECT follows FROM follow_counts WHERE n = 1) || ' follows)', 'SELECT api.get_follow_pins(3.0, 6.0, 4.0, 7.0, NULL)');
 
 -- Publishing (DB-34): 500 due public posts by well-followed accounts, through the publish step
 -- (100 a call) with inbox fan-out, timed once. Changes data, so it runs last.

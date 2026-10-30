@@ -43,22 +43,23 @@ CREATE FUNCTION pg_temp.ph(p_n int) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$
   SELECT ('00000000-0000-4000-d000-' || lpad(to_hex(p_n), 12, '0'))::uuid;
 $$;
 
--- Members: 1 follows about 800 people (the heavy case), 2 is typical; 5% are private accounts.
+-- Members: 1 follows the most people (the heavy case); 4000, an account few follow back, is the
+-- typical one (about 50); 5% are private accounts.
 -- Accounts are 1 to 300 days old, so some are under 14 days and count half (F-17).
 INSERT INTO auth.users (id, aud, role, phone)
 SELECT pg_temp.m(n), 'authenticated', 'authenticated', '23470' || lpad(n::text, 7, '0')
 FROM generate_series(1, 5000) AS n;
 INSERT INTO app.members (id, username, is_private, created_at)
-SELECT pg_temp.m(n), 'lp' || lpad(n::text, 5, '0'), n > 2 AND random() < 0.05, now() - (1 + floor(300 * random())) * interval '1 day'
+SELECT pg_temp.m(n), 'lp' || lpad(n::text, 5, '0'), n NOT IN (1, 4000) AND random() < 0.05, now() - (1 + floor(300 * random())) * interval '1 day'
 FROM generate_series(1, 5000) AS n;
 INSERT INTO app.member_private (member_id, is_18_plus, rules_version)
 SELECT pg_temp.m(n), true, 1 FROM generate_series(1, 5000) AS n;
 -- Sessions for the members the measurements sign in as.
 INSERT INTO auth.sessions (id, user_id, created_at)
-SELECT ('00000000-0000-4000-e000-' || lpad(to_hex(n), 12, '0'))::uuid, pg_temp.m(n), now() FROM generate_series(1, 3) AS n;
+SELECT ('00000000-0000-4000-e000-' || lpad(to_hex(n), 12, '0'))::uuid, pg_temp.m(n), now() FROM unnest(ARRAY[1, 4000]) AS n;
 INSERT INTO app.devices (session_id, member_id, install_hash)
 SELECT session.id, session.user_id, repeat('d', 64) FROM auth.sessions AS session
-WHERE session.user_id IN (pg_temp.m(1), pg_temp.m(2), pg_temp.m(3));
+WHERE session.user_id IN (pg_temp.m(1), pg_temp.m(4000));
 
 -- Follows: popular accounts are followed far more (random squared); 30% are followed back.
 INSERT INTO app.follows (follower_id, followed_id)
@@ -167,7 +168,7 @@ SELECT
   (SELECT count(*) FROM app.members) AS members,
   (SELECT count(*) FROM app.follows) AS follows,
   (SELECT count(*) FROM app.follows WHERE follower_id = '00000000-0000-4000-a000-000000000001') AS heavy_follows,
-  (SELECT count(*) FROM app.follows WHERE follower_id = '00000000-0000-4000-a000-000000000002') AS typical_follows,
+  (SELECT count(*) FROM app.follows WHERE follower_id = '00000000-0000-4000-a000-000000000fa0') AS typical_follows,
   (SELECT count(*) FROM app.places) AS places,
   (SELECT count(*) FROM app.posts) AS posts,
   (SELECT count(*) FROM app.posts WHERE place_id = '00000000-0000-4000-b000-000000000001') AS busiest_place_posts,

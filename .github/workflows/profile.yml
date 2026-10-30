@@ -61,3 +61,14 @@ jobs:
             cat "$RUNNER_TEMP/measure.txt"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # Plans for the slow reads, in the run log and the summary.
+      - name: Query plans
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/profile/explain.sql | tee "$RUNNER_TEMP/explain.txt"
+          {
+            echo 'Query plans:'
+            echo '```'
+            cat "$RUNNER_TEMP/explain.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
