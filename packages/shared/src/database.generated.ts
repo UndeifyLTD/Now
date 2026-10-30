@@ -209,12 +209,26 @@ export type Database = {
         Returns: Json;
       };
       get_app_config: { Args: never; Returns: Json };
+      get_follow_pins: {
+        Args: {
+          p_category: string;
+          p_east: number;
+          p_north: number;
+          p_south: number;
+          p_west: number;
+        };
+        Returns: Json;
+      };
       get_following_feed: { Args: { p_cursor: string }; Returns: Json };
       get_near_feed: {
         Args: { p_cursor: string; p_lat: number; p_lng: number };
         Returns: Json;
       };
       get_notifications: { Args: { p_cursor: string }; Returns: Json };
+      get_pins_tile: {
+        Args: { p_category: string; p_x: number; p_y: number; p_z: number };
+        Returns: Json;
+      };
       get_reactions: {
         Args: { p_cursor: string; p_post: string };
         Returns: Json;
@@ -3725,6 +3739,11 @@ export type Database = {
           secret: string;
           tag: string;
         }[];
+      };
+      pin_category_ok: { Args: { p_category: string }; Returns: boolean };
+      pin_feature: {
+        Args: { p_place: string; p_properties: Json };
+        Returns: Json;
       };
       pin_point: { Args: { p_lat: number; p_lng: number }; Returns: unknown };
       place_visible: {

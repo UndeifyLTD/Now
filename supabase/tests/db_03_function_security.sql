@@ -40,6 +40,8 @@ VALUES
   ('api', 'get_following_feed', 'p_cursor text', ARRAY['authenticated']),
   ('api', 'get_near_feed', 'p_lat double precision, p_lng double precision, p_cursor text', ARRAY['anon', 'authenticated']),
   ('api', 'get_weekend_strip', 'p_lat double precision, p_lng double precision', ARRAY['anon', 'authenticated']),
+  ('api', 'get_pins_tile', 'p_z integer, p_x integer, p_y integer, p_category text', ARRAY['anon']),
+  ('api', 'get_follow_pins', 'p_west double precision, p_south double precision, p_east double precision, p_north double precision, p_category text', ARRAY['authenticated']),
   ('api', 'like', 'p_post uuid', ARRAY['authenticated']),
   ('api', 'unlike', 'p_post uuid', ARRAY['authenticated']),
   ('api', 'comment', 'p_post uuid, p_client_id uuid, p_text text', ARRAY['authenticated']),
