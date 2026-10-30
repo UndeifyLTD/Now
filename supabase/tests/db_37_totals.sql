@@ -114,7 +114,8 @@ SELECT is(
   'and with 3 price-givers the middle price bucket'
 );
 SELECT ok(
-  (SELECT raters = 3 AND rater_weight = 3 FROM pg_temp.stats(1)), 'each person counts once, at full weight'
+  (SELECT raters = 3 AND rater_weight = 1.5 FROM pg_temp.stats(1)),
+  'each person counts once, at half weight while their account is new (signal_weight, DB-63)'
 );
 
 -- People, not posts.
