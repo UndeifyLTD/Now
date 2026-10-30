@@ -26,7 +26,7 @@ Read this section first. It says what is happening now and what to do next. If s
 - **DB-21 part 2, DB-62, DB-60: merged 2026-10-29** (#94, #93, #95).
 - **DB-63 (rating integrity): pushed 2026-10-30** on `feature/db-63-rating-integrity` (migration `20261030100000`). Isaac opens the PR; Tolu agrees the trigger and index it adds on `app.ratings` (contracts §2); both confirm the burst numbers (5 raters, 3 linked, 1 hour); Isaac decides whether likes, saves and "Been here" get burst checks before public launch (NOW-SF-182).
 - **DB-07 (staff logins, audit log): merged 2026-10-29 (#73)** by Tolu after merging `main` into it, regenerating the types and adding the NOW-SF-112 fix (`20261029100000`: the daily clean-up checks `app.staff` itself); all 37 database test files pass in CI. NOW-SF-076 to 086 and 094 to 098 locked by Isaac 2026-10-29. Isaac still decides **E20** (a staff login's first sign-in step; blocks DB-61, APP-51).
-- **DB-50 (`sign_photo_url`):** blocks Tolu's DB-38 (place reads).
+- **DB-50 (photo links): pushed 2026-10-30** on `feature/db-50-photo-signing` (migration `20261030120000`), stacked on DB-64 (merge DB-63, DB-64, then DB-50). Unblocks Tolu's DB-38 (place reads); feeds show photos from the day it lands.
 - **DB-24, DB-55, DB-65:** block Tolu's DB-14, DB-35, DB-42 and DB-70.
 - **DB-64 (team accounts): pushed 2026-10-30** on `feature/db-64-team-accounts` (migration `20261030110000`), stacked on DB-63: merge DB-63 first, then Isaac opens this PR; Tolu agrees the analytics re-stamp on his `analytics.events` (contracts §2). Unblocks Tolu's APP-43 (the "NOW team" label).
 

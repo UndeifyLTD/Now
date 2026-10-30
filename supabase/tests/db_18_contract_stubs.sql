@@ -95,8 +95,7 @@ SELECT set_eq(
   $$SELECT p.oid::regprocedure::text FROM pg_catalog.pg_proc AS p
     WHERE pg_catalog.obj_description(p.oid, 'pg_proc') LIKE 'contract stub:%'$$,
   ARRAY[
-    'private.take_audience_snapshot(uuid)',
-    'private.sign_photo_url(uuid,uuid,text)'
+    'private.take_audience_snapshot(uuid)'
   ],
   'the stub register lists every stub still in place'
 );

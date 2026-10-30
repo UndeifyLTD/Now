@@ -3886,6 +3886,14 @@ export type Database = {
         Args: { p_rating: string; p_status: string };
         Returns: string;
       };
+      sign_photo_export_url: {
+        Args: { p_member: string; p_photo: string };
+        Returns: string;
+      };
+      sign_photo_path: {
+        Args: { p_expires: number; p_family: string; p_path: string };
+        Returns: string;
+      };
       sign_photo_token: {
         Args: { p_payload: string; p_secret: string };
         Returns: string;
