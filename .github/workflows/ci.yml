@@ -40,7 +40,7 @@ jobs:
           node-version-file: .node-version
           package-manager-cache: false
 
-      - uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v1
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v1
         with:
           version: 2.116.0
 
